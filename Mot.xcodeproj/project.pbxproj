@@ -20,7 +20,7 @@
 		C0EDCBAE2E37C7F600BBBA5F /* Exceptions for "Mot" folder in "Mot" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Info.plist,
+				Resources/Info.plist,
 			);
 			target = C0A2F7682E37980300B7F3B3 /* Mot */;
 		};
