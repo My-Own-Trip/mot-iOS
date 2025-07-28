@@ -16,9 +16,22 @@
 		C0A2F7692E37980300B7F3B3 /* Mot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C0EDCBAE2E37C7F600BBBA5F /* Exceptions for "Mot" folder in "Mot" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C0A2F7682E37980300B7F3B3 /* Mot */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C0A2F76B2E37980300B7F3B3 /* Mot */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C0EDCBAE2E37C7F600BBBA5F /* Exceptions for "Mot" folder in "Mot" target */,
+			);
 			path = Mot;
 			sourceTree = "<group>";
 		};
@@ -270,6 +283,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Mot/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = mot.;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -304,6 +318,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Mot/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = mot.;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
