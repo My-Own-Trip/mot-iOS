@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA32E37C2EA00BBBA5F /* Alamofire */; };
+		C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA62E37C30600BBBA5F /* Kingfisher */; };
+		C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		C0A2F7692E37980300B7F3B3 /* Mot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +29,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */,
+				C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */,
+				C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +74,9 @@
 			);
 			name = Mot;
 			packageProductDependencies = (
+				C0EDCBA32E37C2EA00BBBA5F /* Alamofire */,
+				C0EDCBA62E37C30600BBBA5F /* Kingfisher */,
+				C0EDCBA92E37C40A00BBBA5F /* RealmSwift */,
 			);
 			productName = Mot;
 			productReference = C0A2F7692E37980300B7F3B3 /* Mot.app */;
@@ -94,6 +106,11 @@
 			);
 			mainGroup = C0A2F7602E37980300B7F3B3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C0EDCBA22E37C2EA00BBBA5F /* XCRemoteSwiftPackageReference "Alamofire" */,
+				C0EDCBA52E37C30600BBBA5F /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				C0EDCBA82E37C40A00BBBA5F /* XCRemoteSwiftPackageReference "realm-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0A2F76A2E37980300B7F3B3 /* Products */;
 			projectDirPath = "";
@@ -334,6 +351,51 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C0EDCBA22E37C2EA00BBBA5F /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.2;
+			};
+		};
+		C0EDCBA52E37C30600BBBA5F /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.5.0;
+			};
+		};
+		C0EDCBA82E37C40A00BBBA5F /* XCRemoteSwiftPackageReference "realm-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/realm/realm-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 20.0.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0EDCBA32E37C2EA00BBBA5F /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0EDCBA22E37C2EA00BBBA5F /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
+		};
+		C0EDCBA62E37C30600BBBA5F /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0EDCBA52E37C30600BBBA5F /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		C0EDCBA92E37C40A00BBBA5F /* RealmSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0EDCBA82E37C40A00BBBA5F /* XCRemoteSwiftPackageReference "realm-swift" */;
+			productName = RealmSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = C0A2F7612E37980300B7F3B3 /* Project object */;
 }
