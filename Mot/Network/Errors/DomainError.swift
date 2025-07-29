@@ -1,0 +1,23 @@
+//
+//  DomainError.swift
+//  Mot
+//
+//  Created by 김정윤 on 7/29/25.
+//
+
+import Foundation
+
+// MARK: 도메인 별 에러
+enum DomainError {
+    case activity
+    case community
+    case chat
+    case profile
+}
+
+// MARK: 액티비티 내 에러
+enum ActivityError: Int, Error {
+    case invalidValue  = 400
+    case notFound = 404
+}
+
