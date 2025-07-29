@@ -10,7 +10,22 @@
 		C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA32E37C2EA00BBBA5F /* Alamofire */; };
 		C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA62E37C30600BBBA5F /* Kingfisher */; };
 		C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; };
+		E06B5B752E38BAB50097BD1E /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E06B5B762E38BAB50097BD1E /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				E06B5B752E38BAB50097BD1E /* RealmSwift in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		C0A2F7692E37980300B7F3B3 /* Mot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mot.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -77,6 +92,7 @@
 				C0A2F7652E37980300B7F3B3 /* Sources */,
 				C0A2F7662E37980300B7F3B3 /* Frameworks */,
 				C0A2F7672E37980300B7F3B3 /* Resources */,
+				E06B5B762E38BAB50097BD1E /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
