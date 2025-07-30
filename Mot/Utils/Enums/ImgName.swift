@@ -59,6 +59,11 @@ enum ImgName {
         case noti = "Noti"
         case search = "SearchBar"
     }
+    
+    enum Arrow: String {
+        case discount = "DiscountArrow"
+        case rightUnder = "RightUnderArrow"
+    }
 }
 
 @propertyWrapper
