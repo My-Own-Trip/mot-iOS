@@ -8,6 +8,18 @@
 import SwiftUI
 
 struct TabBarView: View {
+    init() {
+        let appearance = UINavigationBarAppearance()
+        
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = .white
+        appearance.titleTextAttributes = [.foregroundColor: UIColor(Color.rosyPink)]
+        
+        // 전체 appearance에 적용
+        UINavigationBar.appearance().standardAppearance = appearance
+        UINavigationBar.appearance().scrollEdgeAppearance = appearance
+    }
+    
     @State var selectedTab: TabItem = .home
     
     var body: some View {
@@ -18,18 +30,25 @@ struct TabBarView: View {
                     NavigationStack {
                         HomeView()
                     }
+                    .tint(.rosyPink)
+                    
                 case .community:
                     NavigationStack {
                         CommunityView()
                     }
+                    .tint(.rosyPink)
+                    
                 case .chat:
                     NavigationStack {
                         ChatView()
                     }
+                    .tint(.rosyPink)
+                    
                 case .profile:
                     NavigationStack {
                         ProfileView()
                     }
+                    .tint(.rosyPink)
                 }
                 
                 tabBar($selectedTab)
