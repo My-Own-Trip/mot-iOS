@@ -1,0 +1,298 @@
+//
+//  ActivityView.swift
+//  Mot
+//
+//  Created by 김정윤 on 7/30/25.
+//
+
+import SwiftUI
+
+struct ActivityView: View {
+    @State private var totalPages = 5
+    @State private var currentPage = 0
+    
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                bannerView()
+                
+                recommendActivityTitleView()
+                Divider()
+                recommendActivityListView()
+                
+                Divider()
+                TitleView(title: "익사이팅 액티비티")
+                activityListView()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle("EXCITING")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarRole(.editor)
+    }
+}
+
+extension ActivityView {
+    // MARK: BannerView
+    private func bannerView() -> some View {
+        TabView(selection: $currentPage) {
+            ForEach(0..<totalPages, id: \.self) { index in
+                bannerImageView(index: index)
+            }
+        }
+        .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+        .frame(height: 100)
+        .overlay(alignment: .bottomTrailing) {
+            bannerCntText(current: currentPage, total: totalPages)
+        }
+    }
+    
+    // MARK: BannerImageView
+    private func bannerImageView(index: Int) -> some View {
+        GeometryReader { geometry in
+            Image(systemName: index % 2 == 0 ? "star" : "heart.fill")
+                .resizable()
+                .scaledToFit()
+                .frame(width: geometry.size.width, height: 100)
+                .background(index % 2 == 0 ? Color.pink : Color.blue)
+                .tag(index)
+        }
+    }
+    
+    // MARK: BannerCnt
+    private func bannerCntText(current: Int, total: Int) -> some View {
+        Text("\(current + 1) / \(total)")
+            .font(.caption1)
+            .foregroundColor(.white)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 10)
+            .background(Color.gray60.opacity(0.7))
+            .clipShape(Capsule())
+            .padding(.trailing, 12)
+            .padding(.bottom, 12)
+    }
+
+    // MARK: recommentActivityTitleView
+    private func recommendActivityTitleView() -> some View {
+        TitleView(title: "추천 액티비티")
+            .padding(.top, 4)
+            .background(.gray15)
+    }
+    
+    // MARK: RecommendActivityListView
+    private func recommendActivityListView() -> some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 12) {
+                ForEach(0..<5) { _ in
+                    activityCellView(.horizontal)
+                        .frame(width: 240)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical)
+        }
+        .scrollIndicators(.hidden)
+    }
+    
+    // MARK: ActivityListView
+    private func activityListView() -> some View {
+        ScrollView(.vertical) {
+            LazyVStack(spacing: 24) {
+                ForEach(0..<10) {_ in
+                    activityCellView(.vertical)
+                }
+            }
+            .padding()
+        }
+        .frame(maxWidth: .infinity)
+
+        .background(.gray15)
+    }
+    
+    // MARK: ActivityCellView
+    private func activityCellView(_ type: ActivityViewEnum.ActivityCellType) -> some View {
+        VStack(spacing: 12) {
+            cellImageView(type)
+            cellTitleView(type)
+            cellDescView(desc: "끝없이 펼쳐진 슬로프, 자유롭게 바람을 가르는 시간, 초보자 코스부터 짜릿한 파크존까지, 친구들과 함께하는 겨울 새싹 스키 원정대로 오세요!dfdjfakdjfkaf", pevPrice: "341,000원", price: "123,000원", rate: "63%")
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
+    // MARK: CellImageView
+    private func cellImageView(_ type: ActivityViewEnum.ActivityCellType) -> some View {
+        ZStack(alignment: .topLeading) {
+            Image(systemName: "star.fill")
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(maxWidth: .infinity)
+                .frame(height: type == .horizontal ? 140 : 200)
+                .background(.gray)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.lightRosy, lineWidth: 8)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            // 이미지 내 버튼과 정보
+            VStack(alignment: .leading) {
+                HStack {
+                    // 좋아요 버튼
+                    Button {
+                        print("like tapped!")
+                    } label: {
+                        Image(ImgName.Button.heartEmpty.rawValue)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 24, height: 24, alignment: .topLeading)
+                            .foregroundStyle(.white)
+                    }
+                    
+                    Spacer()
+                    // 위치 정보
+                    HStack(spacing: 2) {
+                        Image(ImgName.Icon.location.rawValue)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 12, height: 12)
+                            .foregroundStyle(.white)
+                        
+                        Text("스위스 융프라우")
+                            .font(.caption1)
+                            .foregroundStyle(.white)
+                    }
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 2)
+                    .overlay {
+                        Capsule()
+                            .stroke(Color.white, lineWidth: 1)
+                    }
+                    .clipShape(Capsule())
+                    
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                
+                Spacer()
+                
+                if type == .horizontal {
+                    // HOT / NEW
+                    HStack(spacing: 2) {
+                        Image(ImgName.Icon.hot.rawValue)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 12, height: 12)
+                            .foregroundStyle(.white)
+                        
+                        Text("HOT")
+                            .font(.caption1)
+                            .foregroundStyle(.white)
+                    }
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 2)
+                    .background(.white.opacity(0.5))
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .padding(.leading, 12)
+                    .padding(.bottom, 12)
+                }
+                
+                if type == .vertical {
+                    HStack {
+                        Spacer()
+                        HStack(spacing: 4) {
+                            Image(systemName: "sparkles")
+                                .resizable()
+                                .frame(width: 12, height: 12)
+                            Text("NEW")
+                                .font(.caption)
+                                .bold()
+                            Text("액티비티 오픈할인")
+                                .font(.caption)
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.white.opacity(0.6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 4)
+                                .stroke(Color.white, lineWidth: 1)
+                        )
+                        Spacer()
+                    }
+                    .padding(.bottom, 12)
+                }
+            }
+        }
+    }
+    
+    // MARK: CellTitelView
+    private func cellTitleView(_ cellType: ActivityViewEnum.ActivityCellType) -> some View {
+        HStack {
+            Text("겨울 새싹 스키 원정대")
+                .font(.title5)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(alignment: .leading)
+            
+            iconHStackView(.heart, "123개")
+      
+            if cellType == .vertical {
+                iconHStackView(.point, "100P")
+            }
+            
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
+    }
+    
+    // MARK: IconHStackView : 좋아요, 포인트
+    private func iconHStackView(_ type: ActivityViewEnum.ActivityIconType, _ text: String) -> some View {
+        return HStack(spacing: 2) {
+            Image(type == .heart ? ImgName.Button.heartFill.rawValue : ImgName.Icon.point.rawValue)
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 20, height: 20)
+                .foregroundStyle(type == .heart ? .rosyPop : .dustGreen)
+            
+            Text(text)
+                .font(.title5)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+    
+    // MARK: CellDescView
+    private func cellDescView(desc: String, pevPrice: String, price: String, rate: String) -> some View {
+        VStack(alignment: .listRowSeparatorLeading, spacing: 12) {
+            Text(desc)
+                .foregroundStyle(.gray60)
+                .font(.caption1)
+                .lineLimit(2)
+                .truncationMode(.tail)
+            
+            HStack(alignment: .center, spacing: 16) {
+                Text(pevPrice)
+                    .font(.title5)
+                    .foregroundStyle(.gray30)
+                    .overlay {
+                        HStack {
+                            Spacer()
+                            Image(ImgName.Arrow.discount.rawValue)
+                        }
+                    }
+                
+                HStack(spacing: 8) {
+                    Text(price)
+                        .font(.title5)
+                        .foregroundStyle(.gray90)
+                    
+                    Text(rate)
+                        .font(.title5)
+                        .foregroundStyle(.deepRosy)
+                }
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity)
+    }
+}
