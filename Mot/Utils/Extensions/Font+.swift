@@ -36,11 +36,11 @@ extension Font {
     /// paperlogy caption1
     static let subTitle = Font.paperlogy(size: 14)
     
-    /// pretendard title1
+    /// pretendard title3
     static let title3 = Font.pretendard(type: .bold, size: 20)
-    /// pretendard title2
+    /// pretendard title4
     static let title4 = Font.pretendard(type: .bold, size: 17)
-    /// pretendard title2
+    /// pretendard title5
     static let title5 = Font.pretendard(type: .bold, size: 15)
     
     /// pretendard body1
