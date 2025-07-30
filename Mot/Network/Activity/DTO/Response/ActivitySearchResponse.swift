@@ -1,5 +1,5 @@
 //
-//  NewActivityDTO.swift
+//  ActivitySearchDTO.swift
 //  Mot
 //
 //  Created by 아라 on 7/30/25.
@@ -7,13 +7,12 @@
 
 import Foundation
 
-struct NewActivityDTO: Decodable {
-    let data: [NewActivity]
+struct ActivitySearchResponse: Decodable {
+    let data: [ActivitySearch]
 }
 
-struct NewActivity: Decodable {
-    let activityID, title, country: String
-    let category: String
+struct ActivitySearch: Decodable {
+    let activityID, title, country, category: String
     let thumbnails: [String]
     let geolocation: Geolocation
     let price: Price
@@ -29,18 +28,5 @@ struct NewActivity: Decodable {
         case isAdvertisement = "is_advertisement"
         case isKeep = "is_keep"
         case keepCount = "keep_count"
-    }
-}
-
-struct Geolocation: Decodable {
-    let longitude, latitude: Double
-}
-
-struct Price: Codable {
-    let original, priceFinal: Int
-
-    enum CodingKeys: String, CodingKey {
-        case original
-        case priceFinal = "final"
     }
 }
