@@ -14,4 +14,10 @@ extension NetworkService {
         let response = await AF.request(request).serializingDecodable(NewActivityDTO.self).response
         return try handleResponse(response, domain: .activity)
     }
+    
+    func searchActivityFromTitle(_ keyword: String) async throws -> ActivitySearchDTO {
+        let request = try ActivityRouter.search(keyword).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ActivitySearchDTO.self).response
+        return try handleResponse(response, domain: .activity)
+    }
 }

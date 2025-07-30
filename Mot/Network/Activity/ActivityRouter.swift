@@ -10,7 +10,7 @@ import Alamofire
 
 enum ActivityRouter {
     case newActivity(country: String?, category: String?)
-    case search(keyword: String)
+    case search(_ keyword: String)
 }
 
 extension ActivityRouter: TargetType {
