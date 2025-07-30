@@ -11,6 +11,8 @@
 	</array>
 	<key>APIKey</key>
 	<string>$(API_KEY)</string>
+	<key>Authorization</key>
+	<string>$(AUTHORIZATION)</string>
 	<key>BaseURL</key>
 	<string>$(BASE_URL)</string>
 </dict>
