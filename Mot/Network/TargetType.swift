@@ -22,10 +22,6 @@ extension TargetType {
         @BundleWrapper(BundleData.baseURL) var bundleURL
         return bundleURL
     }
-    
-    var header: [String: String] {
-        return Header.merge(.apiKey, .auth)
-    }
 }
 
 extension TargetType {

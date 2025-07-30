@@ -32,8 +32,16 @@ extension ActivityRouter: TargetType {
     var queryItems: [URLQueryItem]? {
         switch self {
         case .newActivity(let country, let category):
-            return [URLQueryItem(name: "country", value: country),
-                    URLQueryItem(name: "category", value: category)]
+            var query: [URLQueryItem] = []
+            
+            if let country {
+                query.append(URLQueryItem(name: "country", value: country))
+            }
+            if let category {
+                query.append(URLQueryItem(name: "category", value: category))
+            }
+            
+            return query.isEmpty ? nil : query
         case .search(let keyword):
             return [URLQueryItem(name: "title", value: keyword)]
         }
@@ -43,5 +51,9 @@ extension ActivityRouter: TargetType {
         switch self {
         default: nil
         }
+    }
+    
+    var header: [String: String] {
+        return Header.merge(.apiKey, .auth, .accept)
     }
 }

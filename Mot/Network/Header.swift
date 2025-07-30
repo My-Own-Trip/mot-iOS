@@ -10,6 +10,7 @@ import Foundation
 enum Header {
     case auth
     case apiKey
+    case accept
     
     @BundleWrapper(BundleData.auth) private static var accessToken
     @BundleWrapper(BundleData.apiKey) private static var apiKeyValue
@@ -18,6 +19,7 @@ enum Header {
         switch self {
         case .auth: [Key.auth.rawValue : Header.accessToken]
         case .apiKey: [Key.apiKey.rawValue : Header.apiKeyValue]
+        case .accept: ["Content-Type" : "application/json"]
         }
     }
     
