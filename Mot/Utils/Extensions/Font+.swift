@@ -38,6 +38,10 @@ extension Font {
     
     /// pretendard title1
     static let title3 = Font.pretendard(type: .bold, size: 20)
+    /// pretendard title2
+    static let title4 = Font.pretendard(type: .bold, size: 17)
+    /// pretendard title2
+    static let title5 = Font.pretendard(type: .bold, size: 15)
     
     /// pretendard body1
     static let body1 = Font.pretendard(type: .medium, size: 16)
