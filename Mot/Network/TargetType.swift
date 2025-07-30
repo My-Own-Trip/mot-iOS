@@ -18,6 +18,17 @@ protocol TargetType: URLRequestConvertible {
 }
 
 extension TargetType {
+    var baseURL: String {
+        @BundleWrapper(BundleData.baseURL) var bundleURL
+        return bundleURL
+    }
+    
+    var header: [String: String] {
+        return Header.merge(.apiKey, .auth)
+    }
+}
+
+extension TargetType {
     func asURLRequest() throws -> URLRequest {
         let baseURL = try baseURL.asURL()
         let endPoint = baseURL.appendingPathComponent(endPoint)
