@@ -1,0 +1,34 @@
+//
+//  LocationPostQuery.swift
+//  Mot
+//
+//  Created by 아라 on 7/30/25.
+//
+
+import Foundation
+
+struct LocationPostQuery {
+    var country: String?
+    var category: String?
+    var longitude: String?
+    var latitude: String?
+    var maxDistance: String?
+    var limit: String?
+    var next: String?
+    var orderBy: String
+}
+
+extension LocationPostQuery: Query {
+    var itemList: [URLQueryItem] {
+        var items: [URLQueryItem] = []
+        if let country = country { items.append(.init(name: "country", value: country)) }
+        if let category = category { items.append(.init(name: "category", value: category)) }
+        if let longitude = longitude { items.append(.init(name: "longitude", value: longitude)) }
+        if let latitude = latitude { items.append(.init(name: "latitude", value: latitude)) }
+        if let maxDistance = maxDistance { items.append(.init(name: "maxDistance", value: maxDistance)) }
+        if let limit = limit { items.append(.init(name: "limit", value: limit)) }
+        if let next = next { items.append(.init(name: "next", value: next)) }
+        items.append(.init(name: "order_by", value: orderBy))
+        return items
+    }
+}
