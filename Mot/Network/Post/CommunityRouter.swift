@@ -10,7 +10,7 @@ import Alamofire
 
 enum CommunityRouter {
     case postList(query: LocationPostQuery)
-    case postLike(_ id: String)
+    case updatePostLike(_ id: String, request: UpdatePostLikeRequest)
 }
 
 extension CommunityRouter: TargetType {
@@ -18,7 +18,7 @@ extension CommunityRouter: TargetType {
         switch self {
         case .postList:
             "/posts/geolocation"
-        case .postLike(let id):
+        case .updatePostLike(let id, _):
             "/posts/\(id)/like"
         }
     }
@@ -26,7 +26,7 @@ extension CommunityRouter: TargetType {
     var method: Alamofire.HTTPMethod {
         switch self {
         case .postList: .get
-        case .postLike: .post
+        case .updatePostLike: .post
         }
     }
     
@@ -34,14 +34,23 @@ extension CommunityRouter: TargetType {
         switch self {
         case .postList(let query):
             return query.itemList
-        case .postLike(let keyword):
+        case .updatePostLike:
             return nil
         }
     }
     
     var body: Data? {
         switch self {
-        default: nil
+        case .postList:
+            return nil
+        case .updatePostLike(_, let request):
+            do {
+                let encoder = JSONEncoder()
+                let bodyData = try encoder.encode(request)
+                return bodyData
+            } catch {
+                return nil
+            }
         }
     }
     
