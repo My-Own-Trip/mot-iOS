@@ -14,6 +14,8 @@
 		<string>Pretendard-Medium.otf</string>
 		<string>Pretendard-Regular.otf</string>
 	</array>
+	<key>EventPath</key>
+	<string>$(EVENT_PATH)</string>
 	<key>APIKey</key>
 	<string>$(API_KEY)</string>
 	<key>Authorization</key>
