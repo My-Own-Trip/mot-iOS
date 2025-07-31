@@ -21,3 +21,11 @@ enum ActivityError: Int, Error {
     case notFound = 404
 }
 
+// MARK: 커뮤니티 내 에러
+enum communityError: Int, Error {
+    case invalidValue = 400
+    case notFound = 404
+    case permissionDenied = 445
+    
+}
+
