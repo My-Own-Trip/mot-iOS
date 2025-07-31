@@ -6,10 +6,15 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct ActivityView: View {
-    @State private var totalPages = 5
-    @State private var currentPage = 0
+    init(store: ActivityViewStore, categoryName: String = "EXCITING") {
+        self.store = store
+        self.store.state.navigationTitle = categoryName
+    }
+    
+    @ObservedObject private var store: ActivityViewStore
     
     var body: some View {
         ScrollView {
@@ -26,36 +31,36 @@ struct ActivityView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle("EXCITING")
+        .navigationTitle(store.state.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.editor)
+        .onAppear {
+            store.send(.viewOnAppear)
+        }
     }
 }
 
 extension ActivityView {
     // MARK: BannerView
     private func bannerView() -> some View {
-        TabView(selection: $currentPage) {
-            ForEach(0..<totalPages, id: \.self) { index in
-                bannerImageView(index: index)
+        TabView(selection: $store.state.currentBannerPage) {
+            ForEach(Array(store.state.bannerList.enumerated()), id: \.offset) { idx, item in
+                bannerImageView(url: item.imageURL, idx: idx)
             }
+  
         }
         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
         .frame(height: 100)
         .overlay(alignment: .bottomTrailing) {
-            bannerCntText(current: currentPage, total: totalPages)
+            bannerCntText(current: store.state.currentBannerPage, total: store.state.bannerList.count)
         }
     }
     
     // MARK: BannerImageView
-    private func bannerImageView(index: Int) -> some View {
+    private func bannerImageView(url: URL?, idx: Int) -> some View {
         GeometryReader { geometry in
-            Image(systemName: index % 2 == 0 ? "star" : "heart.fill")
-                .resizable()
-                .scaledToFit()
-                .frame(width: geometry.size.width, height: 100)
-                .background(index % 2 == 0 ? Color.pink : Color.blue)
-                .tag(index)
+            CustomKFImage(url: url, width: geometry.size.width, height: 100)
+                .tag(idx)
         }
     }
     
