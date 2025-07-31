@@ -12,6 +12,7 @@ extension Font {
         case bold = "Bold"
         case medium = "Medium"
         case regular = "Regualr"
+        case semibold = "Semibold"
     }
     
     enum FontType {
@@ -36,20 +37,34 @@ extension Font {
     /// paperlogy caption1
     static let subTitle = Font.paperlogy(size: 14)
     
-    /// pretendard title1
-    static let title3 = Font.pretendard(type: .bold, size: 20)
+    /// pretendard title1 bold
+    static let boldTitle1 = Font.pretendard(type: .bold, size: 20)
     
-    /// pretendard body1
-    static let body1 = Font.pretendard(type: .medium, size: 16)
-    /// pretendard body2
-    static let body2 = Font.pretendard(type: .medium, size: 14)
-    /// pretendard body3
-    static let body3 = Font.pretendard(type: .medium, size: 13)
+    /// pretendard body1 regular
+    static let regularBody1 = Font.pretendard(type: .regular, size: 16)
+    /// pretendard body1 medium
+    static let mediumBody1 = Font.pretendard(type: .medium, size: 16)
+    /// pretendard body2 medium
+    static let mediumBody2 = Font.pretendard(type: .medium, size: 14)
+    /// pretendard body3 medium
+    static let mediumBody3 = Font.pretendard(type: .medium, size: 13)
+    /// pretendard bold body1
+    static let boldBody1 = Font.pretendard(type: .bold, size: 16)
+    /// pretendard bold body2
+    static let boldBody2 = Font.pretendard(type: .bold, size: 14)
+    /// pretendard bold body3
+    static let boldBody3 = Font.pretendard(type: .bold, size: 13)
     
-    /// pretendard caption1
-    static let caption1 = Font.pretendard(type: .medium, size: 12)
-    /// pretendard caption2
-    static let caption2 = Font.pretendard(type: .medium, size: 10)
-    /// pretendard caption3
-    static let caption3 = Font.pretendard(type: .medium, size: 8)
+    /// pretendard caption1 regular
+    static let regularCaption1 = Font.pretendard(type: .regular, size: 12)
+    /// pretendard caption1 medium
+    static let mediumCaption1 = Font.pretendard(type: .medium, size: 12)
+    /// pretendard caption1 semibold
+    static let semiboldCaption1 = Font.pretendard(type: .semibold, size: 12)
+    /// pretendard caption2 medium
+    static let mediumCaption2 = Font.pretendard(type: .medium, size: 10)
+    /// pretendard caption2 semibold
+    static let semiboldCaption2 = Font.pretendard(type: .semibold, size: 10)
+    /// pretendard caption3 medium
+    static let mediumCaption3 = Font.pretendard(type: .medium, size: 8)
 }

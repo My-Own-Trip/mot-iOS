@@ -59,17 +59,9 @@ enum ImgName {
         case noti = "Noti"
         case search = "SearchBar"
     }
-}
-
-@propertyWrapper
-struct ImgNameWrapper<T: RawRepresentable> where T.RawValue == String {
-    var key: T
     
-    var wrappedValue: String {
-        return key.rawValue
-    }
-    
-    init(_ key: T) {
-        self.key = key
+    enum Arrow: String {
+        case discount = "DiscountArrow"
+        case rightUnder = "RightUnderArrow"
     }
 }
