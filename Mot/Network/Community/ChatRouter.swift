@@ -11,25 +11,30 @@ import Alamofire
 enum ChatRouter {
     case chatRoom(ChatRoomRequest)
     case chatRoomList
+    case chatLog(ChatLogQuery)
 }
 
 extension ChatRouter: TargetType {
     var endPoint: String {
         switch self {
         case .chatRoom, .chatRoomList:
-            "/chats"
+            return "/chats"
+        case .chatLog(let query):
+            return "/chats/\(query.roomId)"
         }
     }
     
     var method: Alamofire.HTTPMethod {
         switch self {
         case .chatRoom: .post
-        case .chatRoomList: .get
+        case .chatRoomList, .chatLog: .get
         }
     }
     
     var queryItems: [URLQueryItem]? {
         switch self {
+        case .chatLog(let query):
+            return query.itemList
         default:
             return nil
         }
@@ -45,7 +50,7 @@ extension ChatRouter: TargetType {
             } catch {
                 return nil
             }
-        case .chatRoomList:
+        case .chatRoomList, .chatLog:
             return nil
         }
     }

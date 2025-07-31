@@ -22,4 +22,11 @@ extension NetworkService {
         
         return try handleResponse(response, domain: .chat)
     }
+    
+    func fetchChatLog(roomId id: String, next: String? = nil) async throws -> ChatLogResponse {
+        let request = try ChatRouter.chatLog(ChatLogQuery(roomId: id, next: next)).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ChatLogResponse.self).response
+        
+        return try handleResponse(response, domain: .chat)
+    }
 }
