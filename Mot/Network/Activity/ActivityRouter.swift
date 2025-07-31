@@ -11,6 +11,7 @@ import Alamofire
 enum ActivityRouter {
     case newActivity(country: String?, category: String?)
     case search(_ keyword: String)
+    case banner
 }
 
 extension ActivityRouter: TargetType {
@@ -20,6 +21,8 @@ extension ActivityRouter: TargetType {
             "/activities/new"
         case .search:
             "/activities/search"
+        case .banner:
+            "/banners/main"
         }
     }
     
@@ -44,6 +47,8 @@ extension ActivityRouter: TargetType {
             return query.isEmpty ? nil : query
         case .search(let keyword):
             return [URLQueryItem(name: "title", value: keyword)]
+        case .banner:
+            return nil
         }
     }
     
