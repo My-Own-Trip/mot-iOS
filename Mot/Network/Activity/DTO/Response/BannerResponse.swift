@@ -26,7 +26,6 @@ struct Payload: Decodable {
     }
 }
 
-
 extension Banner {
     var imageURL: URL? {
         @BundleWrapper(BundleData.baseURL) var bundleURL
