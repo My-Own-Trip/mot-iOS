@@ -20,6 +20,10 @@ struct Banner: Decodable {
 struct Payload: Decodable {
     let type: String
     let value: String
+    
+    var isWebView: Bool {
+        return type == "WEBVIEW"
+    }
 }
 
 
