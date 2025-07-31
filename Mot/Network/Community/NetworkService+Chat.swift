@@ -15,4 +15,11 @@ extension NetworkService {
         
         return try handleResponse(response, domain: .chat)
     }
+    
+    func fetchChatRoomList() async throws -> ChatRoomListResponse {
+        let request = try ChatRouter.chatRoomList.asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ChatRoomListResponse.self).response
+        
+        return try handleResponse(response, domain: .chat)
+    }
 }
