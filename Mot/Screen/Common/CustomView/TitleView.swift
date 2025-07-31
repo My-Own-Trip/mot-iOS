@@ -14,7 +14,7 @@ struct TitleView: View {
         HStack(alignment: .center) {
             Text(title)
                 .foregroundStyle(.black)
-                .font(.title4)
+                .font(.boldBody2)
             Spacer()
         }
         .frame(height: 52)

@@ -62,7 +62,7 @@ extension ActivityView {
     // MARK: BannerCnt
     private func bannerCntText(current: Int, total: Int) -> some View {
         Text("\(current + 1) / \(total)")
-            .font(.caption1)
+            .font(.mediumCaption2)
             .foregroundColor(.white)
             .padding(.vertical, 4)
             .padding(.horizontal, 10)
@@ -126,7 +126,7 @@ extension ActivityView {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(maxWidth: .infinity)
-                .frame(height: type == .horizontal ? 140 : 200)
+                .frame(height: type == .horizontal ? 120 : 180)
                 .background(.gray)
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
@@ -157,7 +157,7 @@ extension ActivityView {
                             .foregroundStyle(.white)
                         
                         Text("스위스 융프라우")
-                            .font(.caption1)
+                            .font(.semiboldCaption2)
                             .foregroundStyle(.white)
                     }
                     .padding(.horizontal, 4)
@@ -184,7 +184,7 @@ extension ActivityView {
                             .foregroundStyle(.white)
                         
                         Text("HOT")
-                            .font(.caption1)
+                            .font(.semiboldCaption2)
                             .foregroundStyle(.white)
                     }
                     .padding(.horizontal, 4)
@@ -198,15 +198,15 @@ extension ActivityView {
                 if type == .vertical {
                     HStack {
                         Spacer()
-                        HStack(spacing: 4) {
+                        HStack(spacing: 8) {
                             Image(systemName: "sparkles")
                                 .resizable()
-                                .frame(width: 12, height: 12)
+                                .frame(width: 14, height: 14)
                             Text("NEW")
-                                .font(.caption)
+                                .font(.semiboldCaption2)
                                 .bold()
                             Text("액티비티 오픈할인")
-                                .font(.caption)
+                                .font(.mediumCaption2)
                         }
                         .foregroundStyle(.white)
                         .padding(.horizontal, 8)
@@ -226,9 +226,9 @@ extension ActivityView {
     
     // MARK: CellTitelView
     private func cellTitleView(_ cellType: ActivityViewEnum.ActivityCellType) -> some View {
-        HStack {
+        HStack(spacing: 12) {
             Text("겨울 새싹 스키 원정대")
-                .font(.title5)
+                .font(.boldBody1)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(alignment: .leading)
@@ -255,7 +255,7 @@ extension ActivityView {
                 .foregroundStyle(type == .heart ? .rosyPop : .dustGreen)
             
             Text(text)
-                .font(.title5)
+                .font(.boldBody1)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
@@ -266,13 +266,13 @@ extension ActivityView {
         VStack(alignment: .listRowSeparatorLeading, spacing: 12) {
             Text(desc)
                 .foregroundStyle(.gray60)
-                .font(.caption1)
+                .font(.regularCaption1)
                 .lineLimit(2)
                 .truncationMode(.tail)
             
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .center, spacing: 20) {
                 Text(pevPrice)
-                    .font(.title5)
+                    .font(.boldBody1)
                     .foregroundStyle(.gray30)
                     .overlay {
                         HStack {
@@ -283,11 +283,11 @@ extension ActivityView {
                 
                 HStack(spacing: 8) {
                     Text(price)
-                        .font(.title5)
+                        .font(.boldBody1)
                         .foregroundStyle(.gray90)
                     
                     Text(rate)
-                        .font(.title5)
+                        .font(.boldBody1)
                         .foregroundStyle(.deepRosy)
                 }
             }
