@@ -23,37 +23,34 @@ struct TabBarView: View {
     @State var selectedTab: TabItem = .home
     
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .bottom) {
-                switch selectedTab {
-                case .home:
-                    NavigationStack {
-                        HomeView()
-                    }
-                    .tint(.rosyPink)
-                    
-                case .community:
-                    NavigationStack {
-                        CommunityView()
-                    }
-                    .tint(.rosyPink)
-                    
-                case .chat:
-                    NavigationStack {
-                        ChatView()
-                    }
-                    .tint(.rosyPink)
-                    
-                case .profile:
-                    NavigationStack {
-                        ProfileView()
-                    }
-                    .tint(.rosyPink)
+        ZStack(alignment: .bottom) {
+            switch selectedTab {
+            case .home:
+                NavigationStack {
+                    HomeView()
                 }
+                .tint(.rosyPink)
                 
-                tabBar($selectedTab)
+            case .community:
+                NavigationStack {
+                    CommunityView()
+                }
+                .tint(.rosyPink)
+                
+            case .chat:
+                NavigationStack {
+                    ChatView()
+                }
+                .tint(.rosyPink)
+                
+            case .profile:
+                NavigationStack {
+                    ProfileView()
+                }
+                .tint(.rosyPink)
             }
-            .frame(width: geometry.size.width)
+            
+            tabBar($selectedTab)
         }
     }
 }
