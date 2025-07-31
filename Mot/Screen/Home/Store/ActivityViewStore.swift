@@ -14,10 +14,12 @@ final class ActivityViewStore: MVIProtocol {
         var currentBannerPage = 0
         var bannerList: [Banner] = []
         var navigationTitle = ""
+        var isOpenedWebView = false
     }
     
     enum Intent {
         case viewOnAppear
+        case openWebView
     }
     
     func send(_ intent: Intent) {
@@ -33,6 +35,9 @@ final class ActivityViewStore: MVIProtocol {
                     print(error.localizedDescription)
                 }
             }
+        
+        case .openWebView:
+            state.isOpenedWebView.toggle()
         }
     }
 }

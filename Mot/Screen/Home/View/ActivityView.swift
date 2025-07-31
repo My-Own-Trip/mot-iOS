@@ -37,6 +37,9 @@ struct ActivityView: View {
         .onAppear {
             store.send(.viewOnAppear)
         }
+        .sheet(isPresented: $store.state.isOpenedWebView) {
+            CustomWebView()
+        }
     }
 }
 
@@ -45,9 +48,8 @@ extension ActivityView {
     private func bannerView() -> some View {
         TabView(selection: $store.state.currentBannerPage) {
             ForEach(Array(store.state.bannerList.enumerated()), id: \.offset) { idx, item in
-                bannerImageView(url: item.imageURL, idx: idx)
+                bannerButtonView(idx: idx, item: item)
             }
-  
         }
         .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
         .frame(height: 100)
@@ -56,8 +58,19 @@ extension ActivityView {
         }
     }
     
+    // MARK: BannerView
+    private func bannerButtonView(idx: Int, item: Banner) -> some View {
+        Button {
+            if item.payload.isWebView {
+                store.send(.openWebView)
+            }
+        } label: {
+            bannerImageView(idx: idx, url: item.imageURL)
+        }
+    }
+    
     // MARK: BannerImageView
-    private func bannerImageView(url: URL?, idx: Int) -> some View {
+    private func bannerImageView(idx: Int, url: URL?) -> some View {
         GeometryReader { geometry in
             CustomKFImage(url: url, width: geometry.size.width, height: 100)
                 .tag(idx)
