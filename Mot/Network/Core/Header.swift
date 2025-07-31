@@ -11,6 +11,7 @@ enum Header {
     case auth
     case apiKey
     case accept
+    case multipart
     
     @BundleWrapper(BundleData.auth) private static var accessToken
     @BundleWrapper(BundleData.apiKey) private static var apiKeyValue
@@ -20,6 +21,7 @@ enum Header {
         case .auth: [Key.auth.rawValue : Header.accessToken]
         case .apiKey: [Key.apiKey.rawValue : Header.apiKeyValue]
         case .accept: ["Content-Type" : "application/json"]
+        case .multipart: ["Content-Type" : "multipart/form-data"]
         }
     }
     

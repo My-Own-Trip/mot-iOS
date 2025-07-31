@@ -12,6 +12,7 @@ enum ChatRouter {
     case chatRoom(ChatRoomRequest)
     case chatRoomList
     case chatLog(ChatLogQuery)
+    case uploadChatImage(id: String, files: [Data])
 }
 
 extension ChatRouter: TargetType {
@@ -21,12 +22,14 @@ extension ChatRouter: TargetType {
             return "/chats"
         case .chatLog(let query):
             return "/chats/\(query.roomId)"
+        case .uploadChatImage(let id, _):
+            return "/chats/\(id)/files"
         }
     }
     
     var method: Alamofire.HTTPMethod {
         switch self {
-        case .chatRoom: .post
+        case .chatRoom, .uploadChatImage: .post
         case .chatRoomList, .chatLog: .get
         }
     }
@@ -50,13 +53,35 @@ extension ChatRouter: TargetType {
             } catch {
                 return nil
             }
-        case .chatRoomList, .chatLog:
+        case .chatRoomList, .chatLog, .uploadChatImage:
             return nil
         }
     }
     
     var header: [String: String] {
-        return Header.merge(.apiKey, .auth, .accept)
+        switch self {
+        case .uploadChatImage:
+            return Header.merge(.apiKey, .auth, .multipart)
+        default:
+            return Header.merge(.apiKey, .auth, .accept)
+        }
+    }
+    
+    var multipart: MultipartFormData? {
+        switch self {
+        case .uploadChatImage(let id, let files):
+            let multiPartData = MultipartFormData()
+            
+            files.forEach {
+                multiPartData.append($0, withName: "files",
+                                     fileName: "mot_chat_\(id)_\(Date())",
+                                     mimeType: "image/jpeg")
+            }
+            
+            return multiPartData
+        default:
+            return nil
+        }
     }
 }
 

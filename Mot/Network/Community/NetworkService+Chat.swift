@@ -5,6 +5,7 @@
 //  Created by 아라 on 7/31/25.
 //
 
+import Foundation
 import Alamofire
 
 extension NetworkService {
@@ -26,6 +27,21 @@ extension NetworkService {
     func fetchChatLog(roomId id: String, next: String? = nil) async throws -> ChatLogResponse {
         let request = try ChatRouter.chatLog(ChatLogQuery(roomId: id, next: next)).asURLRequest()
         let response = await AF.request(request).serializingDecodable(ChatLogResponse.self).response
+        
+        return try handleResponse(response, domain: .chat)
+    }
+    
+    func uploadChatImage(roomId: String, files: [Data] = []) async throws -> ChatImageUploadResponse {
+        let router = ChatRouter.uploadChatImage(id: roomId, files: files)
+        
+        let request = try router.asURLRequest()
+        let multipart = router.multipart!
+        
+        let response = await AF.upload(
+            multipartFormData: multipart,
+            with: request
+        )
+        .serializingDecodable(ChatImageUploadResponse.self).response
         
         return try handleResponse(response, domain: .chat)
     }
