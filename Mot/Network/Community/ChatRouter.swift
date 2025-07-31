@@ -13,6 +13,7 @@ enum ChatRouter {
     case chatRoomList
     case chatLog(ChatLogQuery)
     case uploadChatImage(id: String, files: [Data])
+    case sendMessage(id: String, ChatMessageRequest)
 }
 
 extension ChatRouter: TargetType {
@@ -24,12 +25,14 @@ extension ChatRouter: TargetType {
             return "/chats/\(query.roomId)"
         case .uploadChatImage(let id, _):
             return "/chats/\(id)/files"
+        case .sendMessage(let id, _):
+            return "/chats/\(id)"
         }
     }
     
     var method: Alamofire.HTTPMethod {
         switch self {
-        case .chatRoom, .uploadChatImage: .post
+        case .chatRoom, .uploadChatImage, .sendMessage: .post
         case .chatRoomList, .chatLog: .get
         }
     }
@@ -46,6 +49,14 @@ extension ChatRouter: TargetType {
     var body: Data? {
         switch self {
         case .chatRoom(let request):
+            do {
+                let encoder = JSONEncoder()
+                let bodyData = try encoder.encode(request)
+                return bodyData
+            } catch {
+                return nil
+            }
+        case .sendMessage(_, let request):
             do {
                 let encoder = JSONEncoder()
                 let bodyData = try encoder.encode(request)

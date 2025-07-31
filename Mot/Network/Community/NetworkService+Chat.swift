@@ -31,6 +31,13 @@ extension NetworkService {
         return try handleResponse(response, domain: .chat)
     }
     
+    func sendMessage(roomId id: String, _ request: ChatMessageRequest) async throws -> ChatMessageResponse {
+        let request = try ChatRouter.sendMessage(id: id, request).asURLRequest()
+        let response = try await AF.request(request).serializingDecodable(ChatMessageResponse.self).response
+        
+        return try handleResponse(response, domain: .chat)
+    }
+    
     func uploadChatImage(roomId: String, files: [Data] = []) async throws -> ChatImageUploadResponse {
         let router = ChatRouter.uploadChatImage(id: roomId, files: files)
         
