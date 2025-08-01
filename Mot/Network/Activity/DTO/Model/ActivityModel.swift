@@ -26,6 +26,7 @@ struct ActivityModel: Identifiable {
 }
 
 extension ActivityModel {
+    // 영상
     var thumbURL: URL? {
         @BundleWrapper(BundleData.baseURL) var baseURL
         let firstThumbnail = thumbnails.first ?? ""
@@ -38,6 +39,7 @@ extension ActivityModel {
         return ext == "mp4" 
     }
     
+    // 태그
     var tagCategory: String {
         guard !tags.isEmpty else { return "" }
         let tag = tags.first ?? ""
@@ -54,15 +56,16 @@ extension ActivityModel {
         return tagCategory == "Hot" ? ImgName.Icon.hot.rawValue : ImgName.Icon.flower.rawValue
     }
     
-    var prePrice: String {
-        return (orinalPrice * 1000).formatted()
+    // 가격
+    var previousPrice: String { // 할인 전 가격
+        return (orinalPrice * 150).formatted() + "원"
     }
     
-    var price: String {
-        return (priceFinal * 1000).formatted()
+    var currentPrice: String { // 할인 후 가격
+        return (priceFinal * 150).formatted() + "원"
     }
     
-    var rate: String {
+    var rate: String { // 할인 비율
         let diff = Double(orinalPrice - priceFinal) / Double(orinalPrice) * 100
         return "\(Int(diff))%"
     }
