@@ -10,8 +10,6 @@ import Kingfisher
 
 struct CustomKFImage: View {
     let url: URL?
-    let width: CGFloat
-    let height: CGFloat
     
     var body: some View {
         KFImage(url)
@@ -21,7 +19,6 @@ struct CustomKFImage: View {
             })
             .cancelOnDisappear(true) // 셀이 화면 밖에 있으면 다운로드 취소 
             .resizable()
-            .frame(width: width, height: height)
             // 캐시 정책 나중에 같이 생각해보기
     }
     
