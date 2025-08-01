@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 final class ActivityViewStore: MVIProtocol {
     @Published var state: State = .init()
     
@@ -15,6 +16,10 @@ final class ActivityViewStore: MVIProtocol {
         var bannerList: [Banner] = []
         var navigationTitle = ""
         var isOpenedWebView = false
+        var newActivityList: [ActivityModel] = []
+        var activityList: [ActivityModel] = []
+        var next = ""
+        var isLoading: Bool = false
     }
     
     enum Intent {
@@ -27,15 +32,24 @@ final class ActivityViewStore: MVIProtocol {
         case .viewOnAppear:
             Task {
                 do {
-                    let result = try await NetworkService.shared.fetchBannerList()
-                    await MainActor.run { // 🧐 MainActor로 감싸는게 좋을까?
-                        state.bannerList = result.data
-                    }
+                    state.isLoading = true
+                    let bannerList = try await NetworkService.shared.fetchBannerList()
+                    state.bannerList = bannerList.data
+                    
+                    let newActivityList = try await NetworkService.shared.fetchNewActivityList()
+                    state.newActivityList = newActivityList.data.map { $0.toNewActivityModel() }
+                    
+                    let query = ActivityQuery(country: "", category: "", limit: 10, next: state.next)
+                    let activityList = try await NetworkService.shared.fetchActivityList(query: query)
+                    state.next = activityList.nextCursor
+                    state.activityList = activityList.data.map { $0.toActivityModel() }
+                    
+                    state.isLoading = false
                 } catch {
                     print(error.localizedDescription)
                 }
             }
-        
+            
         case .openWebView:
             state.isOpenedWebView.toggle()
         }
