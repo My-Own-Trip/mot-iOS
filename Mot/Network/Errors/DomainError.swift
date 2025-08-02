@@ -30,6 +30,7 @@ enum communityError: Int, Error {
 }
 
 enum ChatError: Int, Error {
+    case failedToReceiveMessage
     case invalidValue = 400
     case notFound = 404
     case permissionDenied = 445
