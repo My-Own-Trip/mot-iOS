@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import Combine
 import SocketIO
 
 final class SocketService: NSObject {
@@ -18,51 +17,50 @@ final class SocketService: NSObject {
     @BundleWrapper(BundleData.baseURL)
     private var urlString
     
-    private let messageSubject = PassthroughSubject<ChatLog, ChatError>()
-    var messagePublisher: AnyPublisher<ChatLog, ChatError> {
-        return messageSubject.eraseToAnyPublisher()
-    }
-    
     private override init() {
         super.init()
+        manager = SocketManager(socketURL: URL(string: urlString)!,
+                                config: [.log(true), .compress, .extraHeaders(Header.merge(.auth, .apiKey))])
     }
     
-    func connect(to roomId: String) {
-        configureSocket(for: roomId)
+    func connect(to roomId: String) -> AsyncStream<ChatLog> {
+        let stream = setupSocketStream(for: roomId)
         socket.connect()
+        return stream
     }
     
     func disconnect() {
         socket.disconnect()
+        socket = nil
     }
     
-    private func configureSocket(for roomId: String) {
-        manager = SocketManager(socketURL: URL(string: urlString)!,
-                                config: [.log(true), .compress, .extraHeaders(Header.merge(.auth, .apiKey))])
+    private func setupSocketStream(for roomId: String) -> AsyncStream<ChatLog> {
         socket = manager.socket(forNamespace: "/chats-\(roomId)")
         
-        socket.once(clientEvent: .connect) { [weak self] data, ack in
-            guard let self else { return }
-            print("🍄 소켓 연결", data, ack)
-            receiveMessage()
-        }
-    
-        socket.once(clientEvent: .disconnect) { data, ack in
-            print("🍄‍🟫 소켓 해제", data, ack)
+        return AsyncStream { continuation in
+            socket.once(clientEvent: .connect) { [weak self] data, ack in
+                guard let self else { return }
+                print("🍄 소켓 연결", data, ack)
+                receiveMessage(using: continuation)
+            }
+            
+            socket.once(clientEvent: .disconnect) { data, ack in
+                print("🍄‍🟫 소켓 해제", data, ack)
+                continuation.finish() // 소켓 연결 해제되면 stream 종료
+            }
         }
     }
     
-    private func receiveMessage() {
-        socket.on("chat") { [weak self] dataArray, ack in
-            guard let self,
-                  let data = dataArray[0] as? NSDictionary,
-                  let jsonData = try? JSONSerialization.data(withJSONObject: data) else { return }
+    private func receiveMessage(using continuation: AsyncStream<ChatLog>.Continuation) {
+        socket.on("chat") { dataArray, ack in
+            guard let data = dataArray[0] as? NSDictionary else { return }
             
             do {
+                let jsonData = try JSONSerialization.data(withJSONObject: data)
                 let log = try JSONDecoder().decode(ChatLog.self, from: jsonData)
-                messageSubject.send(log)
+                continuation.yield(log)
             } catch {
-                messageSubject.send(completion: .failure(.failedToReceiveMessage))
+                print("⚠️ 메시지 디코딩 에러")
             }
         }
     }
