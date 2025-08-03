@@ -33,7 +33,7 @@ extension NetworkService {
     
     func sendMessage(roomId id: String, _ request: ChatMessageRequest) async throws -> ChatMessageResponse {
         let request = try ChatRouter.sendMessage(id: id, request).asURLRequest()
-        let response = try await AF.request(request).serializingDecodable(ChatMessageResponse.self).response
+        let response = await AF.request(request).serializingDecodable(ChatMessageResponse.self).response
         
         return try handleResponse(response, domain: .chat)
     }
