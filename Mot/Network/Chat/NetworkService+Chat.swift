@@ -11,7 +11,6 @@ import Alamofire
 extension NetworkService {
     func fetchChatRoom(_ userId: String) async throws -> ChatRoomResponse {
         let request = try ChatRouter.chatRoom(ChatRoomRequest(opponentId: userId)).asURLRequest()
-        print(request)
         let response = await AF.request(request).serializingDecodable(ChatRoomResponse.self).response
         
         return try handleResponse(response, domain: .chat)
