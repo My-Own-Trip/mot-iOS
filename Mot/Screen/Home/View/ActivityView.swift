@@ -258,7 +258,8 @@ extension ActivityView {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
-                            .background(Color.white.opacity(0.6))
+                            .background(Color.gray30.opacity(0.6))
+                            .clipped()
                             .overlay(
                                 RoundedRectangle(cornerRadius: 4)
                                     .stroke(Color.white, lineWidth: 1)
@@ -266,6 +267,7 @@ extension ActivityView {
                             Spacer()
                         }
                         .padding(.bottom, 12)
+                        .offset(y: 20)
                     }
                 }
             }
@@ -291,6 +293,7 @@ extension ActivityView {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
+        .padding(.top, cellType == .horizontal ? 0 : 8)
     }
     
     // MARK: IconHStackView : 좋아요, 포인트
