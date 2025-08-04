@@ -169,6 +169,11 @@ extension ActivityView {
                         .onDisappear {
                             store.send(.pauseVideo)
                         }
+                        .overlay {
+                            if !store.state.isPlaying {
+                                playButtonView()
+                            }
+                        }
                 } else {
                     CustomKFImage(url: item.thumbURL)
                 }
@@ -358,5 +363,12 @@ extension ActivityView {
             ProgressView()
                 .scaleEffect(1.5)
         }
+    }
+    
+    // MARK: PlayButtonView
+    private func playButtonView() -> some View {
+        Image(ImgName.Button.playButton.rawValue)
+            .resizable()
+            .frame(width: 32, height: 32)
     }
 }
