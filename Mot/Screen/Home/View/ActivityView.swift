@@ -10,6 +10,8 @@ import Kingfisher
 import _AVKit_SwiftUI
 
 struct ActivityView: View {
+    @State private var offsetY: CGFloat = .zero
+    
     init(store: ActivityViewStore, categoryName: String = "EXCITING") {
         self.store = store
         self.store.state.navigationTitle = categoryName
@@ -50,6 +52,7 @@ struct ActivityView: View {
             CustomWebView()
         }
     }
+    
 }
 
 extension ActivityView {
@@ -125,15 +128,18 @@ extension ActivityView {
     
     // MARK: ActivityListView
     private func activityListView() -> some View {
-        ScrollView(.vertical) {
-            LazyVStack(spacing: 24) {
-                ForEach(store.state.activityList, id: \.activityID) { item in
-                    activityCellView(.vertical, item)
-                        .frame(width: 350)
-                }
+        LazyVStack(spacing: 24) {
+            ForEach(store.state.activityList, id: \.activityID) { item in
+                activityCellView(.vertical, item)
+                    .frame(width: 350)
+                    .onAppear {
+                        if item.activityID == store.state.activityList.last?.activityID {
+                            store.send(.loadMoreActivites)
+                        }
+                    }
             }
-            .padding(.vertical)
         }
+        .padding(.vertical)
         .frame(maxWidth: .infinity)
         .background(.gray15)
     }
@@ -340,5 +346,27 @@ extension ActivityView {
             ProgressView()
                 .scaleEffect(1.5)
         }
+    }
+    
+    private var hiddenView: some View {
+           GeometryReader { proxy in
+               let offsetY = proxy.frame(in: .global).origin.y
+               Color.clear
+                   .preference(
+                       key: ScrollPreferenceKey.self,
+                       value: offsetY
+                   )
+                   .onAppear { // 나타날때 뷰의 최초위치를 저장하는 로직
+                       self.offsetY = offsetY
+                   }
+           }
+           .frame(height: 0)
+       }
+}
+
+struct ScrollPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = .zero
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value += nextValue()
     }
 }

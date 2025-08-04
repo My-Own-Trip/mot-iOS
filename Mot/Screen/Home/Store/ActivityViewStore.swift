@@ -9,6 +9,7 @@ import Foundation
 
 @MainActor
 final class ActivityViewStore: MVIProtocol {
+    private let limit = 5
     @Published var state: State = .init()
     
     struct State {
@@ -20,11 +21,13 @@ final class ActivityViewStore: MVIProtocol {
         var activityList: [ActivityModel] = []
         var next = ""
         var isLoading: Bool = false
+        var isPlaying = false
     }
     
     enum Intent {
         case viewOnAppear
         case openWebView
+        case loadMoreActivites
     }
     
     func send(_ intent: Intent) {
@@ -39,7 +42,7 @@ final class ActivityViewStore: MVIProtocol {
                     let newActivityList = try await NetworkService.shared.fetchNewActivityList()
                     state.newActivityList = newActivityList.data.map { $0.toNewActivityModel() }
                     
-                    let query = ActivityQuery(country: "", category: "", limit: 10, next: state.next)
+                    let query = ActivityQuery(country: "", category: "", limit: limit, next: state.next)
                     let activityList = try await NetworkService.shared.fetchActivityList(query: query)
                     state.next = activityList.nextCursor
                     state.activityList = activityList.data.map { $0.toActivityModel() }
@@ -52,6 +55,18 @@ final class ActivityViewStore: MVIProtocol {
             
         case .openWebView:
             state.isOpenedWebView.toggle()
+            
+        case .loadMoreActivites:
+            Task {
+                do {
+                    let query = ActivityQuery(country: "", category: "", limit: limit, next: state.next)
+                    let activityList = try await NetworkService.shared.fetchActivityList(query: query)
+                    state.next = activityList.nextCursor
+                    state.activityList.append(contentsOf: activityList.data.map { $0.toActivityModel() })
+                } catch {
+                    print(error.localizedDescription)
+                }
+            }
         }
     }
 }
