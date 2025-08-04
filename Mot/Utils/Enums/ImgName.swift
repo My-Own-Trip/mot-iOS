@@ -51,6 +51,8 @@ enum ImgName {
         case chevronDown = "ChevronDown"
         case sort = "Sort"
         case camera = "Camera"
+        
+        case playButton = "PlayButton"
     }
     
     enum NavigationBar: String {

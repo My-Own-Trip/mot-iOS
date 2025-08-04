@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0D701D32E3C839900D04840 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = C0D701D22E3C839900D04840 /* SocketIO */; };
 		C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA32E37C2EA00BBBA5F /* Alamofire */; };
 		C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA62E37C30600BBBA5F /* Kingfisher */; };
 		C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; };
@@ -58,6 +59,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */,
+				C0D701D32E3C839900D04840 /* SocketIO in Frameworks */,
 				C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */,
 				C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */,
 			);
@@ -106,6 +108,7 @@
 				C0EDCBA32E37C2EA00BBBA5F /* Alamofire */,
 				C0EDCBA62E37C30600BBBA5F /* Kingfisher */,
 				C0EDCBA92E37C40A00BBBA5F /* RealmSwift */,
+				C0D701D22E3C839900D04840 /* SocketIO */,
 			);
 			productName = Mot;
 			productReference = C0A2F7692E37980300B7F3B3 /* Mot.app */;
@@ -139,6 +142,7 @@
 				C0EDCBA22E37C2EA00BBBA5F /* XCRemoteSwiftPackageReference "Alamofire" */,
 				C0EDCBA52E37C30600BBBA5F /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				C0EDCBA82E37C40A00BBBA5F /* XCRemoteSwiftPackageReference "realm-swift" */,
+				C0D701D12E3C839900D04840 /* XCRemoteSwiftPackageReference "socket" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0A2F76A2E37980300B7F3B3 /* Products */;
@@ -388,6 +392,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		C0D701D12E3C839900D04840 /* XCRemoteSwiftPackageReference "socket" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/socketio/socket.io-client-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 16.1.1;
+			};
+		};
 		C0EDCBA22E37C2EA00BBBA5F /* XCRemoteSwiftPackageReference "Alamofire" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
@@ -415,6 +427,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		C0D701D22E3C839900D04840 /* SocketIO */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0D701D12E3C839900D04840 /* XCRemoteSwiftPackageReference "socket" */;
+			productName = SocketIO;
+		};
 		C0EDCBA32E37C2EA00BBBA5F /* Alamofire */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C0EDCBA22E37C2EA00BBBA5F /* XCRemoteSwiftPackageReference "Alamofire" */;
