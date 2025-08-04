@@ -359,26 +359,4 @@ extension ActivityView {
                 .scaleEffect(1.5)
         }
     }
-    
-    private var hiddenView: some View {
-           GeometryReader { proxy in
-               let offsetY = proxy.frame(in: .global).origin.y
-               Color.clear
-                   .preference(
-                       key: ScrollPreferenceKey.self,
-                       value: offsetY
-                   )
-                   .onAppear { // 나타날때 뷰의 최초위치를 저장하는 로직
-                       self.offsetY = offsetY
-                   }
-           }
-           .frame(height: 0)
-       }
-}
-
-struct ScrollPreferenceKey: PreferenceKey {
-    static var defaultValue: CGFloat = .zero
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value += nextValue()
-    }
 }
