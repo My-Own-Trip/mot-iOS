@@ -28,6 +28,8 @@ final class ActivityViewStore: MVIProtocol {
         case viewOnAppear
         case openWebView
         case loadMoreActivites
+        case playVideo
+        case pauseVideo
     }
     
     func send(_ intent: Intent) {
@@ -67,6 +69,12 @@ final class ActivityViewStore: MVIProtocol {
                     print(error.localizedDescription)
                 }
             }
+            
+        case .playVideo:
+            state.isPlaying = true
+            
+        case .pauseVideo:
+            state.isPlaying = false
         }
     }
 }

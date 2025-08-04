@@ -10,6 +10,7 @@ import AVKit
 
 struct CustomVideoView: UIViewControllerRepresentable {
     let videoURL: URL
+    @Binding var isPlaying: Bool
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         // URL과 헤더로 구성된 Asset
@@ -23,13 +24,16 @@ struct CustomVideoView: UIViewControllerRepresentable {
         let controller = AVPlayerViewController()
         controller.player = player
         controller.videoGravity = .resizeAspectFill // 꽉 차게
-        player.play() // 🧐 cell이 보일때만 재생하게 하도록 추후 수정해보기 
 
         return controller
     }
 
     func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-     
+        if isPlaying {
+            uiViewController.player?.play()
+        } else {
+            uiViewController.player?.pause()
+        }
     }
 }
 

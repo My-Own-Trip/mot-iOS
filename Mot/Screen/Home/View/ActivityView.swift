@@ -159,7 +159,13 @@ extension ActivityView {
         ZStack(alignment: .topLeading) {
             ZStack {
                 if let url = item.thumbURL, item.isVideo {
-                    CustomVideoView(videoURL: url)
+                    CustomVideoView(videoURL: url, isPlaying: $store.state.isPlaying)
+                        .onAppear {
+                            store.send(.playVideo)
+                        }
+                        .onDisappear {
+                            store.send(.pauseVideo)
+                        }
                 } else {
                     CustomKFImage(url: item.thumbURL)
                 }
