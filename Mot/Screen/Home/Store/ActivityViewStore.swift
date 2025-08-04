@@ -7,7 +7,6 @@
 
 import Foundation
 
-@MainActor
 final class ActivityViewStore: MVIProtocol {
     private let limit = 5
     @Published var state: State = .init()

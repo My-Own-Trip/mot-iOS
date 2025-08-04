@@ -10,7 +10,7 @@ import AVKit
 
 struct CustomVideoView: UIViewControllerRepresentable {
     let videoURL: URL
-    @Binding var isPlaying: Bool
+    var isPlaying: Bool
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         // URL과 헤더로 구성된 Asset
@@ -29,6 +29,7 @@ struct CustomVideoView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
+        print("changed", isPlaying)
         if isPlaying {
             uiViewController.player?.play()
         } else {

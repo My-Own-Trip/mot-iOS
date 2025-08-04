@@ -48,7 +48,10 @@ struct ActivityView: View {
         .onAppear {
             store.send(.viewOnAppear)
         }
-        .sheet(isPresented: $store.state.isOpenedWebView) {
+        .sheet(isPresented: Binding<Bool>(
+            get: { store.state.isOpenedWebView },
+            set: { store.state.isOpenedWebView = $0 }
+        )) {
             CustomWebView()
         }
     }
@@ -159,7 +162,7 @@ extension ActivityView {
         ZStack(alignment: .topLeading) {
             ZStack {
                 if let url = item.thumbURL, item.isVideo {
-                    CustomVideoView(videoURL: url, isPlaying: $store.state.isPlaying)
+                    CustomVideoView(videoURL: url, isPlaying: store.state.isPlaying)
                         .onAppear {
                             store.send(.playVideo)
                         }
