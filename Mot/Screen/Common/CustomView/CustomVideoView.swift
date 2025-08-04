@@ -29,7 +29,6 @@ struct CustomVideoView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-        print("changed", isPlaying)
         if isPlaying {
             uiViewController.player?.play()
         } else {
