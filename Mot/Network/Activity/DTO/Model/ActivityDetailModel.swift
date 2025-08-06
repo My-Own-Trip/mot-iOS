@@ -10,6 +10,7 @@ import Foundation
 struct ActivityDetailModel {
     let id: String
     let title: String
+    let desc: String
     let country: String
     let thumbnails: [String]
     let longitude: Double
@@ -17,6 +18,7 @@ struct ActivityDetailModel {
     let originalPrice: Int
     let priceFinal: Int
     let pointReward: Int
+    let totalOrderCnt: Int
     let minHeight: Int
     let minAge: Int
     let maxParticipants: Int
@@ -49,8 +51,25 @@ extension ActivityDetailModel {
         return (priceFinal * 150).formatted() + "원"
     }
     
-    var rate: String { // 할인 비율
-        let diff = Double(originalPrice - priceFinal) / Double(originalPrice) * 100
-        return "\(Int(diff))%"
+    var rate: String { // 할인 비율 
+        guard originalPrice > 0 else { return "0%" }
+
+        let diff = Double(originalPrice - priceFinal)
+        let percent = diff / Double(originalPrice) * 100
+
+        return "\(Int(percent))%"
+    }
+    
+    // Info
+    var minAgeString: String {
+        return "\(minAge)세"
+    }
+    
+    var minHeightString: String {
+        return "\(minHeight)cm"
+    }
+    
+    var maxParticipantString: String {
+        return "\(maxParticipants)명"
     }
 }

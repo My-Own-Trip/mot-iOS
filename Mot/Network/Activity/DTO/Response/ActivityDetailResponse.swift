@@ -90,6 +90,7 @@ extension ActivityDetailResponse {
     func toActivityDetailViewModel() -> ActivityDetailModel {
         return .init(id: self.activityId,
                      title: self.title,
+                     desc: self.description, 
                      country: self.country,
                      thumbnails: self.thumbnails,
                      longitude: self.geolocation.longitude,
