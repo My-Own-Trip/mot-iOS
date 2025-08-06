@@ -13,6 +13,7 @@ enum ActivityRouter {
     case search(_ keyword: String)
     case banner
     case activity(query: ActivityQuery)
+    case activityDetail(activityId: String)
 }
 
 extension ActivityRouter: TargetType {
@@ -26,6 +27,8 @@ extension ActivityRouter: TargetType {
             "/banners/main"
         case .activity:
             "/activities"
+        case .activityDetail(let activityId):
+            "/activities/\(activityId)"
         }
     }
     
@@ -71,6 +74,9 @@ extension ActivityRouter: TargetType {
             }
 
             return queryItems
+            
+        case .activityDetail:
+            return nil
         }
     }
     
