@@ -16,7 +16,7 @@ struct ActivityModel: Identifiable {
     let thumbnails: [String]
     let longitude: Double
     let latitude: Double
-    let orinalPrice: Int
+    let originalPrice: Int
     let priceFinal: Int
     let tags: [String]
     let pointReward: Int
@@ -58,7 +58,7 @@ extension ActivityModel {
     
     // 가격
     var previousPrice: String { // 할인 전 가격
-        return (orinalPrice * 150).formatted() + "원"
+        return (originalPrice * 150).formatted() + "원"
     }
     
     var currentPrice: String { // 할인 후 가격
@@ -66,7 +66,7 @@ extension ActivityModel {
     }
     
     var rate: String { // 할인 비율
-        let diff = Double(orinalPrice - priceFinal) / Double(orinalPrice) * 100
+        let diff = Double(originalPrice - priceFinal) / Double(originalPrice) * 100
         return "\(Int(diff))%"
     }
 }
