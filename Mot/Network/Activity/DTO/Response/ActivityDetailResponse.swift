@@ -74,26 +74,6 @@ struct Schedule: Decodable {
     let description: String
 }
 
-struct ReservationDate: Decodable {
-    let itemName: String
-    let times: [ReservationTime]
-
-    enum CodingKeys: String, CodingKey {
-        case itemName = "item_name"
-        case times
-    }
-}
-
-struct ReservationTime: Decodable {
-    let time: String
-    let isReserved: Bool
-
-    enum CodingKeys: String, CodingKey {
-        case time
-        case isReserved = "is_reserved"
-    }
-}
-
 struct ActivityDetailCreator: Decodable {
     let userId: String
     let nick: String
@@ -117,6 +97,7 @@ extension ActivityDetailResponse {
                      originalPrice: self.price.original,
                      priceFinal: self.price.priceFinal,
                      pointReward: self.pointReward,
+                     totalOrderCnt: self.totalOrderCount,
                      minHeight: self.restrictions.minHeight,
                      minAge: self.restrictions.minAge,
                      maxParticipants: self.restrictions.maxParticipants,
@@ -126,3 +107,5 @@ extension ActivityDetailResponse {
                      reservationList: self.reservationList)
     }
 }
+
+
