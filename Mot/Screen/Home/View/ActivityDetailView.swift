@@ -9,6 +9,8 @@ import SwiftUI
 import MapKit
 
 struct ActivityDetailView: View {
+    @EnvironmentObject var tabBarState: TabBarState
+    
     init(store: ActivityDetailViewStore) {
         self.store = store
     }
@@ -43,6 +45,7 @@ struct ActivityDetailView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .background(.gray15)
         .onAppear {
+            tabBarState.isHidden = true
             store.send(.viewOnAppear)
         }
         .navigationBar(leading: {}) {
@@ -57,6 +60,8 @@ struct ActivityDetailView: View {
                     .foregroundStyle(.white)
             }
         }
+        
+        .toolbarRole(.editor)
     }
 }
 
@@ -93,18 +98,49 @@ extension ActivityDetailView {
     
     // MARK: BgImageView
     private func bgImageView() -> some View {
-        Image("bg", bundle: .main)
-            .resizable()
-            .scaledToFill()
-            .frame(height: 585)
-            .clipped()
-            .overlay(
-                LinearGradient(
-                    gradient: Gradient(colors: [.clear, .gray15]),
-                    startPoint: .center,
-                    endPoint: .bottom
-                )
-            )
+        ZStack {
+            TabView(selection: Binding(get: { store.state.selectedThumbIdx } , set: { store.state.selectedThumbIdx = $0 })) {
+                ForEach(Array(store.state.thumbList.enumerated()), id: \.offset) { idx, url in
+                    if store.state.thumbExtList[idx] {
+                        CustomVideoView(videoURL: url,
+                                        isPlaying: Binding(get: { store.state.isPlaying },
+                                                           set: { store.state.isPlaying = $0 }))
+                        .overlay {
+                            if !store.state.isPlaying {
+                                Button {
+                                    store.send(.playVideo)
+                                } label: {
+                                    Image(ImgName.Button.playButton.rawValue)
+                                        .resizable()
+                                        .frame(width: 48, height: 48)
+                                }
+                            }
+                        }
+                    } else {
+                        CustomKFImage(url: url)
+                            .scaledToFill()
+                            .clipped()
+                            .overlay(
+                                LinearGradient(
+                                    gradient: Gradient(colors: [.clear, .gray15]),
+                                    startPoint: .center,
+                                    endPoint: .bottom
+                                )
+                            )
+                    }
+                }
+            }
+            HStack {
+                Spacer()
+                thumbnailVStackView()
+                    .frame(width: 60)
+                    .padding(.trailing, 24)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        }
+        .frame(height: 590)
+        .tabViewStyle(.page)
+        .background(.gray15)
     }
     
     // MARK: ActivityContentView
@@ -407,5 +443,69 @@ extension ActivityDetailView {
                 }
         }
         .disabled(!isEnabled)
+    }
+    
+    private func thumbnailVStackView() -> some View {
+        ScrollView {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(.white)
+                
+                LazyVStack(spacing: 4) {
+                    ForEach(Array(store.state.thumbList.enumerated()), id: \.offset) { idx, item in
+                        let isSelected = store.state.selectedThumbIdx == idx
+                        
+                        ZStack {
+                            // 선택된 경우 흰색 테두리 배경
+                            if isSelected {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.white)
+                                    .frame(width: 60, height: 60)
+                            }
+                            
+                            // 이미지 썸네일
+                            if store.state.thumbExtList[idx] {
+                                ZStack {
+                                    CustomVideoView(videoURL: item, isPlaying: .constant(false))
+                                        .frame(width: isSelected ? 52 : 36, height: isSelected ? 52 : 36)
+                                        .overlay {
+                                            isSelected ? Color.clear : Color.black.opacity(0.5)
+                                        }
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                        
+                                    // 재생 버튼 이미지
+                                    Image(ImgName.Button.playButton.rawValue)
+                                        .resizable()
+                                        .frame(width: isSelected ? 18 : 12, height: isSelected ? 18 : 12)
+                                    
+                                    
+                                    // 투명 버튼 <- CustomVideoView에 탭했을 때 인식이 잘 안먹어서 투명 버튼 올려주기
+                                    Button(action: {
+                                        store.send(.tapThumb(idx))
+                                    }) {
+                                        Color.clear
+                                    }
+                                    .frame(width: isSelected ? 52 : 36, height: isSelected ? 52 : 36)
+                                }
+                                .padding(4)
+                            } else {
+                                CustomKFImage(url: item)
+                                    .frame(width: isSelected ? 52 : 36, height: isSelected ? 52 : 36)
+                                    .overlay {
+                                        isSelected ? Color.clear : Color.black.opacity(0.5)
+                                    }
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                                    .onTapGesture {
+                                        store.send(.tapThumb(idx))
+                                    }
+                                    .padding(4)
+                                    
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .frame(height: 250)
     }
 }

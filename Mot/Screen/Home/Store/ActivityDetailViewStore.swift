@@ -8,17 +8,26 @@
 import Foundation
 
 final class ActivityDetailViewStore: MVIProtocol {
+    init(activityId: String) {
+        self.state.activityId = activityId
+    }
+    
     @Published var state = State.init()
     
     struct State {
         var item: ActivityDetailModel = .init(id: "", title: "", desc: "", country: "", thumbnails: [], longitude: 0, latitude: 0, originalPrice: 0, priceFinal: 0, pointReward: 0, totalOrderCnt: 0, minHeight: 0, minAge: 0, maxParticipants: 0, keepCount: 0, isKeep: false, schedule: [], reservationList: [])
-        var dateList: [String] = []
-        var amList: [[ReservationTime]] = []
-        var pmList: [[ReservationTime]] = []
-        var selectedTime = ""
-        var selectedDateIdx = 0
-        var isEnabledPayment = false
-        var isKeep = false
+        var dateList: [String] = [] // 예약 가능한 날짜 모음
+        var amList: [[ReservationTime]] = [] // 오전 시간대 예약 리스트
+        var pmList: [[ReservationTime]] = [] // 오후 시간대 예약 리스트
+        var selectedTime = "" // 선택한 시간 = 선택한 날짜 idx + 선택한 시간
+        var selectedDateIdx = 0 // 선택한 날짜
+        var isEnabledPayment = false // 현재 결제가능한 상태
+        var isKeep = false // 킾 상태
+        var thumbList: [URL?] = [] // 썸네일 링크 리스트
+        var thumbExtList: [Bool] = [] // 비디오라면 true, 아니라면 false
+        var isPlaying = false // 영상 재생상태
+        var activityId = "" // 액티빅티 아이디
+        var selectedThumbIdx = 0 // 선택한 썸네일 인덱스 
     }
     
     enum Intent {
@@ -26,6 +35,8 @@ final class ActivityDetailViewStore: MVIProtocol {
         case selectDate(_ idx: Int)
         case selectTime(_ date: String)
         case keepActivity
+        case playVideo
+        case tapThumb(_ idx: Int)
     }
     
     func send(_ intent: Intent) {
@@ -33,12 +44,17 @@ final class ActivityDetailViewStore: MVIProtocol {
         case .viewOnAppear:
             Task {
                 do {
-                    let result = try await NetworkService.shared.fetchActivityDetail(activityId: "688c9f86eb6219b2745af143").toActivityDetailViewModel()
+                    let result = try await NetworkService.shared.fetchActivityDetail(activityId: state.activityId).toActivityDetailViewModel()
                     state.item = result
+                    
                     state.dateList = result.reservationList.map { $0.formattedDateString }
                     state.amList = result.reservationList.map { $0.times.filter { $0.isAM } }
                     state.pmList = result.reservationList.map { $0.times.filter { !$0.isAM } }
+                    
                     state.isKeep = result.isKeep
+                    
+                    state.thumbList = result.thumbnails.map { $0.thumbURL }
+                    state.thumbExtList = result.thumbnails.map { $0.isVideo }
                 } catch {
                     print(error.localizedDescription)
                 }
@@ -63,6 +79,12 @@ final class ActivityDetailViewStore: MVIProtocol {
                     print(error.localizedDescription)
                 }
             }
+            
+        case .playVideo:
+            state.isPlaying = true
+            
+        case .tapThumb(let idx):
+            state.selectedThumbIdx = idx
         }
     }
 }
