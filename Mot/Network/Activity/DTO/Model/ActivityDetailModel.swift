@@ -28,20 +28,7 @@ struct ActivityDetailModel {
     let reservationList: [ReservationDate]
 }
 
-extension ActivityDetailModel {
-    // 영상
-    var thumbURL: URL? {
-        @BundleWrapper(BundleData.baseURL) var baseURL
-        let firstThumbnail = thumbnails.first ?? ""
-        return URL(string: baseURL + firstThumbnail)
-    }
-    
-    var isVideo: Bool {
-        let firstThumbnail = thumbnails.first ?? ""
-        let ext = firstThumbnail.suffix(3)
-        return ext == "mp4"
-    }
-    
+extension ActivityDetailModel {    
     // 가격
     var previousPrice: String { // 할인 전 가격
         return (originalPrice * 150).formatted() + "원"

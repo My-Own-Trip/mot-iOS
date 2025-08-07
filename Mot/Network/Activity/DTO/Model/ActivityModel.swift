@@ -26,19 +26,6 @@ struct ActivityModel: Identifiable {
 }
 
 extension ActivityModel {
-    // 영상
-    var thumbURL: URL? {
-        @BundleWrapper(BundleData.baseURL) var baseURL
-        let firstThumbnail = thumbnails.first ?? ""
-        return URL(string: baseURL + firstThumbnail)
-    }
-    
-    var isVideo: Bool {
-        let firstThumbnail = thumbnails.first ?? ""
-        let ext = firstThumbnail.suffix(3)
-        return ext == "mp4" 
-    }
-    
     // 태그
     var tagCategory: String {
         guard !tags.isEmpty else { return "" }
