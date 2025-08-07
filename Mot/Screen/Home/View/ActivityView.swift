@@ -82,6 +82,7 @@ extension ActivityView {
         } label: {
             bannerImageView(idx: idx, url: item.imageURL)
         }
+        .disabled(store.state.isLoading)
     }
     
     // MARK: BannerImageView
@@ -118,7 +119,7 @@ extension ActivityView {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 12) {
                 ForEach(store.state.newActivityList, id: \.activityID) { item in
-                    activityCellView(.horizontal, item)
+                    ActivityCellView(.horizontal, item)
                         .frame(width: 240)
                 }
             }
@@ -133,7 +134,7 @@ extension ActivityView {
     private func activityListView() -> some View {
         LazyVStack(spacing: 24) {
             ForEach(store.state.activityList, id: \.activityID) { item in
-                activityCellView(.vertical, item)
+                ActivityCellView(.vertical, item)
                     .frame(width: 350)
                     .onAppear {
                         if item.activityID == store.state.activityList.last?.activityID {
@@ -147,15 +148,38 @@ extension ActivityView {
         .background(.gray15)
     }
     
-    // MARK: ActivityCellView
-    private func activityCellView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
+   
+    // MARK: loadingView
+    private func loadingView() -> some View {
+        ZStack {
+            Color.black.opacity(0.1)
+                .ignoresSafeArea()
+            ProgressView()
+                .scaleEffect(1.5)
+        }
+    }
+}
+
+// MARK: ActivityCellView
+struct ActivityCellView: View {
+    let type: ActivityViewEnum.ActivityCellType
+    let item: ActivityModel
+
+    init(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) {
+        self.type = type
+        self.item = item
+    }
+    
+    @State private var isPlaying = false
+
+    var body: some View {
         VStack(spacing: 12) {
             cellImageView(type, item)
             tapView(type, item)
         }
         .frame(maxWidth: .infinity)
     }
-    
+
     private func tapView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         NavigationLink {
             ActivityDetailView(store: ActivityDetailViewStore(activityId: item.activityID))
@@ -167,20 +191,18 @@ extension ActivityView {
         }
     }
     
-    // MARK: CellImageView
     private func cellImageView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         ZStack(alignment: .topLeading) {
             ZStack {
                 if let url = item.thumbnails.first?.thumbURL, item.thumbnails.first?.isVideo ?? false {
-                    CustomVideoView(videoURL: url,  isPlaying: Binding(get: { store.state.isPlaying },
-                                                                       set: { store.state.isPlaying = $0 }))
+                    CustomVideoView(videoURL: url,  isPlaying: $isPlaying)
                         .overlay {
-                            if !store.state.isPlaying {
+                            if !isPlaying {
                                 playButtonView()
                             }
                         }
                 } else {
-                    CustomKFImage(url: item.thumbURL)
+                    CustomKFImage(url: item.thumbnails.first?.thumbURL)
                 }
             }
             .frame(width: type == .horizontal ? 240 : 350,
@@ -360,16 +382,6 @@ extension ActivityView {
         }
         .padding(.horizontal, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    // MARK: loadingView
-    private func loadingView() -> some View {
-        ZStack {
-            Color.black.opacity(0.1)
-                .ignoresSafeArea()
-            ProgressView()
-                .scaleEffect(1.5)
-        }
     }
     
     // MARK: PlayButtonView
