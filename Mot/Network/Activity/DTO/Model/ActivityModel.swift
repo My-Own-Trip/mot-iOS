@@ -21,7 +21,7 @@ struct ActivityModel: Identifiable {
     let tags: [String]
     let pointReward: Int
     let isAdvertisement: Bool
-    let isKeep: Bool
+    var isKeep: Bool
     let keepCount: Int
 }
 

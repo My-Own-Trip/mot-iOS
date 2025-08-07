@@ -9,7 +9,7 @@ import Foundation
 import Alamofire
 
 enum ActivityRouter {
-    case newActivity(country: String?, category: String?)
+    case newActivity(query: NewActivityQuery)
     case search(_ keyword: String)
     case banner
     case activity(query: ActivityQuery)
@@ -46,17 +46,9 @@ extension ActivityRouter: TargetType {
     
     var queryItems: [URLQueryItem]? {
         switch self {
-        case .newActivity(let country, let category):
-            var query: [URLQueryItem] = []
+        case .newActivity(let query):
+            return query.itemList
             
-            if let country {
-                query.append(URLQueryItem(name: "country", value: country))
-            }
-            if let category {
-                query.append(URLQueryItem(name: "category", value: category))
-            }
-            
-            return query.isEmpty ? nil : query
         case .search(let keyword):
             return [URLQueryItem(name: "title", value: keyword)]
             
@@ -64,22 +56,7 @@ extension ActivityRouter: TargetType {
             return nil
             
         case .activity(let query):
-            var queryItems: [URLQueryItem] = []
-            
-            if let country = query.country {
-                queryItems.append(URLQueryItem(name: "country", value: country))
-            }
-            if let category = query.category {
-                queryItems.append(URLQueryItem(name: "category", value: category))
-            }
-            if let limit = query.limit {
-                queryItems.append(URLQueryItem(name: "limit", value: "\(limit)"))
-            }
-            if let next = query.next {
-                queryItems.append(URLQueryItem(name: "next", value: next))
-            }
-
-            return queryItems
+            return query.itemList
             
         case .activityDetail:
             return nil

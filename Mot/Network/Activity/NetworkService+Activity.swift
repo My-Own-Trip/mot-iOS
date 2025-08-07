@@ -10,8 +10,8 @@ import Alamofire
 
 extension NetworkService {
     // 새로운 액티빅티 리스트
-    func fetchNewActivityList(country: String? = nil, category: String? = nil) async throws -> NewActivityResponse {
-        let request = try ActivityRouter.newActivity(country: country, category: category).asURLRequest()
+    func fetchNewActivityList(query: NewActivityQuery) async throws -> NewActivityResponse {
+        let request = try ActivityRouter.newActivity(query: query).asURLRequest()
         let response = await AF.request(request).serializingDecodable(NewActivityResponse.self).response
         return try handleResponse(response, domain: .activity)
     }

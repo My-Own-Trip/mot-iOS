@@ -7,9 +7,31 @@
 
 import Foundation
 
-struct ActivityQuery {
+struct ActivityQuery: Query {
     let country: String?
     let category: String?
     let limit: Int?
     let next: String?
+    
+    var itemList: [URLQueryItem] {
+        var items: [URLQueryItem] = []
+        
+        if let country {
+            items.append(URLQueryItem(name: "country", value: country))
+        }
+        
+        if let category {
+            items.append(URLQueryItem(name: "category", value: category))
+        }
+        
+        if let limit {
+            items.append(URLQueryItem(name: "limit", value: "\(limit)"))
+        }
+        
+        if let next {
+            items.append(URLQueryItem(name: "next", value: next))
+        }
+        
+        return items
+    }
 }
