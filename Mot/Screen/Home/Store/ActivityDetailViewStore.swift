@@ -18,12 +18,14 @@ final class ActivityDetailViewStore: MVIProtocol {
         var selectedTime = ""
         var selectedDateIdx = 0
         var isEnabledPayment = false
+        var isKeep = false
     }
     
     enum Intent {
         case viewOnAppear
         case selectDate(_ idx: Int)
         case selectTime(_ date: String)
+        case keepActivity
     }
     
     func send(_ intent: Intent) {
@@ -36,7 +38,7 @@ final class ActivityDetailViewStore: MVIProtocol {
                     state.dateList = result.reservationList.map { $0.formattedDateString }
                     state.amList = result.reservationList.map { $0.times.filter { $0.isAM } }
                     state.pmList = result.reservationList.map { $0.times.filter { !$0.isAM } }
-                  
+                    state.isKeep = result.isKeep
                 } catch {
                     print(error.localizedDescription)
                 }
@@ -50,6 +52,17 @@ final class ActivityDetailViewStore: MVIProtocol {
         case .selectTime(let date):
             state.selectedTime = "\(state.selectedDateIdx)\(date)"
             state.isEnabledPayment = true
+            
+        case .keepActivity:
+            Task {
+                do {
+                    let query = KeepQuery(keepStatus: !state.isKeep)
+                    let result = try await NetworkService.shared.fetchKeep(query: query, activityId: state.item.id)
+                    state.isKeep = result.keepStatus
+                } catch {
+                    print(error.localizedDescription)
+                }
+            }
         }
     }
 }

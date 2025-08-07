@@ -45,6 +45,18 @@ struct ActivityDetailView: View {
         .onAppear {
             store.send(.viewOnAppear)
         }
+        .navigationBar(leading: {}) {
+            Button {
+                store.send(.keepActivity)
+            } label: {
+                Image(store.state.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 32, height: 32)
+                    .padding()
+                    .foregroundStyle(.white)
+            }
+        }
     }
 }
 
@@ -94,10 +106,11 @@ extension ActivityDetailView {
                 )
             )
     }
+    
     // MARK: ActivityContentView
     private func activityContentView() -> some View {
         let item = store.state.item
-    
+        
         return VStack(alignment: .leading, spacing: 16) {
             Text(item.title)
                 .font(.title1)
@@ -132,9 +145,9 @@ extension ActivityDetailView {
             }
             
             Text(item.desc)
-            .foregroundStyle(.gray60)
-            .font(.regularCaption1)
-            .lineSpacing(8)
+                .foregroundStyle(.gray60)
+                .font(.regularCaption1)
+                .lineSpacing(8)
         }
     }
     
@@ -254,8 +267,8 @@ extension ActivityDetailView {
     // MARK: CurriculumView
     private func curriculumView() -> some View {
         let list = store.state.item.schedule
-
-       return ZStack(alignment: .leading) {
+        
+        return ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.white)
                 .overlay {
@@ -369,7 +382,7 @@ extension ActivityDetailView {
                         store.send(.selectTime(item.time))
                     }
                 }
-                .padding(.vertical, 4)
+                               .padding(.vertical, 4)
             }
         }
     }
@@ -391,7 +404,7 @@ extension ActivityDetailView {
                         .strokeBorder(style: .init(lineWidth: 1))
                         .foregroundStyle(isSelected ? .deepRosy : .gray30)
                     
-            }
+                }
         }
         .disabled(!isEnabled)
     }
