@@ -20,15 +20,15 @@ final class ActivityViewStore: MVIProtocol {
         var activityList: [ActivityModel] = []
         var next = ""
         var isLoading: Bool = false
-        var isPlaying = false
     }
     
     enum Intent {
         case viewOnAppear
         case openWebView
         case loadMoreActivites
-        case playVideo
-        case pauseVideo
+//        case playVideo
+//        case pauseVideo
+        case keep(_ item: ActivityModel, idx: Int)
     }
     
     func send(_ intent: Intent) {
@@ -40,7 +40,8 @@ final class ActivityViewStore: MVIProtocol {
                     let bannerList = try await NetworkService.shared.fetchBannerList()
                     state.bannerList = bannerList.data
                     
-                    let newActivityList = try await NetworkService.shared.fetchNewActivityList()
+                    let newActivityQuery = NewActivityQuery(country: nil, category: nil)
+                    let newActivityList = try await NetworkService.shared.fetchNewActivityList(query: newActivityQuery)
                     state.newActivityList = newActivityList.data.map { $0.toNewActivityModel() }
                     
                     let query = ActivityQuery(country: "", category: "", limit: limit, next: state.next)
@@ -68,12 +69,17 @@ final class ActivityViewStore: MVIProtocol {
                     print(error.localizedDescription)
                 }
             }
-            
-        case .playVideo:
-            state.isPlaying = true
-            
-        case .pauseVideo:
-            state.isPlaying = false
+                 
+        case .keep(let item, let idx):
+            Task {
+                do {
+                    let query = KeepQuery(keepStatus: !item.isKeep)
+                    let result = try await NetworkService.shared.fetchKeep(query: query, activityId: item.activityID)
+                    state.activityList[idx].isKeep = result.keepStatus
+                } catch {
+                    print(error.localizedDescription)
+                }
+            }
         }
     }
 }

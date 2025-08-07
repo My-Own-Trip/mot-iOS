@@ -118,8 +118,10 @@ extension ActivityView {
     private func recommendActivityListView() -> some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 12) {
-                ForEach(store.state.newActivityList, id: \.activityID) { item in
-                    ActivityCellView(.horizontal, item)
+                ForEach(Array(store.state.activityList.enumerated()), id: \.offset) { idx, item in
+                    ActivityCellView(.horizontal, item, idx: idx, keepButtonAction: {
+                        store.send(.keep(item, idx: idx))
+                    })
                         .frame(width: 240)
                 }
             }
@@ -133,8 +135,10 @@ extension ActivityView {
     // MARK: ActivityListView
     private func activityListView() -> some View {
         LazyVStack(spacing: 24) {
-            ForEach(store.state.activityList, id: \.activityID) { item in
-                ActivityCellView(.vertical, item)
+            ForEach(Array(store.state.activityList.enumerated()), id: \.offset) { idx, item in
+                ActivityCellView(.vertical, item, idx: idx, keepButtonAction: {
+                    store.send(.keep(item, idx: idx))
+                })
                     .frame(width: 350)
                     .onAppear {
                         if item.activityID == store.state.activityList.last?.activityID {
@@ -164,10 +168,14 @@ extension ActivityView {
 struct ActivityCellView: View {
     let type: ActivityViewEnum.ActivityCellType
     let item: ActivityModel
+    let idx: Int
+    let keepButtonAction: () -> Void
 
-    init(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) {
+    init(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel, idx: Int, keepButtonAction: @escaping () -> Void) {
         self.type = type
         self.item = item
+        self.idx = idx
+        self.keepButtonAction = keepButtonAction
     }
     
     @State private var isPlaying = false
@@ -219,9 +227,9 @@ struct ActivityCellView: View {
                 HStack {
                     // 좋아요 버튼
                     Button {
-                        print("like tapped!")
+                        keepButtonAction()
                     } label: {
-                        Image(ImgName.Button.heartEmpty.rawValue)
+                        Image(item.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
                             .renderingMode(.template)
                             .resizable()
                             .frame(width: 24, height: 24, alignment: .topLeading)
