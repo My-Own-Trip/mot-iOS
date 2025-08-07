@@ -7,8 +7,11 @@
 
 import SwiftUI
 import Kingfisher
+import _AVKit_SwiftUI
 
 struct ActivityView: View {
+    @State private var offsetY: CGFloat = .zero
+    
     init(store: ActivityViewStore, categoryName: String = "EXCITING") {
         self.store = store
         self.store.state.navigationTitle = categoryName
@@ -17,30 +20,42 @@ struct ActivityView: View {
     @ObservedObject private var store: ActivityViewStore
     
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                bannerView()
-                
-                recommendActivityTitleView()
-                Divider()
-                recommendActivityListView()
-                
-                Divider()
-                TitleView(title: "익사이팅 액티비티")
-                activityListView()
+        ZStack {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    bannerView()
+                    
+                    recommendActivityTitleView()
+                    Divider()
+                    recommendActivityListView()
+                    
+                    Divider()
+                    TitleView(title: "익사이팅 액티비티")
+                    activityListView()
+                }
+            }
+            
+            // 뷰 불러오는동안 로딩 화면
+            if store.state.isLoading {
+                loadingView()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.bottom, 80)
         .navigationTitle(store.state.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.editor)
         .onAppear {
             store.send(.viewOnAppear)
         }
-        .sheet(isPresented: $store.state.isOpenedWebView) {
+        .sheet(isPresented: Binding<Bool>(
+            get: { store.state.isOpenedWebView },
+            set: { store.state.isOpenedWebView = $0 }
+        )) {
             CustomWebView()
         }
     }
+    
 }
 
 extension ActivityView {
@@ -72,7 +87,8 @@ extension ActivityView {
     // MARK: BannerImageView
     private func bannerImageView(idx: Int, url: URL?) -> some View {
         GeometryReader { geometry in
-            CustomKFImage(url: url, width: geometry.size.width, height: 100)
+            CustomKFImage(url: url)
+                .frame(width: geometry.size.width, height: 100)
                 .tag(idx)
         }
     }
@@ -89,7 +105,7 @@ extension ActivityView {
             .padding(.trailing, 12)
             .padding(.bottom, 12)
     }
-
+    
     // MARK: recommentActivityTitleView
     private func recommendActivityTitleView() -> some View {
         TitleView(title: "추천 액티비티")
@@ -101,8 +117,8 @@ extension ActivityView {
     private func recommendActivityListView() -> some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 12) {
-                ForEach(0..<5) { _ in
-                    activityCellView(.horizontal)
+                ForEach(store.state.newActivityList, id: \.activityID) { item in
+                    activityCellView(.horizontal, item)
                         .frame(width: 240)
                 }
             }
@@ -110,47 +126,67 @@ extension ActivityView {
             .padding(.vertical)
         }
         .scrollIndicators(.hidden)
+        
     }
     
     // MARK: ActivityListView
     private func activityListView() -> some View {
-        ScrollView(.vertical) {
-            LazyVStack(spacing: 24) {
-                ForEach(0..<10) {_ in
-                    activityCellView(.vertical)
-                }
+        LazyVStack(spacing: 24) {
+            ForEach(store.state.activityList, id: \.activityID) { item in
+                activityCellView(.vertical, item)
+                    .frame(width: 350)
+                    .onAppear {
+                        if item.activityID == store.state.activityList.last?.activityID {
+                            store.send(.loadMoreActivites)
+                        }
+                    }
             }
-            .padding()
         }
+        .padding(.vertical)
         .frame(maxWidth: .infinity)
-
         .background(.gray15)
     }
     
     // MARK: ActivityCellView
-    private func activityCellView(_ type: ActivityViewEnum.ActivityCellType) -> some View {
+    private func activityCellView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         VStack(spacing: 12) {
-            cellImageView(type)
-            cellTitleView(type)
-            cellDescView(desc: "끝없이 펼쳐진 슬로프, 자유롭게 바람을 가르는 시간, 초보자 코스부터 짜릿한 파크존까지, 친구들과 함께하는 겨울 새싹 스키 원정대로 오세요!dfdjfakdjfkaf", pevPrice: "341,000원", price: "123,000원", rate: "63%")
+            cellImageView(type, item)
+            cellTitleView(type, item)
+            cellDescView(item)
         }
         .frame(maxWidth: .infinity)
     }
     
     // MARK: CellImageView
-    private func cellImageView(_ type: ActivityViewEnum.ActivityCellType) -> some View {
+    private func cellImageView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         ZStack(alignment: .topLeading) {
-            Image(systemName: "star.fill")
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(maxWidth: .infinity)
-                .frame(height: type == .horizontal ? 120 : 180)
-                .background(.gray)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.lightRosy, lineWidth: 8)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+            ZStack {
+                if let url = item.thumbURL, item.isVideo {
+                    CustomVideoView(videoURL: url, isPlaying: store.state.isPlaying)
+                        .onAppear {
+                            store.send(.playVideo)
+                        }
+                        .onDisappear {
+                            store.send(.pauseVideo)
+                        }
+                        .overlay {
+                            if !store.state.isPlaying {
+                                playButtonView()
+                            }
+                        }
+                } else {
+                    CustomKFImage(url: item.thumbURL)
+                }
+            }
+            .frame(width: type == .horizontal ? 240 : 350,
+                   height: type == .horizontal ? 120 : 180)
+            .aspectRatio(contentMode: .fill)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.lightRosy, lineWidth: 8)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            
             // 이미지 내 버튼과 정보
             VStack(alignment: .leading) {
                 HStack {
@@ -174,11 +210,11 @@ extension ActivityView {
                             .frame(width: 12, height: 12)
                             .foregroundStyle(.white)
                         
-                        Text("스위스 융프라우")
+                        Text(item.country)
                             .font(.semiboldCaption2)
                             .foregroundStyle(.white)
                     }
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .overlay {
                         Capsule()
@@ -195,13 +231,13 @@ extension ActivityView {
                 if type == .horizontal {
                     // HOT / NEW
                     HStack(spacing: 2) {
-                        Image(ImgName.Icon.hot.rawValue)
+                        Image(ImgName.Icon.flower.rawValue)
                             .renderingMode(.template)
                             .resizable()
                             .frame(width: 12, height: 12)
                             .foregroundStyle(.white)
                         
-                        Text("HOT")
+                        Text("NEW")
                             .font(.semiboldCaption2)
                             .foregroundStyle(.white)
                     }
@@ -214,53 +250,58 @@ extension ActivityView {
                 }
                 
                 if type == .vertical {
-                    HStack {
-                        Spacer()
-                        HStack(spacing: 8) {
-                            Image(systemName: "sparkles")
-                                .resizable()
-                                .frame(width: 14, height: 14)
-                            Text("NEW")
-                                .font(.semiboldCaption2)
-                                .bold()
-                            Text("액티비티 오픈할인")
-                                .font(.mediumCaption2)
+                    if !item.tags.isEmpty {
+                        HStack {
+                            Spacer()
+                            HStack(spacing: 4) {
+                                Image(item.tagImageName)
+                                    .resizable()
+                                    .renderingMode(.template)
+                                    .frame(width: 14, height: 14)
+                                Text(item.tagCategory)
+                                    .font(.semiboldCaption2)
+                                Text(item.tagName)
+                                    .font(.mediumCaption2)
+                            }
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.gray30.opacity(0.6))
+                            .clipped()
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 4)
+                                    .stroke(Color.white, lineWidth: 1)
+                            )
+                            Spacer()
                         }
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color.white.opacity(0.6))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 4)
-                                .stroke(Color.white, lineWidth: 1)
-                        )
-                        Spacer()
+                        .padding(.bottom, 12)
+                        .offset(y: 20)
                     }
-                    .padding(.bottom, 12)
                 }
             }
         }
     }
     
     // MARK: CellTitelView
-    private func cellTitleView(_ cellType: ActivityViewEnum.ActivityCellType) -> some View {
+    private func cellTitleView(_ cellType: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         HStack(spacing: 12) {
-            Text("겨울 새싹 스키 원정대")
+            Text(item.title)
                 .font(.boldBody1)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(alignment: .leading)
             
-            iconHStackView(.heart, "123개")
-      
+            iconHStackView(.heart, "\(Int.random(in: 1...100))개")
+            
             if cellType == .vertical {
-                iconHStackView(.point, "100P")
+                iconHStackView(.point, "\(item.pointReward)P")
             }
             
             Spacer()
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
+        .padding(.top, cellType == .horizontal ? 0 : 8)
     }
     
     // MARK: IconHStackView : 좋아요, 포인트
@@ -280,16 +321,16 @@ extension ActivityView {
     }
     
     // MARK: CellDescView
-    private func cellDescView(desc: String, pevPrice: String, price: String, rate: String) -> some View {
-        VStack(alignment: .listRowSeparatorLeading, spacing: 12) {
-            Text(desc)
+    private func cellDescView(_ item: ActivityModel) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(item.title)
                 .foregroundStyle(.gray60)
                 .font(.regularCaption1)
                 .lineLimit(2)
                 .truncationMode(.tail)
             
             HStack(alignment: .center, spacing: 20) {
-                Text(pevPrice)
+                Text(item.previousPrice)
                     .font(.boldBody1)
                     .foregroundStyle(.gray30)
                     .overlay {
@@ -300,17 +341,34 @@ extension ActivityView {
                     }
                 
                 HStack(spacing: 8) {
-                    Text(price)
+                    Text(item.currentPrice)
                         .font(.boldBody1)
                         .foregroundStyle(.gray90)
                     
-                    Text(rate)
+                    Text(item.rate)
                         .font(.boldBody1)
                         .foregroundStyle(.deepRosy)
                 }
             }
         }
         .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    
+    // MARK: loadingView
+    private func loadingView() -> some View {
+        ZStack {
+            Color.black.opacity(0.1)
+                .ignoresSafeArea()
+            ProgressView()
+                .scaleEffect(1.5)
+        }
+    }
+    
+    // MARK: PlayButtonView
+    private func playButtonView() -> some View {
+        Image(ImgName.Button.playButton.rawValue)
+            .resizable()
+            .frame(width: 32, height: 32)
     }
 }

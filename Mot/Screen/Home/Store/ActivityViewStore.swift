@@ -8,6 +8,7 @@
 import Foundation
 
 final class ActivityViewStore: MVIProtocol {
+    private let limit = 5
     @Published var state: State = .init()
     
     struct State {
@@ -15,11 +16,19 @@ final class ActivityViewStore: MVIProtocol {
         var bannerList: [Banner] = []
         var navigationTitle = ""
         var isOpenedWebView = false
+        var newActivityList: [ActivityModel] = []
+        var activityList: [ActivityModel] = []
+        var next = ""
+        var isLoading: Bool = false
+        var isPlaying = false
     }
     
     enum Intent {
         case viewOnAppear
         case openWebView
+        case loadMoreActivites
+        case playVideo
+        case pauseVideo
     }
     
     func send(_ intent: Intent) {
@@ -27,17 +36,44 @@ final class ActivityViewStore: MVIProtocol {
         case .viewOnAppear:
             Task {
                 do {
-                    let result = try await NetworkService.shared.fetchBannerList()
-                    await MainActor.run { // 🧐 MainActor로 감싸는게 좋을까?
-                        state.bannerList = result.data
-                    }
+                    state.isLoading = true
+                    let bannerList = try await NetworkService.shared.fetchBannerList()
+                    state.bannerList = bannerList.data
+                    
+                    let newActivityList = try await NetworkService.shared.fetchNewActivityList()
+                    state.newActivityList = newActivityList.data.map { $0.toNewActivityModel() }
+                    
+                    let query = ActivityQuery(country: "", category: "", limit: limit, next: state.next)
+                    let activityList = try await NetworkService.shared.fetchActivityList(query: query)
+                    state.next = activityList.nextCursor
+                    state.activityList = activityList.data.map { $0.toActivityModel() }
+                    
+                    state.isLoading = false
                 } catch {
                     print(error.localizedDescription)
                 }
             }
-        
+            
         case .openWebView:
             state.isOpenedWebView.toggle()
+            
+        case .loadMoreActivites:
+            Task {
+                do {
+                    let query = ActivityQuery(country: "", category: "", limit: limit, next: state.next)
+                    let activityList = try await NetworkService.shared.fetchActivityList(query: query)
+                    state.next = activityList.nextCursor
+                    state.activityList.append(contentsOf: activityList.data.map { $0.toActivityModel() })
+                } catch {
+                    print(error.localizedDescription)
+                }
+            }
+            
+        case .playVideo:
+            state.isPlaying = true
+            
+        case .pauseVideo:
+            state.isPlaying = false
         }
     }
 }

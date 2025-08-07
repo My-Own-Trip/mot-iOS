@@ -26,4 +26,10 @@ extension NetworkService {
         let response = await AF.request(request).serializingDecodable(BannerResponse.self).response
         return try handleResponse(response, domain: .activity)
     }
+    
+    func fetchActivityList(query: ActivityQuery) async throws -> ActivityResponse {
+        let request = try ActivityRouter.activity(query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ActivityResponse.self).response
+        return try handleResponse(response, domain: .activity)
+    }
 }
