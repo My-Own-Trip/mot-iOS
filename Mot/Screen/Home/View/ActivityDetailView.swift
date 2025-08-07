@@ -9,6 +9,12 @@ import SwiftUI
 import MapKit
 
 struct ActivityDetailView: View {
+    init(store: ActivityDetailViewStore) {
+        self.store = store
+    }
+    
+    @ObservedObject private var store: ActivityDetailViewStore
+    
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -36,6 +42,9 @@ struct ActivityDetailView: View {
         .ignoresSafeArea()
         .toolbarBackground(.hidden, for: .navigationBar)
         .background(.gray15)
+        .onAppear {
+            store.send(.viewOnAppear)
+        }
     }
 }
 
@@ -45,8 +54,7 @@ extension ActivityDetailView {
         HStack {
             Spacer()
             tabBarButtonView("채팅")
-            tabBarButtonView("결제", isEnabled: false)
-           
+            tabBarButtonView("결제", isEnabled: store.state.isEnabledPayment)
         }
         .padding(.horizontal, 24)
         .padding(.vertical)
@@ -88,13 +96,15 @@ extension ActivityDetailView {
     }
     // MARK: ActivityContentView
     private func activityContentView() -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("겨울 새싹 스키 원정대")
+        let item = store.state.item
+    
+        return VStack(alignment: .leading, spacing: 16) {
+            Text(item.title)
                 .font(.title1)
                 .foregroundStyle(.gray90)
             
             HStack(spacing: 12) {
-                Text("스위스 융프라우")
+                Text(item.country)
                     .foregroundStyle(.gray60)
                     .font(.boldBody1)
                 
@@ -104,7 +114,7 @@ extension ActivityDetailView {
                         .resizable()
                         .frame(width: 20, height: 20)
                         .foregroundStyle(.dustGreen)
-                    Text("200P")
+                    Text("\(item.pointReward)P")
                         .foregroundStyle(.gray90)
                         .font(.boldBody1)
                 }
@@ -121,12 +131,7 @@ extension ActivityDetailView {
                 }
             }
             
-            Text("""
-                끝없이 펼쳐진 슬로프 위에서, 자유롭게 바람을 가르는 짜릿한 시간. \
-                눈부신 설경 속에서 넘어지고, 웃고, 다시 일어서며 \
-                당신만의 새싹 스키 리듬을 찾아 떠나보세요. \
-                작은 도전들이 쌓여 어느새 자유롭게 슬로프를 누비는 순간을 만날 수 있을 거예요.
-                """)
+            Text(item.desc)
             .foregroundStyle(.gray60)
             .font(.regularCaption1)
             .lineSpacing(8)
@@ -143,7 +148,7 @@ extension ActivityDetailView {
                     .foregroundStyle(.gray45)
                     .frame(width: 16, height: 16)
                 
-                Text("누적 구매 135회")
+                Text("누적 구매 \(store.state.item.totalOrderCnt)회")
                     .foregroundStyle(.gray45)
                     .font(.mediumBody3)
             }
@@ -155,7 +160,7 @@ extension ActivityDetailView {
                     .foregroundStyle(.gray45)
                     .frame(width: 16, height: 16)
                 
-                Text("KEEP 378회")
+                Text("KEEP \(store.state.item.keepCount)회")
                     .foregroundStyle(.gray45)
                     .font(.mediumBody3)
             }
@@ -164,7 +169,8 @@ extension ActivityDetailView {
     
     // MARK: InfoContainerView
     private func infoContainerView() -> some View {
-        ZStack {
+        let item = store.state.item
+        return ZStack {
             RoundedRectangle(cornerRadius: 16)
                 .fill(.white)
                 .frame(height: 60)
@@ -174,16 +180,16 @@ extension ActivityDetailView {
                         .foregroundStyle(.gray45)
                 }
             HStack(spacing: 32) {
-                infoView(.age)
-                infoView(.height)
-                infoView(.people)
+                infoView(.age, item.minAgeString)
+                infoView(.height, item.minHeightString)
+                infoView(.people, item.maxParticipantString)
             }
             .padding(.horizontal)
         }
     }
     
     // MARK: InfoView
-    private func infoView(_ info: Info) -> some View {
+    private func infoView(_ info: Info, _ text: String) -> some View {
         HStack(spacing: 8) {
             RoundedRectangle(cornerRadius: 4)
                 .fill(.gray15)
@@ -201,7 +207,7 @@ extension ActivityDetailView {
                     .foregroundStyle(.gray45)
                     .font(.mediumCaption2)
                 
-                Text("18세")
+                Text(text)
                     .foregroundStyle(.gray90)
                     .font(.boldBody3)
             }
@@ -210,8 +216,10 @@ extension ActivityDetailView {
     
     // MARK: PriceView
     private func priceView() -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("341,000원")
+        let item = store.state.item
+        
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(item.previousPrice)
                 .font(.subTitle)
                 .foregroundColor(.gray45)
                 .overlay(alignment: .bottomLeading) {
@@ -225,11 +233,11 @@ extension ActivityDetailView {
                     .font(.title2)
                     .foregroundStyle(.gray45)
                 
-                Text("123,000원")
+                Text(item.currentPrice)
                     .font(.title2)
                     .foregroundStyle(.gray75)
                 
-                Text("63%")
+                Text(item.rate)
                     .font(.title2)
                     .foregroundStyle(.deepRosy)
             }
@@ -245,15 +253,8 @@ extension ActivityDetailView {
     
     // MARK: CurriculumView
     private func curriculumView() -> some View {
-        let location = CLLocationCoordinate2D(latitude: 46.5476, longitude: 7.9806)
-        let items: [(time: String, title: String)] = [
-            ("시작 ~ 10분", "부상 방지를 위한 기본 스트레칭"),
-            ("10분 ~ 20분", "장비 착용 및 점검 (강사 동행)"),
-            ("20분 ~ 30분", "안전교육 및 기본 자세 설명"),
-            ("30분 ~ 60분", "초보자 코스에서 자세 교정과 간단한 주행 연습"),
-            ("60분 ~ 90분", "짧은 자유 시간 후, 기념 촬영으로 마무리")
-        ]
-        
+        let list = store.state.item.schedule
+
        return ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.white)
@@ -264,14 +265,14 @@ extension ActivityDetailView {
                 }
             
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(0..<items.count, id: \.self) { index in
+                ForEach(0..<store.state.item.schedule.count, id: \.self) { idx in
                     HStack(alignment: .top, spacing: 8) {
                         // 좌측 연결점
                         VStack(spacing: 8) {
                             Circle()
                                 .fill(Color.rosyPink.opacity(0.4))
                                 .frame(width: 10, height: 10)
-                            if index != items.count - 1 { // 마지막 아이템 아니면 선 이어주기
+                            if idx != list.count - 1 { // 마지막 아이템 아니면 선 이어주기
                                 Rectangle()
                                     .fill(Color.rosyPink.opacity(0.4))
                                     .frame(width: 2, height: 40)
@@ -279,48 +280,19 @@ extension ActivityDetailView {
                         }
                         // 일정 설명
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(items[index].time)
+                            Text(list[idx].duration)
                                 .font(.mediumCaption2)
                                 .foregroundColor(.gray45)
-                            Text(items[index].title)
+                            Text(list[idx].description)
                                 .font(.boldBody3)
                                 .foregroundStyle(.gray75)
                         }
-                        .offset(y: -24)
-                    }
-                }
-                
-                HStack {
-                    Map(coordinateRegion: .constant(MKCoordinateRegion(center: location, span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02))), annotationItems: [location]) { _ in
-                        MapAnnotation(coordinate: location) {
-                            Image(systemName: "mappin")
-                                .resizable()
-                                .frame(width: 7, height: 14)
-                                .foregroundStyle(.deepRosy)
-                        }
-                    }
-                    .frame(width: 48, height: 48)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .disabled(true)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(style: .init(lineWidth: 1))
-                            .foregroundStyle(.gray30)
-                    }
-                    
-                    
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("웅프라우, 스위스")
-                            .font(.boldBody3)
-                            .foregroundStyle(.gray75)
-                        Text("3984 GXP7+P2 Fieschertal, Swiss")
-                            .font(.regularCaption1)
-                            .foregroundColor(.gray45)
+                        .offset(y: -20)
                     }
                 }
             }
             .padding(.top, 48)
-            .padding(.bottom, 24)
+            .padding(.bottom)
             .padding(.horizontal, 24)
         }
     }
@@ -331,6 +303,25 @@ extension ActivityDetailView {
             dateSelectionView()
             reservationView()
         }
+    }
+    
+    // MARK: DateSelectionView
+    private func dateSelectionView() -> some View {
+        ScrollView(.horizontal) {
+            LazyHStack {
+                ForEach(Array(store.state.dateList.enumerated()), id: \.offset) { idx, date in
+                    buttonCellView(value: date, isSelected: idx == store.state.selectedDateIdx) {
+                        withAnimation(.easeInOut) {
+                            store.send(.selectDate(idx))
+                        }
+                    }
+                    .padding(.trailing, idx == store.state.dateList.count - 1 ? 20 : 0)
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .padding(.trailing, -20)
+        .frame(height: 44)
     }
     
     // MARK: ReservationView
@@ -349,53 +340,46 @@ extension ActivityDetailView {
                     Text("오전")
                         .font(.mediumBody3)
                         .foregroundStyle(.gray45)
-                    reservationGridView()
+                    if !store.state.dateList.isEmpty {
+                        reservationGridView(store.state.amList[store.state.selectedDateIdx])
+                    }
                 }
                 
                 VStack(alignment: .leading) {
                     Text("오후")
                         .font(.mediumBody3)
                         .foregroundStyle(.gray45)
-                    reservationGridView()
+                    if !store.state.dateList.isEmpty {
+                        reservationGridView(store.state.pmList[store.state.selectedDateIdx])
+                    }
                 }
             }
             .padding()
         }
     }
     
-    private func reservationGridView() -> some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 4) {
-            ForEach(0..<10) { _ in
-                dateButtonView(date: "5월 5일", isEnabled: false, isSelected: false) {
-                    print("tapped")
+    // MARK: ReservationGridView
+    private func reservationGridView(_ list: [ReservationTime]) -> some View {
+        LazyVGrid(columns: .init(repeating: GridItem(.flexible()), count: 4)) {
+            ForEach(Array(list.enumerated()), id: \.offset) { idx, item in
+                buttonCellView(value: item.time,
+                               isEnabled: !item.isReserved,
+                               isSelected: "\(store.state.selectedDateIdx)\(item.time)" == store.state.selectedTime) {
+                    withAnimation(.easeInOut) {
+                        store.send(.selectTime(item.time))
+                    }
                 }
                 .padding(.vertical, 4)
             }
         }
     }
     
-    // MARK: DateSelectionView
-    private func dateSelectionView() -> some View {
-        ScrollView(.horizontal) {
-            LazyHStack {
-                ForEach(0..<5) { idx in
-                    dateButtonView(date: "5월 5일", isEnabled: true, isSelected: false) {
-                        print("Tapped")
-                    }
-                    .padding(.trailing, idx == 4 ? 20 : 0)
-                }
-            }
-        }
-        .scrollIndicators(.hidden)
-        .padding(.trailing, -20)
-    }
-    
     // MARK: DateButtonView
-    private func dateButtonView(date: String, isEnabled: Bool, isSelected: Bool, _ action: @escaping () -> Void) -> some View {
+    private func buttonCellView(value: String, isEnabled: Bool = true, isSelected: Bool, _ action: @escaping () -> Void) -> some View {
         Button {
             action()
         } label: {
-            Text(date)
+            Text(value)
                 .font(.mediumBody3)
                 .foregroundStyle(isSelected ? .deepRosy : (isEnabled ? .gray75 : .gray45))
                 .padding(.vertical, 8)
