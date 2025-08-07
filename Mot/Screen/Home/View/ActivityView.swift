@@ -151,24 +151,29 @@ extension ActivityView {
     private func activityCellView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         VStack(spacing: 12) {
             cellImageView(type, item)
-            cellTitleView(type, item)
-            cellDescView(item)
+            tapView(type, item)
         }
         .frame(maxWidth: .infinity)
+    }
+    
+    private func tapView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
+        NavigationLink {
+            ActivityDetailView(store: ActivityDetailViewStore(activityId: item.activityID))
+        } label: {
+            VStack {
+                cellTitleView(type, item)
+                cellDescView(item)
+            }
+        }
     }
     
     // MARK: CellImageView
     private func cellImageView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         ZStack(alignment: .topLeading) {
             ZStack {
-                if let url = item.thumbURL, item.isVideo {
-                    CustomVideoView(videoURL: url, isPlaying: store.state.isPlaying)
-                        .onAppear {
-                            store.send(.playVideo)
-                        }
-                        .onDisappear {
-                            store.send(.pauseVideo)
-                        }
+                if let url = item.thumbnails.first?.thumbURL, item.thumbnails.first?.isVideo ?? false {
+                    CustomVideoView(videoURL: url,  isPlaying: Binding(get: { store.state.isPlaying },
+                                                                       set: { store.state.isPlaying = $0 }))
                         .overlay {
                             if !store.state.isPlaying {
                                 playButtonView()
@@ -292,6 +297,7 @@ extension ActivityView {
                 .frame(alignment: .leading)
             
             iconHStackView(.heart, "\(Int.random(in: 1...100))개")
+              
             
             if cellType == .vertical {
                 iconHStackView(.point, "\(item.pointReward)P")
@@ -299,6 +305,7 @@ extension ActivityView {
             
             Spacer()
         }
+        .foregroundStyle(.gray90)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
         .padding(.top, cellType == .horizontal ? 0 : 8)
