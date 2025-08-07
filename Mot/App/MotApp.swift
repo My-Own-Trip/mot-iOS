@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct MotApp: App {
+    @StateObject private var tabBarState = TabBarState()
+    
     var body: some Scene {
         WindowGroup {
             TabBarView()
+                .environmentObject(tabBarState)
         }
     }
 }
