@@ -14,6 +14,7 @@ struct TabBarView: View {
         appearance.configureWithOpaqueBackground()
         appearance.backgroundColor = .white
         appearance.titleTextAttributes = [.foregroundColor: UIColor(Color.rosyPink)]
+        appearance.shadowColor = .clear
         
         // 전체 appearance에 적용
         UINavigationBar.appearance().standardAppearance = appearance

@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum Country: String {
+enum Country: String, CaseIterable {
     case korea = "대한민국"
     case japan = "일본"
     case philippines = "필리필"

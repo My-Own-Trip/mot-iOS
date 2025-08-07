@@ -1,0 +1,30 @@
+//
+//  BorderedModifier.swift
+//  Mot
+//
+//  Created by 아라 on 8/8/25.
+//
+
+import SwiftUI
+
+private struct BorderedModifier: ViewModifier {
+     func body(content: Content) -> some View {
+        content
+             .font(.mediumBody3)
+             .foregroundStyle(.gray75)
+             .padding(.vertical, 7.5)
+             .padding(.horizontal, 17.5)
+             .frame(height: 31)
+             .overlay {
+                 RoundedCorner(radius: 16, corners: .allCorners)
+                     .stroke(Color.gray30, lineWidth: 1)
+             }
+    }
+    
+}
+
+extension View {
+    func asBorderd() -> some View {
+        modifier(BorderedModifier())
+    }
+}
