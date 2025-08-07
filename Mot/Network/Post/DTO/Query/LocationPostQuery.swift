@@ -15,7 +15,7 @@ struct LocationPostQuery {
     var maxDistance: String?
     var limit: String?
     var next: String?
-    var orderBy: String
+    var orderBy: PostSortType = .createdAt
 }
 
 extension LocationPostQuery: Query {
@@ -28,7 +28,7 @@ extension LocationPostQuery: Query {
         if let maxDistance = maxDistance { items.append(.init(name: "maxDistance", value: maxDistance)) }
         if let limit = limit { items.append(.init(name: "limit", value: limit)) }
         if let next = next { items.append(.init(name: "next", value: next)) }
-        items.append(.init(name: "order_by", value: orderBy))
+        items.append(.init(name: "order_by", value: orderBy.rawValue))
         return items
     }
 }
