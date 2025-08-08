@@ -21,6 +21,15 @@ struct ActivityDetailView: View {
         VStack(spacing: 0) {
             ScrollView {
                 ZStack(alignment: .top) {
+                    if store.state.paymentViewAppear {
+                        IamportPaymentView(merchantUid: store.state.merchantId,
+                                           productName: store.state.productName,
+                                           price: store.state.price, completionHandler: { impUID in
+                            print(impUID)
+                        })
+                        .id(store.state.sheetAppearToggleCount)
+                    }
+                    
                     bgImageView()
                     VStack(alignment: .leading, spacing: 24) {
                         activityContentView()
@@ -83,7 +92,7 @@ extension ActivityDetailView {
     // MARK: TabBarButtonView
     private func tabBarButtonView(_ text: String, isEnabled: Bool = true) -> some View {
         Button {
-            print("tapped")
+            store.send(.pay)
         } label: {
             Text(text)
                 .font(.boldBody1)
@@ -358,8 +367,8 @@ extension ActivityDetailView {
     private func dateSelectionView() -> some View {
         ScrollView(.horizontal) {
             LazyHStack {
-                ForEach(Array(store.state.dateList.enumerated()), id: \.offset) { idx, date in
-                    buttonCellView(value: date, isSelected: idx == store.state.selectedDateIdx) {
+                ForEach(Array(store.state.dateList.enumerated()), id: \.offset) { idx, value in
+                    buttonCellView(value: value.formatted, isSelected: idx == store.state.selectedDateIdx) {
                         withAnimation(.easeInOut) {
                             store.send(.selectDate(idx))
                         }
@@ -413,7 +422,7 @@ extension ActivityDetailView {
             ForEach(Array(list.enumerated()), id: \.offset) { idx, item in
                 buttonCellView(value: item.time,
                                isEnabled: !item.isReserved,
-                               isSelected: "\(store.state.selectedDateIdx)\(item.time)" == store.state.selectedTime) {
+                               isSelected: "\(store.state.selectedDateIdx) \(item.time)" == store.state.selectedTime) {
                     withAnimation(.easeInOut) {
                         store.send(.selectTime(item.time))
                     }
