@@ -15,6 +15,7 @@ enum ActivityRouter {
     case activity(query: ActivityQuery)
     case activityDetail(activityId: String)
     case keep(query: KeepQuery, activityId: String)
+    case pay(query: PayQuery)
 }
 
 extension ActivityRouter: TargetType {
@@ -32,12 +33,14 @@ extension ActivityRouter: TargetType {
             "/activities/\(activityId)"
         case .keep(_, let id):
             "/activities/\(id)/keep"
+        case .pay:
+            "/orders"
         }
     }
     
     var method: Alamofire.HTTPMethod {
         switch self {
-        case .keep:
+        case .keep, .pay:
             return .post
         default:
             return .get
@@ -63,6 +66,9 @@ extension ActivityRouter: TargetType {
             
         case .keep:
             return nil
+            
+        case .pay:
+            return nil
         }
     }
     
@@ -71,12 +77,15 @@ extension ActivityRouter: TargetType {
         case .keep(let query, _):
             return encoding(query)
             
+        case .pay(let query):
+            return encoding(query)
+            
         default:
             return nil
         }
     }
     
     var header: [String: String] {
-        return Header.merge(.apiKey, .auth, .accept)
+        return Header.merge(.apiKey, .auth, .accept, .content)
     }
 }
