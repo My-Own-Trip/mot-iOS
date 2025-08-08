@@ -10,8 +10,6 @@ import Kingfisher
 import _AVKit_SwiftUI
 
 struct ActivityView: View {
-    @State private var offsetY: CGFloat = .zero
-    
     init(store: ActivityViewStore, categoryName: String = "EXCITING") {
         self.store = store
         self.store.state.navigationTitle = categoryName
@@ -367,16 +365,15 @@ struct ActivityCellView: View {
                 .truncationMode(.tail)
             
             HStack(alignment: .center, spacing: 20) {
-                Text(item.previousPrice)
-                    .font(.boldBody1)
-                    .foregroundStyle(.gray30)
-                    .overlay {
-                        HStack {
-                            Spacer()
-                            Image(ImgName.Arrow.discount.rawValue)
-                        }
-                    }
-                
+                ZStack(alignment: .leading) {
+                    Text(item.previousPrice)
+                        .font(.boldBody1)
+                        .foregroundStyle(.gray30)
+                    
+                    // 화살표 이미지 (위에서 오른쪽으로 뻗고 꺾이는 형태)
+                    Image(ImgName.Arrow.discount.rawValue) // 이미지 이름
+                        .aspectRatio(contentMode: .fit)
+                }
                 HStack(spacing: 8) {
                     Text(item.currentPrice)
                         .font(.boldBody1)
