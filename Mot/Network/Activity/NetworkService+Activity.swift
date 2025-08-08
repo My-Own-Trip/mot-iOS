@@ -49,4 +49,10 @@ extension NetworkService {
         let response = await AF.request(request).serializingDecodable(KeepResponse.self).response
         return try handleResponse(response, domain: .activity)
     }
+    
+    func fetchOrder(query: PayQuery) async throws -> OrderResponse {
+        let request = try ActivityRouter.pay(query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(OrderResponse.self).response
+        return try handleResponse(response, domain: .activity)
+    }
 }
