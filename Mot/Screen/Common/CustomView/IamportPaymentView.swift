@@ -15,7 +15,7 @@ struct IamportPaymentView: UIViewControllerRepresentable {
     var completionHandler: ((String) -> Void)
     
     func makeUIViewController(context: Context) -> UIViewController {
-        let view = IamportPaymentViewController(merchantUid: merchantUid, productName: productName, price: price)
+        let view = IamportPaymentViewController(merchantUid: merchantUid, productName: productName, price: price, completionHandler: completionHandler)
         view.completionHandler = completionHandler
         return view
     }
@@ -29,10 +29,11 @@ class IamportPaymentViewController: UIViewController {
     var price: Int
     var completionHandler: ((String) -> Void)
     
-    init(merchantUid: String, productName: String, price: Int) {
+    init(merchantUid: String, productName: String, price: Int, completionHandler: @escaping ((String) -> Void)) {
         self.merchantUid = merchantUid
         self.productName = productName
         self.price = price
+        self.completionHandler = completionHandler
         super.init(nibName: nil, bundle: nil)
     }
     
