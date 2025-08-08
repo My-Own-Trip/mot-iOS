@@ -31,11 +31,11 @@ struct ActivityDetailModel {
 extension ActivityDetailModel {    
     // 가격
     var previousPrice: String { // 할인 전 가격
-        return (originalPrice * 150).formatted() + "원"
+        return originalPrice.formatted() + "원"
     }
     
     var currentPrice: String { // 할인 후 가격
-        return (priceFinal * 150).formatted() + "원"
+        return priceFinal.formatted() + "원"
     }
     
     var rate: String { // 할인 비율 
