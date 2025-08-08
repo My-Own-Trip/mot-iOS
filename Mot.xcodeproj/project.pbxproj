@@ -11,6 +11,7 @@
 		C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA32E37C2EA00BBBA5F /* Alamofire */; };
 		C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA62E37C30600BBBA5F /* Kingfisher */; };
 		C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; };
+		E0626BF12E4613EA00C4327D /* iamport-ios in Frameworks */ = {isa = PBXBuildFile; productRef = E0626BF02E4613EA00C4327D /* iamport-ios */; };
 		E06B5B752E38BAB50097BD1E /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -58,6 +59,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E0626BF12E4613EA00C4327D /* iamport-ios in Frameworks */,
 				C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */,
 				C0D701D32E3C839900D04840 /* SocketIO in Frameworks */,
 				C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */,
@@ -109,6 +111,7 @@
 				C0EDCBA62E37C30600BBBA5F /* Kingfisher */,
 				C0EDCBA92E37C40A00BBBA5F /* RealmSwift */,
 				C0D701D22E3C839900D04840 /* SocketIO */,
+				E0626BF02E4613EA00C4327D /* iamport-ios */,
 			);
 			productName = Mot;
 			productReference = C0A2F7692E37980300B7F3B3 /* Mot.app */;
@@ -143,6 +146,7 @@
 				C0EDCBA52E37C30600BBBA5F /* XCRemoteSwiftPackageReference "Kingfisher" */,
 				C0EDCBA82E37C40A00BBBA5F /* XCRemoteSwiftPackageReference "realm-swift" */,
 				C0D701D12E3C839900D04840 /* XCRemoteSwiftPackageReference "socket" */,
+				E0626BEF2E4613EA00C4327D /* XCRemoteSwiftPackageReference "iamport-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0A2F76A2E37980300B7F3B3 /* Products */;
@@ -424,6 +428,14 @@
 				minimumVersion = 20.0.3;
 			};
 		};
+		E0626BEF2E4613EA00C4327D /* XCRemoteSwiftPackageReference "iamport-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/iamport/iamport-ios";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.4.7;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -446,6 +458,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C0EDCBA82E37C40A00BBBA5F /* XCRemoteSwiftPackageReference "realm-swift" */;
 			productName = RealmSwift;
+		};
+		E0626BF02E4613EA00C4327D /* iamport-ios */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E0626BEF2E4613EA00C4327D /* XCRemoteSwiftPackageReference "iamport-ios" */;
+			productName = "iamport-ios";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
