@@ -23,6 +23,15 @@ struct LocationPostModel: Hashable {
 
 extension LocationPost {
     func toModel() -> LocationPostModel {
+        let currentDate = Date()
+        var createdAt = createdAt
+        
+        if let createdDate = createdAt.toDate(.original) {
+            let formatter = RelativeDateTimeFormatter()
+            formatter.unitsStyle = .full
+            createdAt = formatter.localizedString(for: createdDate, relativeTo: currentDate)
+        }
+        
         return .init(postId: postID,
                      title: title,
                      content: content,
