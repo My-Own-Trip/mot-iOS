@@ -44,15 +44,24 @@ extension NetworkService {
         return try handleResponse(response, domain: .activity)
     }
     
+    // keep 등록 및 해제
     func fetchKeep(query: KeepQuery, activityId: String) async throws -> KeepResponse {
         let request = try ActivityRouter.keep(query: query, activityId: activityId).asURLRequest()
         let response = await AF.request(request).serializingDecodable(KeepResponse.self).response
         return try handleResponse(response, domain: .activity)
     }
     
+    // 주문 생성
     func fetchOrder(query: PayQuery) async throws -> OrderResponse {
         let request = try ActivityRouter.pay(query: query).asURLRequest()
         let response = await AF.request(request).serializingDecodable(OrderResponse.self).response
+        return try handleResponse(response, domain: .activity)
+    }
+    
+    // 결제 검증
+    func validateOrder(query: ValidatePaymentQuery) async throws -> ValidationResponse {
+        let request = try ActivityRouter.validateOrder(query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ValidationResponse.self).response
         return try handleResponse(response, domain: .activity)
     }
 }
