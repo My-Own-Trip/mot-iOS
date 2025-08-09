@@ -16,7 +16,7 @@ enum TitleButton {
         case .viewAll: 
             return "View All"
         case .sort(let type):
-            return type.rawValue
+            return type.title
         }
     }
     

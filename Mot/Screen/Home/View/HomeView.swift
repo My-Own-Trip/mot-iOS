@@ -112,7 +112,9 @@ extension HomeView {
 extension HomeView {
     var newActivityView: some View {
         VStack {
-            TitleView(title: "New 액티비티", button: .viewAll)
+            TitleView(title: "New 액티비티", button: .viewAll) {
+                store.send(.allActivityBtnTapped)
+            }
             
             GeometryReader { geo in
                 let centerCardSize: CGFloat = 300
@@ -246,7 +248,10 @@ extension HomeView {
 extension HomeView {
     private var locationPostView: some View {
         VStack(spacing: 0) {
-            TitleView(title: "액티비티 포스트", button: .sort(store.state.currentSortType))
+            TitleView(title: "액티비티 포스트", button: .sort(store.state.currentSortType)) {
+                store.send(.postSortBtnTapped)
+            }
+                      
             Divider()
                 .background(.lightRosy)
             

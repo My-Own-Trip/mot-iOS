@@ -43,7 +43,7 @@ final class HomeStore: MVIProtocol {
         case selectedCategory(Category)
         case allActivityBtnTapped
         case activityItemTapped(NewActivity)
-        case postSortBtnTapped(PostSortType)
+        case postSortBtnTapped
         case changeDistance(Int)
         case postItemTapped(LocationPost)
         case updatePostList
@@ -73,8 +73,13 @@ final class HomeStore: MVIProtocol {
             state.isShowingAllActivityView = (true, state.currentCategory, state.currentCountry)
         case .activityItemTapped(let newActivity):
             state.isShowingActivityDetailView = (true, newActivity.activityID)
-        case .postSortBtnTapped(let postSortType):
-            state.currentSortType = postSortType
+        case .postSortBtnTapped:
+            switch state.currentSortType {
+            case .createdAt:
+                state.currentSortType = .likes
+            case .likes:
+                state.currentSortType = .createdAt
+            }
             fetchLocationPostList()
         case .changeDistance(let distance):
             state.currentDistance = distance
