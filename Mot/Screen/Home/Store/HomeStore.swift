@@ -12,8 +12,10 @@ final class HomeStore: MVIProtocol {
     @Published var state = State()
     
     private var nextPostId: String = ""
-    private var maxDistance: Double?
     private var isFetchNext: Bool = false
+    private let minValue: CGFloat = 100
+    private let maxValue: CGFloat = 5000
+    private let step: CGFloat = 100
     
     struct State {
         var newActivityList: [NewActivityModel] = []
@@ -24,11 +26,14 @@ final class HomeStore: MVIProtocol {
         var currentLongitude: Double?
         var currentLatitude: Double?
         var currentSortType: PostSortType = .createdAt
+        var currentDistance: Int?
+        var currentDistanceText = "Max"
         var isShowingAllActivityView: (isShowing: Bool, category: Category, country: Country) = (false, .none, .none)
         var isShowingActivityDetailView: (isShowing: Bool, id: String) = (false, "")
         var isShowingPostDetail: (isShowing: Bool, id: String) = (false, "")
         var currentActivityIndex: Int = 1
         var dragOffset: CGFloat = 0
+        var progressRatio: CGFloat = 1.0
     }
     
     enum Intent {
@@ -39,12 +44,14 @@ final class HomeStore: MVIProtocol {
         case allActivityBtnTapped
         case activityItemTapped(NewActivity)
         case postSortBtnTapped(PostSortType)
-        case changeDistance(Double)
+        case changeDistance(Int)
         case postItemTapped(LocationPost)
         case updatePostList
         case searchBtnTapped
         case dragActivity(CGFloat)
         case updateActivityIndex(Int)
+        case updateProgressValue(CGFloat)
+        case dragProgress(CGFloat)
     }
     
     func send(_ intent: Intent) {
@@ -69,8 +76,8 @@ final class HomeStore: MVIProtocol {
         case .postSortBtnTapped(let postSortType):
             state.currentSortType = postSortType
             fetchLocationPostList()
-        case .changeDistance(let double):
-            maxDistance = double
+        case .changeDistance(let distance):
+            state.currentDistance = distance
         case .postItemTapped(let locationPost):
             state.isShowingPostDetail = (true, locationPost.postID)
         case .updatePostList:
@@ -82,6 +89,16 @@ final class HomeStore: MVIProtocol {
             state.dragOffset = value
         case .updateActivityIndex(let index):
             state.currentActivityIndex = index
+        case .updateProgressValue(let progress):
+            state.progressRatio = progress
+            updateDistance(progress)
+            updateDistanceText(progress)
+        case .dragProgress(let rawProgress):
+            let rawValue = minValue + rawProgress * (maxValue - minValue)
+            let steppedValue = (rawValue / step).rounded() * step
+            let progress = (steppedValue - minValue) / (maxValue - minValue)
+            
+            send(.updateProgressValue(progress))
         }
     }
 }
@@ -113,7 +130,7 @@ extension HomeStore {
                         category: state.currentCategory.rawValue,
                         longitude: state.currentLongitude,
                         latitude: state.currentLatitude,
-                        maxDistance: maxDistance,
+                        maxDistance: state.currentDistance,
                         next: isFetchNext ? nextPostId : nil,
                         orderBy: state.currentSortType
                     )
@@ -124,5 +141,27 @@ extension HomeStore {
                 print(error)
             }
         }
+    }
+    
+    private func updateDistance(_ progress: CGFloat) {
+        let value = minValue + progress * (maxValue - minValue)
+        state.currentDistance = Int((value / step).rounded() * step)
+    }
+    
+    private func updateDistanceText(_ progress: CGFloat) {
+        guard let distance = state.currentDistance else {
+            state.currentDistanceText = "Max"
+            return
+        }
+        
+        let unit = distance > 1000 ? "KM" : "M"
+        var distanceText = String(distance)
+        
+        if distance >= 1000 {
+            let kmValue = Double(distance) / 1000.0
+            distanceText = String(format: "%.1f", kmValue)
+        }
+        
+        state.currentDistanceText = distance == 5000 ? "Max" : (distanceText + unit)
     }
 }

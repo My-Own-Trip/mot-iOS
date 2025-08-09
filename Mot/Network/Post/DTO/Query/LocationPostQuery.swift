@@ -12,7 +12,7 @@ struct LocationPostQuery {
     var category: String?
     var longitude: Double?
     var latitude: Double?
-    var maxDistance: Double?
+    var maxDistance: Int?
     var limit: String?
     var next: String?
     var orderBy: PostSortType = .createdAt

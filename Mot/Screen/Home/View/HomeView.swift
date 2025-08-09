@@ -12,10 +12,14 @@ struct HomeView: View {
     
     var body: some View {
         ScrollView {
-            filteringView
-                .padding(.top, 16)
-            
-            newActivityView
+            VStack {
+                filteringView
+                    .padding(.top, 16)
+                
+                newActivityView
+                
+                locationPostView
+            }
         }
         .background(Color.white)
         .navigationBarItems(leading: logoView)
@@ -124,6 +128,7 @@ extension HomeView {
                 .padding(.horizontal, (geo.size.width - centerCardSize) / 2 - spacing * 2)
                 .gesture(carouselDragGesture(centerCardSize))
             }
+            .frame(height: 300)
         }
     }
     
@@ -230,5 +235,83 @@ extension HomeView {
                     store.send(.updateActivityIndex(1))
                 }
             }
+    }
+}
+
+// MARK: Location Post View
+extension HomeView {
+    private var locationPostView: some View {
+        VStack(spacing: 0) {
+            TitleView(title: "액티비티 포스트", button: .sort(store.state.currentSortType))
+            Divider()
+                .background(.lightRosy)
+            
+            distanceView
+                .padding(.vertical, 12)
+        }
+    }
+    
+    private var distanceView: some View {
+        VStack(alignment: .leading) {
+            HStack {
+                Text("Distance")
+                    .foregroundStyle(.gray45)
+                
+                Text(store.state.currentDistanceText)
+                    .foregroundStyle(.rosyPink)
+            }
+            .font(.boldBody3)
+            
+            progressView
+        }
+        .padding(.horizontal, 20)
+    }
+    
+    private var progressView: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.lightRosy, lineWidth: 1)
+                .frame(height: 36)
+                .background(.gray15)
+            
+            
+            GeometryReader { geo in
+                let width = geo.size.width
+                let minBarWidth: CGFloat = 10
+                let realWidth = width - minBarWidth
+                
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(.gray30)
+                    
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(.rosyPink)
+                        .frame(width: minBarWidth + store.state.progressRatio * realWidth, height: 10)
+                        .animation(.easeOut(duration: 0.15), value: store.state.currentDistance)
+                    
+                    Circle()
+                        .fill(.white)
+                        .frame(width: 4, height: 4)
+                        .padding(.trailing, 3)
+                        .offset(x: minBarWidth + store.state.progressRatio * realWidth - 7)
+                        .gesture(
+                            DragGesture()
+                                .onChanged { value in
+                                    let locationX = min(max(minBarWidth, value.location.x), width)
+                                    let rawProgress = (locationX - minBarWidth) / realWidth
+                                   
+                                    store.send(.dragProgress(rawProgress))
+                                }
+                                .onEnded { _ in
+                                    withAnimation(.easeOut(duration: 0.3)) {
+                                        store.send(.updateProgressValue(store.state.progressRatio))
+                                    }
+                                }
+                        )
+                }
+            }
+            .frame(height: 10)
+            .padding(.horizontal, 20)
+        }
     }
 }
