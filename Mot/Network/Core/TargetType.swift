@@ -15,12 +15,17 @@ protocol TargetType: URLRequestConvertible {
     var method: HTTPMethod { get }
     var queryItems: [URLQueryItem]? { get }
     var body: Data? { get }
+    var multipart: MultipartFormData? { get }
 }
 
 extension TargetType {
     var baseURL: String {
         @BundleWrapper(BundleData.baseURL) var bundleURL
         return bundleURL
+    }
+    
+    var multipart: MultipartFormData? {
+        return nil
     }
 }
 
