@@ -18,7 +18,7 @@ extension NewActivity {
     func toModel() -> NewActivityModel {
         var thumnail = ""
         
-        if let first = thumbnails.first(where: { $0.suffix(3) != "mp4"}) {
+        if let first = thumbnails.first {
             thumnail = first
         }
         

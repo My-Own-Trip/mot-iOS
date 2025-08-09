@@ -157,9 +157,15 @@ extension HomeView {
     
     private func newActivityCardView(_ item: NewActivityModel, isCurrent: Bool) -> some View {
         ZStack {
-            CustomKFImage(url: URL(string: baseURL + item.thumbnail))
-                .frame(width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
-                .clipShape(RoundedRectangle(cornerRadius: isCurrent ? 24 : 22))
+            Group {
+                if item.thumbnail.suffix(3) == "mp4" {
+                    CustomVideoView(videoURL: URL(string: baseURL + item.thumbnail)!, isPlaying: false)
+                } else {
+                    CustomKFImage(url: URL(string: baseURL + item.thumbnail))
+                }
+            }
+            .frame(width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
+            .clipShape(RoundedRectangle(cornerRadius: isCurrent ? 24 : 22))
             
             activityContentView(item)
                 .frame(width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
@@ -409,44 +415,55 @@ extension HomeView {
             switch files.count {
             case 1: singleImageView(files)
             case 2: doubleImgaeView(files)
-            case 3: tripleImageView(files)
-            default: emptyImageView
+            case 3...: gridImageView(files)
+            default: EmptyView()
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
     
-    private var emptyImageView: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(.gray30)
-            .frame(height: 160)
+    private func thumbnailView(_ urlString: String) -> some View {
+        return Group {
+            if urlString.suffix(3) == "mp4" {
+                if let url = URL(string: baseURL + urlString) {
+                    CustomVideoView(videoURL: url, isPlaying: false)
+                }
+            } else {
+                CustomKFImage(url: URL(string: baseURL + urlString))
+            }
+        }
     }
     
     private func singleImageView(_ image: [String]) -> some View {
-        CustomKFImage(url: URL(string: baseURL + image[0]))
-            .frame(height: 160) // TODO: 이미지 크기 고정 X
+        return thumbnailView(image[0])
+            .frame(height: 160)
     }
     
     private func doubleImgaeView(_ images: [String]) -> some View {
-        HStack(spacing: 4) {
-            CustomKFImage(url: URL(string: baseURL + images[0]))
-            CustomKFImage(url: URL(string: baseURL + images[1]))
+        return Group {
+            HStack(spacing: 4) {
+                thumbnailView(images[0])
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                thumbnailView(images[1])
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+            }
+            .frame(height: 160)
         }
-        .frame(height: 160)
-        .clipShape(RoundedRectangle(cornerRadius: 4))
     }
     
-    private func tripleImageView(_ images: [String]) -> some View {
+    private func gridImageView(_ images: [String]) -> some View {
         HStack(spacing: 4) {
-            CustomKFImage(url: URL(string: baseURL + images[0]))
+            thumbnailView(images[0])
+                .clipShape(RoundedRectangle(cornerRadius: 4))
             
             VStack(spacing: 4) {
-                CustomKFImage(url: URL(string: baseURL + images[1]))
-                CustomKFImage(url: URL(string: baseURL + images[2]))
+                thumbnailView(images[1])
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                thumbnailView(images[2])
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
             }
         }
         .frame(height: 160)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
     }
     
     private func postContentView(_ item: LocationPostModel) -> some View {
