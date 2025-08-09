@@ -14,10 +14,15 @@ struct HomeView: View {
         ScrollView {
             filteringView
                 .padding(.top, 16)
+            
+            newActivityView
         }
         .background(Color.white)
         .navigationBarItems(leading: logoView)
         .navigationBarItems(trailing: navigationBarTrailingView)
+        .onAppear {
+            store.send(.onAppear)
+        }
     }
 }
 
@@ -90,5 +95,140 @@ extension HomeView {
                 .asBorderd()
                 .background(.white)
         }
+    }
+}
+
+// MARK: Activity View
+extension HomeView {
+    var newActivityView: some View {
+        VStack {
+            TitleView(title: "New 액티비티", button: .viewAll)
+            
+            GeometryReader { geo in
+                let centerCardSize: CGFloat = 300
+                let sideCardSize: CGFloat = 260
+                let spacing: CGFloat = 8
+                let totalWidth = CGFloat(store.state.newActivityList.count - 1) * (sideCardSize + spacing) + centerCardSize // HStack 전체 너비
+                
+                HStack(spacing: spacing) {
+                    ForEach(Array(zip(store.state.newActivityList.indices, store.state.newActivityList)), id: \.0) { index, item in
+                        newActivityCardView(item, isCurrent: index == store.state.currentActivityIndex)
+                    }
+                }
+                .frame(width: totalWidth)
+                .offset(x:
+                            -CGFloat(store.state.currentActivityIndex) * (sideCardSize + spacing)
+                        + (centerCardSize - sideCardSize)/2
+                        + store.state.dragOffset
+                )
+                .padding(.horizontal, (geo.size.width - centerCardSize) / 2 - spacing * 2)
+                .gesture(carouselDragGesture(centerCardSize))
+            }
+        }
+    }
+    
+    private func newActivityCardView(_ item: NewActivityModel, isCurrent: Bool) -> some View {
+        @BundleWrapper(BundleData.baseURL) var baseURL
+        
+        return ZStack {
+            CustomKFImage(url: URL(string: baseURL + item.thumbnail), width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
+                .clipShape(RoundedRectangle(cornerRadius: isCurrent ? 24 : 22))
+            
+            activityContentView(item)
+                .frame(width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
+        }
+    }
+    
+    private func activityContentView(_ item: NewActivityModel) -> some View {
+        VStack(alignment: .leading) {
+            if item.country != .none {
+                locationView(item.country)
+                    .padding(.top, 16)
+                    .padding(.leading, 16)
+            }
+            
+            Spacer()
+            
+            VStack(alignment: .leading) {
+                Text(item.title)
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .lineLimit(0)
+                    .padding(.trailing, 20)
+                
+                HStack(spacing: 2) {
+                    Image(ImgName.Icon.won.rawValue)
+                        .renderingMode(.template)
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                        .foregroundStyle(.white)
+                    
+                    Text(item.price.formatted() + "원")
+                        .font(.subTitle)
+                        .foregroundStyle(.gray15)
+                    
+                    Spacer()
+                }
+                
+                // MARK: description View
+            }
+            .padding(.bottom, 20)
+            .padding(.leading, 20)
+        }
+        .frame(maxWidth: .infinity)
+    }
+    
+    private func locationView(_ country: Country) -> some View {
+        HStack(spacing: 2) {
+            Image(ImgName.Icon.location.rawValue)
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 12, height: 12)
+                .foregroundStyle(.white)
+            
+            Text(country.rawValue)
+                .font(.mediumBody3)
+                .foregroundStyle(.gray15)
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
+        .frame(height: 20)
+        .overlay {
+            RoundedCorner(radius: 10, corners: .allCorners)
+                .fill(.gray30.opacity(0.5))
+            
+        }
+        
+    }
+    
+    private func carouselDragGesture(_ centerCardSize: CGFloat) -> some Gesture {
+        DragGesture()
+            .onChanged { value in
+                store.send(.dragActivity(value.translation.width)) // 움직인 양 (좌: 음수, 우: 양수)
+            }
+            .onEnded { value in
+                let currentDrageDistance = value.translation.width
+                let minimumDistance = centerCardSize / 3
+                let listCount = store.state.newActivityList.count
+                let currentIndex = store.state.currentActivityIndex
+                var newIndex = store.state.currentActivityIndex
+
+                if currentDrageDistance > minimumDistance { // 오른쪽으로 minimum 보다 더 드래그 -> 이전 아이템
+                    newIndex = max(currentIndex - 1, 0)
+                } else if currentDrageDistance < -minimumDistance { // 왼쪽으로 minimum 보다 더 드래그 -> 다음 아이템
+                    newIndex = min(currentIndex + 1, listCount - 1)
+                }
+                
+                withAnimation(.easeInOut) {
+                    store.send(.updateActivityIndex(newIndex))
+                    store.send(.dragActivity(0))
+                }
+                
+                if newIndex == 0 { // 다음 아이템이 마지막 요소라면
+                    store.send(.updateActivityIndex(listCount - 2))
+                } else if newIndex == listCount - 1 { // 다음 아이템이 첫번째 요소라면
+                    store.send(.updateActivityIndex(1))
+                }
+            }
     }
 }

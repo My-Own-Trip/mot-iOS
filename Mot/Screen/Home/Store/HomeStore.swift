@@ -16,7 +16,7 @@ final class HomeStore: MVIProtocol {
     private var isFetchNext: Bool = false
     
     struct State {
-        var newActivityList: [NewActivity] = []
+        var newActivityList: [NewActivityModel] = []
         var locationPostList: [LocationPost] = []
         var isOpenCountryList = false
         var currentCategory: Category = .none
@@ -27,6 +27,8 @@ final class HomeStore: MVIProtocol {
         var isShowingAllActivityView: (isShowing: Bool, category: Category, country: Country) = (false, .none, .none)
         var isShowingActivityDetailView: (isShowing: Bool, id: String) = (false, "")
         var isShowingPostDetail: (isShowing: Bool, id: String) = (false, "")
+        var currentActivityIndex: Int = 1
+        var dragOffset: CGFloat = 0
     }
     
     enum Intent {
@@ -41,6 +43,8 @@ final class HomeStore: MVIProtocol {
         case postItemTapped(LocationPost)
         case updatePostList
         case searchBtnTapped
+        case dragActivity(CGFloat)
+        case updateActivityIndex(Int)
     }
     
     func send(_ intent: Intent) {
@@ -74,6 +78,10 @@ final class HomeStore: MVIProtocol {
         case .searchBtnTapped:
             // TODO: 서치 화면 따로 만들지? 고민
             break
+        case .dragActivity(let value):
+            state.dragOffset = value
+        case .updateActivityIndex(let index):
+            state.currentActivityIndex = index
         }
     }
 }
@@ -83,7 +91,13 @@ extension HomeStore {
         Task {
             do {
                 let response = try await NetworkService.shared.fetchNewActivityList(country: state.currentCountry.rawValue, category: state.currentCategory.rawValue)
-                state.newActivityList = response.data
+                
+                guard let first = response.data.first,
+                      let last = response.data.last else { return }
+                print(response.data)
+                state.newActivityList = [last.toModel()]
+                state.newActivityList.append(contentsOf: response.data.map { $0.toModel() })
+                state.newActivityList.append(first.toModel())
             } catch {
                 print(error)
             }

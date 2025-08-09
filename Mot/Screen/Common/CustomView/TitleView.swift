@@ -9,6 +9,12 @@ import SwiftUI
 
 struct TitleView: View {
     let title: String
+    let button: TitleButton?
+    
+    init(title: String, button: TitleButton? = nil) {
+        self.title = title
+        self.button = button
+    }
     
     var body: some View {
         HStack(alignment: .center) {
