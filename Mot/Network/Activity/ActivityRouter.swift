@@ -16,6 +16,7 @@ enum ActivityRouter {
     case activityDetail(activityId: String)
     case keep(query: KeepQuery, activityId: String)
     case pay(query: PayQuery)
+    case validateOrder(query: ValidatePaymentQuery)
 }
 
 extension ActivityRouter: TargetType {
@@ -35,12 +36,14 @@ extension ActivityRouter: TargetType {
             "/activities/\(id)/keep"
         case .pay:
             "/orders"
+        case .validateOrder:
+            "/payments/validation"
         }
     }
     
     var method: Alamofire.HTTPMethod {
         switch self {
-        case .keep, .pay:
+        case .keep, .pay, .validateOrder:
             return .post
         default:
             return .get
@@ -69,6 +72,9 @@ extension ActivityRouter: TargetType {
             
         case .pay:
             return nil
+            
+        case .validateOrder:
+            return nil
         }
     }
     
@@ -78,6 +84,9 @@ extension ActivityRouter: TargetType {
             return encoding(query)
             
         case .pay(let query):
+            return encoding(query)
+            
+        case .validateOrder(let query):
             return encoding(query)
             
         default:
