@@ -16,7 +16,7 @@ struct HomeView: View {
             Color.gray15
                 .ignoresSafeArea()
             
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     filteringView
                         .padding(.top, 16)
