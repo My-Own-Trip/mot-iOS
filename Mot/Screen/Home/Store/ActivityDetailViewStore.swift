@@ -28,12 +28,9 @@ final class ActivityDetailViewStore: MVIProtocol {
         var isPlaying = false // 영상 재생상태
         var activityId = "" // 액티빅티 아이디
         var selectedThumbIdx = 0 // 선택한 썸네일 인덱스
-        
-        var merchantId = ""
-        var price = 0
-        var paymentViewAppear = false
-        var sheetAppearToggleCount = 0
-        var productName = ""
+        var paymentItem = PaymentItem(merchantId: "", ProductName: "", amount: 0) // 결제할 때 사용하는 데이터
+        var paymentViewAppear = false // 결제뷰 보이게 안 보이게
+        var impUID = "" // 결제 후 받아오는 코드
     }
     
     enum Intent {
@@ -44,7 +41,7 @@ final class ActivityDetailViewStore: MVIProtocol {
         case playVideo
         case tapThumb(_ idx: Int)
         case pay
-        case dismissPaymentView
+        case validateOrder(impUID: String?, errorMessage: String?)
     }
     
     func send(_ intent: Intent) {
@@ -105,18 +102,32 @@ final class ActivityDetailViewStore: MVIProtocol {
             Task {
                 do {
                     let result = try await NetworkService.shared.fetchOrder(query: query)
-                    state.merchantId = result.orderCode
-                    state.price = result.totalPrice
+                    let merchantId = result.orderCode
+                    let productName = state.item.title
+                    let amount = result.totalPrice
+                    state.paymentItem = PaymentItem(merchantId: merchantId, ProductName: productName, amount: amount)
                     state.paymentViewAppear = true
-                    state.productName = state.item.title
-                    state.sheetAppearToggleCount += 1
                 } catch {
                     print(error.localizedDescription)
                 }
             }
             
-        case .dismissPaymentView:
-            state.paymentViewAppear = false
+        case .validateOrder(let impUID, let errorMessage):
+            guard let impUID else {
+                guard let errorMessage else { return }
+                print(errorMessage)
+                return
+            }
+
+            Task {
+                do {
+                    let query = ValidatePaymentQuery(impUID: impUID)
+                    let result = try await NetworkService.shared.validateOrder(query: query)
+                    state.paymentViewAppear = false
+                } catch {
+                    print(error.localizedDescription)
+                }
+            }
         }
     }
 }

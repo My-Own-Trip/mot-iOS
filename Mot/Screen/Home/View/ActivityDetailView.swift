@@ -21,14 +21,15 @@ struct ActivityDetailView: View {
         VStack(spacing: 0) {
             ScrollView {
                 ZStack(alignment: .top) {
-                    if store.state.paymentViewAppear {
-                        IamportPaymentView(merchantUid: store.state.merchantId,
-                                           productName: store.state.productName,
-                                           price: store.state.price, completionHandler: { impUID in
-                            print(impUID)
-                        })
-                        .id(store.state.sheetAppearToggleCount)
-                    }
+//                    if store.state.paymentViewAppear {
+//                        IamportPaymentView(merchantUid: store.state.merchantId,
+//                                           productName: store.state.productName,
+//                                           price: store.state.price, completionHandler: { response in
+//                            
+//                            store.send(.validateOrder(impUID: response))
+//                        })
+//                        .id(store.state.sheetAppearToggleCount)
+//                    }
                     
                     bgImageView()
                     VStack(alignment: .leading, spacing: 24) {
@@ -57,6 +58,11 @@ struct ActivityDetailView: View {
             tabBarState.isHidden = true
             store.send(.viewOnAppear)
         }
+        .fullScreenCover(isPresented: $store.state.paymentViewAppear, content: {
+            PayView(from: store.state.paymentItem) { (impUID, errorMessage) in
+                store.send(.validateOrder(impUID: impUID, errorMessage: errorMessage))
+            }
+        })
         .navigationBar(leading: {}) {
             Button {
                 store.send(.keepActivity)
