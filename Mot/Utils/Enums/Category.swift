@@ -15,4 +15,23 @@ enum Category: String, CaseIterable {
     case exciting = "익사이팅"
     case experience = "체험"
     case random = "랜덤"
+    
+    var navigationTitle: String {
+        switch self {
+        case .none:
+            ""
+        case .sightseeing:
+            "SIGHTSEEING"
+        case .tour:
+            "TOUR"
+        case .package:
+            "PACKAGE"
+        case .exciting:
+            "EXCITING"
+        case .experience:
+            "EXPERIENCE"
+        case .random:
+            "RANDOM"
+        }
+    }
 }

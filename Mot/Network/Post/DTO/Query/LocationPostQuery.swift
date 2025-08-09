@@ -21,8 +21,8 @@ struct LocationPostQuery {
 extension LocationPostQuery: Query {
     var itemList: [URLQueryItem] {
         var items: [URLQueryItem] = []
-        if let country = country { items.append(.init(name: "country", value: country)) }
-        if let category = category { items.append(.init(name: "category", value: category)) }
+        if let country = country, !country.isEmpty { items.append(.init(name: "country", value: country)) }
+        if let category = category, !category.isEmpty { items.append(.init(name: "category", value: category)) }
         if let longitude = longitude { items.append(.init(name: "longitude", value: String(longitude))) }
         if let latitude = latitude { items.append(.init(name: "latitude", value: String(latitude))) }
         if let maxDistance = maxDistance { items.append(.init(name: "maxDistance", value: String(maxDistance))) }

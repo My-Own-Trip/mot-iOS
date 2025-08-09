@@ -33,6 +33,20 @@ struct HomeView: View {
             }
         }
         .padding(.bottom, 60)
+        .navigationDestination(isPresented: $store.state.isShowingAllActivityView.isShowing) {
+            ActivityView(
+                category: store.state.isShowingAllActivityView.category,
+                country: store.state.isShowingAllActivityView.country
+            )
+        }
+        .navigationDestination(isPresented: $store.state.isShowingActivityDetailView.isShowing) {
+            // TODO: 액티비티 디테일 뷰로 전환 (isShowingActivityDetailView.id 활용 가능, activityID)
+            EmptyView()
+        }
+        .navigationDestination(isPresented: $store.state.isShowingPostDetail.isShowing) {
+            // TODO: 게시글 디테일 뷰로 전환 (isShowingPostDetail.id 활용 가능, postID)
+            EmptyView()
+        }
     }
 }
 
@@ -86,7 +100,7 @@ extension HomeView {
         Button {
             store.send(.countryToggleBtnTapped)
         } label: {
-            HStack {
+            HStack(spacing: 2) {
                 Text("나라")
                 Image(ImgName.Button.chevronDown.rawValue)
                     .resizable()
@@ -102,9 +116,10 @@ extension HomeView {
             store.send(.selectedCategory(category))
         } label: {
             Text(category.rawValue)
-                .background(.white)
+                .font(store.state.currentCategory == category ? .boldBody3 : .mediumBody3)
+                .foregroundStyle(store.state.currentCategory == category ? .deepRosy : .gray75)
         }
-        .asBorderd()
+        .asBorderd(store.state.currentCategory == category)
     }
 }
 
@@ -375,7 +390,7 @@ extension HomeView {
             Spacer()
             
             Button {
-                
+                store.send(.postScrapBtnTapped(item))
             } label: {
                 Image((item.isLike ? ImgName.Button.scrapFill : ImgName.Button.scrapEmpty).rawValue)
                     .renderingMode(.template)

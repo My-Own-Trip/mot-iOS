@@ -13,7 +13,7 @@ struct LocationPostModel: Hashable {
     let country: Country
     let activityId: String
     let activityTitle: String
-    let isLike: Bool
+    var isLike: Bool
     let longitude, latitude: Double
     let files: [String]
     let userID, nick: String

@@ -45,7 +45,8 @@ final class HomeStore: MVIProtocol {
         case activityItemTapped(NewActivity)
         case postSortBtnTapped
         case changeDistance(Int)
-        case postItemTapped(LocationPost)
+        case postScrapBtnTapped(LocationPostModel)
+        case postItemTapped(LocationPostModel)
         case updatePostList
         case searchBtnTapped
         case dragActivity(CGFloat)
@@ -83,8 +84,10 @@ final class HomeStore: MVIProtocol {
             fetchLocationPostList()
         case .changeDistance(let distance):
             state.currentDistance = distance
+        case .postScrapBtnTapped(let item):
+            updatePostLike(item)
         case .postItemTapped(let locationPost):
-            state.isShowingPostDetail = (true, locationPost.postID)
+            state.isShowingPostDetail = (true, locationPost.postId)
         case .updatePostList:
             isFetchNext = true
         case .searchBtnTapped:
@@ -98,6 +101,7 @@ final class HomeStore: MVIProtocol {
             state.progressRatio = progress
             updateDistance(progress)
             updateDistanceText(progress)
+            fetchLocationPostList()
         case .dragProgress(let rawProgress):
             let rawValue = minValue + rawProgress * (maxValue - minValue)
             let steppedValue = (rawValue / step).rounded() * step
@@ -116,7 +120,7 @@ extension HomeStore {
                 
                 guard let first = response.data.first,
                       let last = response.data.last else { return }
-                print(response.data)
+//                print(response.data)
                 state.newActivityList = [last.toModel()]
                 state.newActivityList.append(contentsOf: response.data.map { $0.toModel() })
                 state.newActivityList.append(first.toModel())
@@ -142,6 +146,31 @@ extension HomeStore {
                 )
                 state.locationPostList = response.data.map { $0.toModel() }
                 isFetchNext = false
+                print(response)
+            } catch {
+                print(error)
+            }
+        }
+    }
+    
+    private func updatePostLike(_ item: LocationPostModel) {
+        var current = item.isLike
+        current.toggle()
+        
+        Task {
+            do {
+                let response = try await NetworkService.shared.updatePostLike(
+                    id: item.postId,
+                    request: UpdatePostLikeRequest(
+                        likeStatus: current
+                    )
+                )
+                
+                guard let index = state.locationPostList.firstIndex(where: { $0.postId == item.postId }) else {
+                    return
+                }
+                
+                state.locationPostList[index].isLike = response.likeStatus
             } catch {
                 print(error)
             }

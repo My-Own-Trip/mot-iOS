@@ -9,12 +9,11 @@ import SwiftUI
 import Kingfisher
 
 struct ActivityView: View {
-    init(store: ActivityViewStore, categoryName: String = "EXCITING") {
-        self.store = store
-        self.store.state.navigationTitle = categoryName
+    init(category: Category, country: Country) {
+        self.store.state.navigationTitle = category.navigationTitle
     }
     
-    @ObservedObject private var store: ActivityViewStore
+    @ObservedObject private var store: ActivityViewStore = ActivityViewStore()
     
     var body: some View {
         ScrollView {

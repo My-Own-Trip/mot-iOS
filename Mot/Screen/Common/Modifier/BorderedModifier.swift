@@ -8,25 +8,31 @@
 import SwiftUI
 
 private struct BorderedModifier: ViewModifier {
-     func body(content: Content) -> some View {
+    private let isSelected: Bool
+    
+    init(_ isSelected: Bool) {
+        self.isSelected = isSelected
+    }
+
+    func body(content: Content) -> some View {
         content
-             .font(.mediumBody3)
-             .foregroundStyle(.gray75)
-             .padding(.vertical, 7.5)
-             .padding(.horizontal, 17.5)
-             .background(.white)
-             .frame(height: 31)
-             .overlay {
-                 RoundedRectangle(cornerRadius: 16)
-                     .stroke(Color.gray30, lineWidth: 1)
-             }
-             .clipShape(RoundedRectangle(cornerRadius: 16))
+            .font(.mediumBody3)
+            .foregroundStyle(.gray75)
+            .padding(.vertical, 7.5)
+            .padding(.horizontal, 17.5)
+            .background(isSelected ? .lightRosy : .white)
+            .frame(height: 31)
+            .overlay {
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(isSelected ? .deepRosy : .gray30, lineWidth: 1)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16))
     }
     
 }
 
 extension View {
-    func asBorderd() -> some View {
-        modifier(BorderedModifier())
+    func asBorderd(_ isSelected: Bool = false) -> some View {
+        modifier(BorderedModifier(isSelected))
     }
 }
