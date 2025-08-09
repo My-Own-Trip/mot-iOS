@@ -102,9 +102,9 @@ extension HomeView {
             store.send(.selectedCategory(category))
         } label: {
             Text(category.rawValue)
-                .asBorderd()
                 .background(.white)
         }
+        .asBorderd()
     }
 }
 

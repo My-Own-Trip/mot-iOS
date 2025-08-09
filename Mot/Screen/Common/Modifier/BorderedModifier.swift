@@ -17,9 +17,10 @@ private struct BorderedModifier: ViewModifier {
              .background(.white)
              .frame(height: 31)
              .overlay {
-                 RoundedCorner(radius: 16, corners: .allCorners)
+                 RoundedRectangle(cornerRadius: 16)
                      .stroke(Color.gray30, lineWidth: 1)
              }
+             .clipShape(RoundedRectangle(cornerRadius: 16))
     }
     
 }
