@@ -120,7 +120,7 @@ extension HomeStore {
                 
                 guard let first = response.data.first,
                       let last = response.data.last else { return }
-//                print(response.data)
+                
                 state.newActivityList = [last.toModel()]
                 state.newActivityList.append(contentsOf: response.data.map { $0.toModel() })
                 state.newActivityList.append(first.toModel())
@@ -146,7 +146,6 @@ extension HomeStore {
                 )
                 state.locationPostList = response.data.map { $0.toModel() }
                 isFetchNext = false
-                print(response)
             } catch {
                 print(error)
             }
