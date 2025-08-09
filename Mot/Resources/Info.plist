@@ -33,6 +33,8 @@
 	<string>$(API_KEY)</string>
 	<key>Authorization</key>
 	<string>$(AUTHORIZATION)</string>
+	<key>AppScheme</key>
+	<string>$(APP_SCHEME)</string>
 	<key>BaseURL</key>
 	<string>$(BASE_URL)</string>
 	<key>UserCode</key>

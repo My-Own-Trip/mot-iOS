@@ -13,6 +13,7 @@ enum BundleData: BundleKeyType {
     case auth
     case eventPath
     case userCode
+    case appScheme
     
     var value: String {
         switch self {
@@ -21,6 +22,7 @@ enum BundleData: BundleKeyType {
         case .auth: "Authorization"
         case .eventPath: "EventPath"
         case .userCode: "UserCode"
+        case .appScheme: "AppScheme"
         }
     }
 }
