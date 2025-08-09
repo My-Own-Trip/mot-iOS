@@ -367,6 +367,11 @@ extension HomeView {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
+                .onAppear {
+                    guard item == store.state.locationPostList.last else { return }
+                    
+                    store.send(.updatePostList)
+                }
             }
         }
     }

@@ -89,7 +89,10 @@ final class HomeStore: MVIProtocol {
         case .postItemTapped(let locationPost):
             state.isShowingPostDetail = (true, locationPost.postId)
         case .updatePostList:
-            isFetchNext = true
+            if nextPostId != "0" {
+                isFetchNext = true
+                fetchLocationPostList()
+            }
         case .searchBtnTapped:
             // TODO: 서치 화면 따로 만들지? 고민
             break
@@ -144,8 +147,9 @@ extension HomeStore {
                         orderBy: state.currentSortType
                     )
                 )
-                state.locationPostList = response.data.map { $0.toModel() }
+                state.locationPostList.append(contentsOf: response.data.map { $0.toModel() })
                 isFetchNext = false
+                nextPostId = response.nextCursor
             } catch {
                 print(error)
             }
