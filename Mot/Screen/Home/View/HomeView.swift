@@ -157,7 +157,8 @@ extension HomeView {
     
     private func newActivityCardView(_ item: NewActivityModel, isCurrent: Bool) -> some View {
         ZStack {
-            CustomKFImage(url: URL(string: baseURL + item.thumbnail), width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
+            CustomKFImage(url: URL(string: baseURL + item.thumbnail))
+                .frame(width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
                 .clipShape(RoundedRectangle(cornerRadius: isCurrent ? 24 : 22))
             
             activityContentView(item)
@@ -367,7 +368,8 @@ extension HomeView {
     private func postHeaderView(_ item: LocationPostModel) -> some View {
         HStack(alignment: .center, spacing: 1) {
             if let profileImgString = item.profileImage {
-                CustomKFImage(url: URL(string: baseURL + profileImgString), width: 32, height: 32)
+                CustomKFImage(url: URL(string: baseURL + profileImgString))
+                    .frame(width: 32, height: 32)
                     .clipShape(Circle())
             } else {
                 Circle()
@@ -421,26 +423,29 @@ extension HomeView {
     }
     
     private func singleImageView(_ image: [String]) -> some View {
-        CustomKFImage(url: URL(string: baseURL + image[0]), width: 360, height: 160) // TODO: 이미지 크기 고정 X
+        CustomKFImage(url: URL(string: baseURL + image[0]))
+            .frame(height: 160) // TODO: 이미지 크기 고정 X
     }
     
     private func doubleImgaeView(_ images: [String]) -> some View {
         HStack(spacing: 4) {
-            CustomKFImage(url: URL(string: baseURL + images[0]), width: 180, height: 160)
-            CustomKFImage(url: URL(string: baseURL + images[1]), width: 180, height: 160)
+            CustomKFImage(url: URL(string: baseURL + images[0]))
+            CustomKFImage(url: URL(string: baseURL + images[1]))
         }
+        .frame(height: 160)
         .clipShape(RoundedRectangle(cornerRadius: 4))
     }
     
     private func tripleImageView(_ images: [String]) -> some View {
         HStack(spacing: 4) {
-            CustomKFImage(url: URL(string: baseURL + images[0]), width: 180, height: 160)
+            CustomKFImage(url: URL(string: baseURL + images[0]))
             
             VStack(spacing: 4) {
-                CustomKFImage(url: URL(string: baseURL + images[1]), width: 180, height: 80)
-                CustomKFImage(url: URL(string: baseURL + images[2]), width: 180, height: 80)
+                CustomKFImage(url: URL(string: baseURL + images[1]))
+                CustomKFImage(url: URL(string: baseURL + images[2]))
             }
         }
+        .frame(height: 160)
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
     

@@ -44,3 +44,22 @@ struct Price: Codable {
         case priceFinal = "final"
     }
 }
+
+extension NewActivity {
+    func toNewActivityModel() -> ActivityModel {
+        return .init(activityID: self.activityID,
+                     title: self.title,
+                     country: self.country,
+                     category: self.category,
+                     thumbnails: self.thumbnails,
+                     longitude: self.geolocation.longitude,
+                     latitude: self.geolocation.latitude,
+                     orinalPrice: self.price.original,
+                     priceFinal: self.price.priceFinal,
+                     tags: self.tags,
+                     pointReward: self.pointReward,
+                     isAdvertisement: self.isAdvertisement,
+                     isKeep: self.isKeep,
+                     keepCount: self.keepCount)
+    }
+}

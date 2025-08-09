@@ -12,6 +12,7 @@ enum ActivityRouter {
     case newActivity(country: String?, category: String?)
     case search(_ keyword: String)
     case banner
+    case activity(query: ActivityQuery)
 }
 
 extension ActivityRouter: TargetType {
@@ -23,6 +24,8 @@ extension ActivityRouter: TargetType {
             "/activities/search"
         case .banner:
             "/banners/main"
+        case .activity:
+            "/activities"
         }
     }
     
@@ -47,8 +50,27 @@ extension ActivityRouter: TargetType {
             return query.isEmpty ? nil : query
         case .search(let keyword):
             return [URLQueryItem(name: "title", value: keyword)]
+            
         case .banner:
             return nil
+            
+        case .activity(let query):
+            var queryItems: [URLQueryItem] = []
+            
+            if let country = query.country {
+                queryItems.append(URLQueryItem(name: "country", value: country))
+            }
+            if let category = query.category {
+                queryItems.append(URLQueryItem(name: "category", value: category))
+            }
+            if let limit = query.limit {
+                queryItems.append(URLQueryItem(name: "limit", value: "\(limit)"))
+            }
+            if let next = query.next {
+                queryItems.append(URLQueryItem(name: "next", value: next))
+            }
+
+            return queryItems
         }
     }
     
