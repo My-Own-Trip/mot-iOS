@@ -12,22 +12,27 @@ struct HomeView: View {
     @BundleWrapper(BundleData.baseURL) private var baseURL
     
     var body: some View {
-        ScrollView {
-            VStack {
-                filteringView
-                    .padding(.top, 16)
-                
-                newActivityView
-                
-                locationPostView
+        ZStack {
+            Color.gray15
+                .ignoresSafeArea()
+            
+            ScrollView {
+                VStack(spacing: 0) {
+                    filteringView
+                        .padding(.top, 16)
+                    
+                    newActivityView
+                    
+                    locationPostView
+                }
+            }
+            .navigationBarItems(leading: logoView)
+            .navigationBarItems(trailing: navigationBarTrailingView)
+            .onAppear {
+                store.send(.onAppear)
             }
         }
-        .background(Color.white)
-        .navigationBarItems(leading: logoView)
-        .navigationBarItems(trailing: navigationBarTrailingView)
-        .onAppear {
-            store.send(.onAppear)
-        }
+        .padding(.bottom, 60)
     }
 }
 
@@ -245,10 +250,13 @@ extension HomeView {
             Divider()
                 .background(.lightRosy)
             
-            distanceView
-                .padding(.vertical, 12)
-            
-            postListView
+            Group {
+                distanceView
+                    .padding(.vertical, 12)
+                
+                postListView
+            }
+            .background(.white)
         }
     }
     

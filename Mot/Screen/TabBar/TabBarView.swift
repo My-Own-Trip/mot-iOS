@@ -12,7 +12,7 @@ struct TabBarView: View {
         let appearance = UINavigationBarAppearance()
         
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .white
+        appearance.backgroundColor = .gray15
         appearance.titleTextAttributes = [.foregroundColor: UIColor(Color.rosyPink)]
         appearance.shadowColor = .clear
         

@@ -14,6 +14,7 @@ private struct BorderedModifier: ViewModifier {
              .foregroundStyle(.gray75)
              .padding(.vertical, 7.5)
              .padding(.horizontal, 17.5)
+             .background(.white)
              .frame(height: 31)
              .overlay {
                  RoundedCorner(radius: 16, corners: .allCorners)
