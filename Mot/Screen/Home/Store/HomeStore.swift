@@ -67,7 +67,7 @@ final class HomeStore: MVIProtocol {
             fetchNewActivityList()
             fetchLocationPostList()
         case .selectedCategory(let category):
-            state.currentCategory = category
+            state.currentCategory = state.currentCategory == category ? .none : category
             fetchNewActivityList()
             fetchLocationPostList()
         case .allActivityBtnTapped:
