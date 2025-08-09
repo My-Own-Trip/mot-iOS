@@ -282,7 +282,7 @@ extension HomeView {
                 .stroke(Color.lightRosy, lineWidth: 1)
                 .frame(height: 36)
                 .background(.gray15)
-            
+                .clipShape(RoundedRectangle(cornerRadius: 8))
             
             GeometryReader { geo in
                 let width = geo.size.width
@@ -331,6 +331,7 @@ extension HomeView {
                     postHeaderView(item)
                     
                     postImageListView(item.files)
+                        .padding(.vertical, 12)
                     
                     postContentView(item)
                         .padding(.bottom, 20)
