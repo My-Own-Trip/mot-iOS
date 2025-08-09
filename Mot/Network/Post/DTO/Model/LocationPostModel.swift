@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct LocationPostModel {
+struct LocationPostModel: Hashable {
     let postId, title, content: String
     let category: Category
     let country: Country

@@ -19,7 +19,7 @@ final class HomeStore: MVIProtocol {
     
     struct State {
         var newActivityList: [NewActivityModel] = []
-        var locationPostList: [LocationPost] = []
+        var locationPostList: [LocationPostModel] = []
         var isOpenCountryList = false
         var currentCategory: Category = .none
         var currentCountry: Country = .none
@@ -135,7 +135,7 @@ extension HomeStore {
                         orderBy: state.currentSortType
                     )
                 )
-                state.locationPostList = response.data
+                state.locationPostList = response.data.map { $0.toModel() }
                 isFetchNext = false
             } catch {
                 print(error)

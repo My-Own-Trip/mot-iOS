@@ -9,6 +9,7 @@ import SwiftUI
 
 struct HomeView: View {
     @ObservedObject private var store: HomeStore = HomeStore()
+    @BundleWrapper(BundleData.baseURL) private var baseURL
     
     var body: some View {
         ScrollView {
@@ -133,9 +134,7 @@ extension HomeView {
     }
     
     private func newActivityCardView(_ item: NewActivityModel, isCurrent: Bool) -> some View {
-        @BundleWrapper(BundleData.baseURL) var baseURL
-        
-        return ZStack {
+        ZStack {
             CustomKFImage(url: URL(string: baseURL + item.thumbnail), width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
                 .clipShape(RoundedRectangle(cornerRadius: isCurrent ? 24 : 22))
             
@@ -248,6 +247,8 @@ extension HomeView {
             
             distanceView
                 .padding(.vertical, 12)
+            
+            postListView
         }
     }
     
@@ -312,6 +313,149 @@ extension HomeView {
             }
             .frame(height: 10)
             .padding(.horizontal, 20)
+        }
+    }
+    
+    private var postListView: some View {
+        LazyVStack {
+            ForEach(store.state.locationPostList, id: \.self) { item in
+                VStack {
+                    postHeaderView(item)
+                    
+                    postImageListView(item.files)
+                    
+                    postContentView(item)
+                        .padding(.bottom, 20)
+                    
+                    Divider()
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+            }
+        }
+    }
+    
+    private func postHeaderView(_ item: LocationPostModel) -> some View {
+        HStack(alignment: .center, spacing: 1) {
+            if let profileImgString = item.profileImage {
+                CustomKFImage(url: URL(string: baseURL + profileImgString), width: 32, height: 32)
+                    .clipShape(Circle())
+            } else {
+                Circle()
+                    .fill(.gray30)
+                    .frame(width: 32, height: 32)
+            }
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.nick)
+                    .font(.semiboldCaption1)
+                    .foregroundStyle(.gray90)
+                
+                Text(item.createdAt)
+                    .font(.mediumCaption2)
+                    .foregroundStyle(.gray60)
+            }
+            .padding(.vertical, 1)
+            .padding(.leading, 8)
+            
+            Spacer()
+            
+            Button {
+                
+            } label: {
+                Image((item.isLike ? ImgName.Button.scrapFill : ImgName.Button.scrapEmpty).rawValue)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 20, height: 20)
+                    .foregroundStyle(item.isLike ? .yellowGold : .gray60)
+            }
+        }
+        .padding(.leading, 2)
+    }
+    
+    private func postImageListView(_ files: [String]) -> some View {
+        Group {
+            switch files.count {
+            case 1: singleImageView(files)
+            case 2: doubleImgaeView(files)
+            case 3: tripleImageView(files)
+            default: emptyImageView
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+    
+    private var emptyImageView: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(.gray30)
+            .frame(height: 160)
+    }
+    
+    private func singleImageView(_ image: [String]) -> some View {
+        CustomKFImage(url: URL(string: baseURL + image[0]), width: 360, height: 160) // TODO: 이미지 크기 고정 X
+    }
+    
+    private func doubleImgaeView(_ images: [String]) -> some View {
+        HStack(spacing: 4) {
+            CustomKFImage(url: URL(string: baseURL + images[0]), width: 180, height: 160)
+            CustomKFImage(url: URL(string: baseURL + images[1]), width: 180, height: 160)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+    }
+    
+    private func tripleImageView(_ images: [String]) -> some View {
+        HStack(spacing: 4) {
+            CustomKFImage(url: URL(string: baseURL + images[0]), width: 180, height: 160)
+            
+            VStack(spacing: 4) {
+                CustomKFImage(url: URL(string: baseURL + images[1]), width: 180, height: 80)
+                CustomKFImage(url: URL(string: baseURL + images[2]), width: 180, height: 80)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+    
+    private func postContentView(_ item: LocationPostModel) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(item.title)
+                .font(.boldBody3)
+                .foregroundStyle(.gray90)
+            
+            Text(item.content)
+                .font(.regularCaption1)
+                .foregroundStyle(.gray60)
+            
+            HStack(spacing: 10) {
+                postTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
+                postTagView(item.activityTitle)
+                Spacer()
+            }
+            
+        }
+    }
+    
+    private func postTagView(_ title: String, _ image: String? = nil) -> some View {
+        HStack(spacing: 4) {
+            if let image {
+                Image(image)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 12, height: 12)
+                    .foregroundStyle(.rosyPink)
+            }
+            
+            Text(title)
+                .font(.semiboldCaption1)
+                .foregroundStyle(.rosyPink)
+                .lineLimit(1)
+        }
+        .padding(.vertical, 2)
+        .padding(.horizontal, 7)
+        .background(.gray15)
+        .frame(height: 20)
+        .overlay {
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(Color.lightRosy, lineWidth: 1)
         }
     }
 }
