@@ -116,8 +116,6 @@ extension HomeView {
             store.send(.selectedCategory(category))
         } label: {
             Text(category.rawValue)
-                .font(store.state.currentCategory == category ? .boldBody3 : .mediumBody3)
-                .foregroundStyle(store.state.currentCategory == category ? .deepRosy : .gray75)
         }
         .asBorderd(store.state.currentCategory == category)
     }

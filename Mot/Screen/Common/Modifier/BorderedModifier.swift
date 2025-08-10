@@ -16,8 +16,8 @@ private struct BorderedModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(.mediumBody3)
-            .foregroundStyle(.gray75)
+            .font(isSelected ? .boldBody3 : .mediumBody3)
+            .foregroundStyle(isSelected ? .deepRosy : .gray75)
             .padding(.vertical, 7.5)
             .padding(.horizontal, 17.5)
             .background(isSelected ? .lightRosy : .white)
