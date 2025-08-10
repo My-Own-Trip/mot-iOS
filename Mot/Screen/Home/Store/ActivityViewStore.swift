@@ -26,8 +26,6 @@ final class ActivityViewStore: MVIProtocol {
         case viewOnAppear
         case openWebView
         case loadMoreActivites
-//        case playVideo
-//        case pauseVideo
         case keep(_ item: ActivityModel, idx: Int)
     }
     
