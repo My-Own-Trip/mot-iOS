@@ -127,7 +127,7 @@ extension HomeStore {
     private func fetchNewActivityList() {
         Task {
             do {
-                let response = try await NetworkService.shared.fetchNewActivityList(country: state.currentCountry.rawValue, category: state.currentCategory.rawValue)
+                let response = try await NetworkService.shared.fetchNewActivityList(query: NewActivityQuery(country: state.currentCountry.rawValue, category: state.currentCategory.rawValue))
                 
                 guard let first = response.data.first,
                       let last = response.data.last else { return }

@@ -157,7 +157,7 @@ extension HomeView {
         ZStack {
             Group {
                 if item.thumbnail.suffix(3) == "mp4" {
-                    CustomVideoView(videoURL: URL(string: baseURL + item.thumbnail)!, isPlaying: false)
+                    CustomVideoView(videoURL: URL(string: baseURL + item.thumbnail)!, isPlaying: .constant(false))
                 } else {
                     CustomKFImage(url: URL(string: baseURL + item.thumbnail))
                 }
@@ -434,7 +434,7 @@ extension HomeView {
         return Group {
             if urlString.suffix(3) == "mp4" {
                 if let url = URL(string: baseURL + urlString) {
-                    CustomVideoView(videoURL: url, isPlaying: false)
+                    CustomVideoView(videoURL: url, isPlaying: .constant(false))
                 }
             } else {
                 CustomKFImage(url: URL(string: baseURL + urlString))

@@ -9,10 +9,14 @@ import Foundation
 import Alamofire
 
 enum ActivityRouter {
-    case newActivity(country: String?, category: String?)
+    case newActivity(query: NewActivityQuery)
     case search(_ keyword: String)
     case banner
     case activity(query: ActivityQuery)
+    case activityDetail(activityId: String)
+    case keep(query: KeepQuery, activityId: String)
+    case pay(query: PayQuery)
+    case validateOrder(query: ValidatePaymentQuery)
 }
 
 extension ActivityRouter: TargetType {
@@ -26,30 +30,30 @@ extension ActivityRouter: TargetType {
             "/banners/main"
         case .activity:
             "/activities"
+        case .activityDetail(let activityId):
+            "/activities/\(activityId)"
+        case .keep(_, let id):
+            "/activities/\(id)/keep"
+        case .pay:
+            "/orders"
+        case .validateOrder:
+            "/payments/validation"
         }
     }
     
     var method: Alamofire.HTTPMethod {
         switch self {
-        default: .get
+        case .keep, .pay, .validateOrder:
+            return .post
+        default:
+            return .get
         }
     }
     
     var queryItems: [URLQueryItem]? {
         switch self {
-        case .newActivity(let country, let category):
-            var query: [URLQueryItem] = []
-            
-            if let country,
-               !country.isEmpty {
-                query.append(URLQueryItem(name: "country", value: country))
-            }
-            if let category,
-               !category.isEmpty {
-                query.append(URLQueryItem(name: "category", value: category))
-            }
-            
-            return query.isEmpty ? nil : query
+        case .newActivity(let query):
+            return query.itemList
         case .search(let keyword):
             return [URLQueryItem(name: "title", value: keyword)]
             
@@ -57,32 +61,39 @@ extension ActivityRouter: TargetType {
             return nil
             
         case .activity(let query):
-            var queryItems: [URLQueryItem] = []
+            return query.itemList
             
-            if let country = query.country {
-                queryItems.append(URLQueryItem(name: "country", value: country))
-            }
-            if let category = query.category {
-                queryItems.append(URLQueryItem(name: "category", value: category))
-            }
-            if let limit = query.limit {
-                queryItems.append(URLQueryItem(name: "limit", value: "\(limit)"))
-            }
-            if let next = query.next {
-                queryItems.append(URLQueryItem(name: "next", value: next))
-            }
-
-            return queryItems
+        case .activityDetail:
+            return nil
+            
+        case .keep:
+            return nil
+            
+        case .pay:
+            return nil
+            
+        case .validateOrder:
+            return nil
         }
     }
     
     var body: Data? {
         switch self {
-        default: nil
+        case .keep(let query, _):
+            return encoding(query)
+            
+        case .pay(let query):
+            return encoding(query)
+            
+        case .validateOrder(let query):
+            return encoding(query)
+            
+        default:
+            return nil
         }
     }
     
     var header: [String: String] {
-        return Header.merge(.apiKey, .auth, .accept)
+        return Header.merge(.apiKey, .auth, .accept, .content)
     }
 }

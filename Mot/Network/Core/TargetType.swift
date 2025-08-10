@@ -40,4 +40,9 @@ extension TargetType {
         request.url?.append(queryItems: queryItems)
         return request
     }
+    
+    func encoding<T: Encodable>(_ data: T) -> Data? {
+        let encoder = JSONEncoder()
+        return try? encoder.encode(data)
+    }
 }
