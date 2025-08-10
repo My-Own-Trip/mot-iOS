@@ -10,8 +10,6 @@ import Kingfisher
 import _AVKit_SwiftUI
 
 struct ActivityView: View {
-    @State private var offsetY: CGFloat = .zero
-    
     init(store: ActivityViewStore, categoryName: String = "EXCITING") {
         self.store = store
         self.store.state.navigationTitle = categoryName
@@ -82,6 +80,7 @@ extension ActivityView {
         } label: {
             bannerImageView(idx: idx, url: item.imageURL)
         }
+        .disabled(store.state.isLoading)
     }
     
     // MARK: BannerImageView
@@ -117,8 +116,10 @@ extension ActivityView {
     private func recommendActivityListView() -> some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 12) {
-                ForEach(store.state.newActivityList, id: \.activityID) { item in
-                    activityCellView(.horizontal, item)
+                ForEach(Array(store.state.activityList.enumerated()), id: \.offset) { idx, item in
+                    ActivityCellView(.horizontal, item, idx: idx, keepButtonAction: {
+                        store.send(.keep(item, idx: idx))
+                    })
                         .frame(width: 240)
                 }
             }
@@ -132,8 +133,10 @@ extension ActivityView {
     // MARK: ActivityListView
     private func activityListView() -> some View {
         LazyVStack(spacing: 24) {
-            ForEach(store.state.activityList, id: \.activityID) { item in
-                activityCellView(.vertical, item)
+            ForEach(Array(store.state.activityList.enumerated()), id: \.offset) { idx, item in
+                ActivityCellView(.vertical, item, idx: idx, keepButtonAction: {
+                    store.send(.keep(item, idx: idx))
+                })
                     .frame(width: 350)
                     .onAppear {
                         if item.activityID == store.state.activityList.last?.activityID {
@@ -147,35 +150,65 @@ extension ActivityView {
         .background(.gray15)
     }
     
-    // MARK: ActivityCellView
-    private func activityCellView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
+   
+    // MARK: loadingView
+    private func loadingView() -> some View {
+        ZStack {
+            Color.black.opacity(0.1)
+                .ignoresSafeArea()
+            ProgressView()
+                .scaleEffect(1.5)
+        }
+    }
+}
+
+// MARK: ActivityCellView
+struct ActivityCellView: View {
+    let type: ActivityViewEnum.ActivityCellType
+    let item: ActivityModel
+    let idx: Int
+    let keepButtonAction: () -> Void
+
+    init(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel, idx: Int, keepButtonAction: @escaping () -> Void) {
+        self.type = type
+        self.item = item
+        self.idx = idx
+        self.keepButtonAction = keepButtonAction
+    }
+    
+    @State private var isPlaying = false
+
+    var body: some View {
         VStack(spacing: 12) {
             cellImageView(type, item)
-            cellTitleView(type, item)
-            cellDescView(item)
+            tapView(type, item)
         }
         .frame(maxWidth: .infinity)
     }
+
+    private func tapView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
+        NavigationLink {
+            ActivityDetailView(activityId: item.activityID)
+        } label: {
+            VStack {
+                cellTitleView(type, item)
+                cellDescView(item)
+            }
+        }
+    }
     
-    // MARK: CellImageView
     private func cellImageView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         ZStack(alignment: .topLeading) {
             ZStack {
-                if let url = item.thumbURL, item.isVideo {
-                    CustomVideoView(videoURL: url, isPlaying: store.state.isPlaying)
-                        .onAppear {
-                            store.send(.playVideo)
-                        }
-                        .onDisappear {
-                            store.send(.pauseVideo)
-                        }
+                if let url = item.thumbnails.first?.thumbURL, item.thumbnails.first?.isVideo ?? false {
+                    CustomVideoView(videoURL: url,  isPlaying: $isPlaying)
                         .overlay {
-                            if !store.state.isPlaying {
+                            if !isPlaying {
                                 playButtonView()
                             }
                         }
                 } else {
-                    CustomKFImage(url: item.thumbURL)
+                    CustomKFImage(url: item.thumbnails.first?.thumbURL)
                 }
             }
             .frame(width: type == .horizontal ? 240 : 350,
@@ -192,9 +225,9 @@ extension ActivityView {
                 HStack {
                     // 좋아요 버튼
                     Button {
-                        print("like tapped!")
+                        keepButtonAction()
                     } label: {
-                        Image(ImgName.Button.heartEmpty.rawValue)
+                        Image(item.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
                             .renderingMode(.template)
                             .resizable()
                             .frame(width: 24, height: 24, alignment: .topLeading)
@@ -292,6 +325,7 @@ extension ActivityView {
                 .frame(alignment: .leading)
             
             iconHStackView(.heart, "\(Int.random(in: 1...100))개")
+              
             
             if cellType == .vertical {
                 iconHStackView(.point, "\(item.pointReward)P")
@@ -299,6 +333,7 @@ extension ActivityView {
             
             Spacer()
         }
+        .foregroundStyle(.gray90)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 4)
         .padding(.top, cellType == .horizontal ? 0 : 8)
@@ -330,16 +365,15 @@ extension ActivityView {
                 .truncationMode(.tail)
             
             HStack(alignment: .center, spacing: 20) {
-                Text(item.previousPrice)
-                    .font(.boldBody1)
-                    .foregroundStyle(.gray30)
-                    .overlay {
-                        HStack {
-                            Spacer()
-                            Image(ImgName.Arrow.discount.rawValue)
-                        }
-                    }
-                
+                ZStack(alignment: .leading) {
+                    Text(item.previousPrice)
+                        .font(.boldBody1)
+                        .foregroundStyle(.gray30)
+                    
+                    // 화살표 이미지 (위에서 오른쪽으로 뻗고 꺾이는 형태)
+                    Image(ImgName.Arrow.discount.rawValue) // 이미지 이름
+                        .aspectRatio(contentMode: .fit)
+                }
                 HStack(spacing: 8) {
                     Text(item.currentPrice)
                         .font(.boldBody1)
@@ -353,16 +387,6 @@ extension ActivityView {
         }
         .padding(.horizontal, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-    
-    // MARK: loadingView
-    private func loadingView() -> some View {
-        ZStack {
-            Color.black.opacity(0.1)
-                .ignoresSafeArea()
-            ProgressView()
-                .scaleEffect(1.5)
-        }
     }
     
     // MARK: PlayButtonView

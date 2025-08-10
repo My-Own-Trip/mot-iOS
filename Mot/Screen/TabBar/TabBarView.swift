@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct TabBarView: View {
+    @EnvironmentObject private var tabBarState: TabBarState
+    
     init() {
         let appearance = UINavigationBarAppearance()
         
@@ -24,33 +26,37 @@ struct TabBarView: View {
     
     var body: some View {
         ZStack(alignment: .bottom) {
-            switch selectedTab {
-            case .home:
-                NavigationStack {
-                    HomeView()
+            Group {
+                switch selectedTab {
+                case .home:
+                    NavigationStack {
+                        HomeView()
+                    }
+                    .tint(.rosyPink)
+                    
+                case .community:
+                    NavigationStack {
+                        CommunityView()
+                    }
+                    .tint(.rosyPink)
+                    
+                case .chat:
+                    NavigationStack {
+                        ChatView()
+                    }
+                    .tint(.rosyPink)
+                    
+                case .profile:
+                    NavigationStack {
+                        ProfileView()
+                    }
+                    .tint(.rosyPink)
                 }
-                .tint(.rosyPink)
-                
-            case .community:
-                NavigationStack {
-                    CommunityView()
-                }
-                .tint(.rosyPink)
-                
-            case .chat:
-                NavigationStack {
-                    ChatView()
-                }
-                .tint(.rosyPink)
-                
-            case .profile:
-                NavigationStack {
-                    ProfileView()
-                }
-                .tint(.rosyPink)
             }
             
-            tabBar($selectedTab)
+            if !tabBarState.isHidden {
+                tabBar($selectedTab)
+            }
         }
     }
 }

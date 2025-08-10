@@ -54,7 +54,7 @@ extension NewActivity {
                      thumbnails: self.thumbnails,
                      longitude: self.geolocation.longitude,
                      latitude: self.geolocation.latitude,
-                     orinalPrice: self.price.original,
+                     originalPrice: self.price.original,
                      priceFinal: self.price.priceFinal,
                      tags: self.tags,
                      pointReward: self.pointReward,
