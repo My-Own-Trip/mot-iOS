@@ -24,7 +24,7 @@ private struct BorderedModifier: ViewModifier {
             .frame(height: 31)
             .overlay {
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(isSelected ? .deepRosy : .gray30, lineWidth: 1)
+                    .stroke(isSelected ? .deepRosy : .gray30, lineWidth: isSelected ? 2 : 1)
             }
             .clipShape(RoundedRectangle(cornerRadius: 16))
     }
