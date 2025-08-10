@@ -329,6 +329,11 @@ extension HomeView {
                         .fill(.white)
                         .frame(width: 4, height: 4)
                         .padding(.trailing, 3)
+                        .background(
+                            Circle()
+                                .fill(Color.white.opacity(0.0001))
+                                .frame(width: 44, height: 44) // 제스쳐 적용 범위를 늘리기 위함
+                        )
                         .offset(x: minBarWidth + store.state.progressRatio * realWidth - 7)
                         .gesture(
                             DragGesture()
