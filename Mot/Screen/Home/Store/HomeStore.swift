@@ -190,7 +190,8 @@ extension HomeStore {
     
     private func updateDistance(_ progress: CGFloat) {
         let value = minValue + progress * (maxValue - minValue)
-        state.currentDistance = Int((value / step).rounded() * step)
+        let currentDistance = Int((value / step).rounded() * step)
+        state.currentDistance = currentDistance == 5000 ? nil : currentDistance
     }
     
     private func updateDistanceText(_ progress: CGFloat) {
@@ -207,6 +208,6 @@ extension HomeStore {
             distanceText = String(format: "%.1f", kmValue)
         }
         
-        state.currentDistanceText = distance == 5000 ? "Max" : (distanceText + unit)
+        state.currentDistanceText = distanceText + unit
     }
 }
