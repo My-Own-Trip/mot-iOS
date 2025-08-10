@@ -11,26 +11,16 @@ import MapKit
 struct ActivityDetailView: View {
     @EnvironmentObject var tabBarState: TabBarState
     
-    init(store: ActivityDetailViewStore) {
-        self.store = store
+    init(activityId: String) {
+        self.store.state.activityId = activityId
     }
     
-    @ObservedObject private var store: ActivityDetailViewStore
+    @ObservedObject private var store: ActivityDetailViewStore = ActivityDetailViewStore()
     
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 ZStack(alignment: .top) {
-//                    if store.state.paymentViewAppear {
-//                        IamportPaymentView(merchantUid: store.state.merchantId,
-//                                           productName: store.state.productName,
-//                                           price: store.state.price, completionHandler: { response in
-//                            
-//                            store.send(.validateOrder(impUID: response))
-//                        })
-//                        .id(store.state.sheetAppearToggleCount)
-//                    }
-                    
                     bgImageView()
                     VStack(alignment: .leading, spacing: 24) {
                         activityContentView()

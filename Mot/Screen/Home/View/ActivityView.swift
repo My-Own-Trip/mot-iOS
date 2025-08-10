@@ -188,7 +188,7 @@ struct ActivityCellView: View {
 
     private func tapView(_ type: ActivityViewEnum.ActivityCellType, _ item: ActivityModel) -> some View {
         NavigationLink {
-            ActivityDetailView(store: ActivityDetailViewStore(activityId: item.activityID))
+            ActivityDetailView(activityId: item.activityID)
         } label: {
             VStack {
                 cellTitleView(type, item)

@@ -8,10 +8,6 @@
 import Foundation
 
 final class ActivityDetailViewStore: MVIProtocol {
-    init(activityId: String) {
-        self.state.activityId = activityId
-    }
-    
     @Published var state = State.init()
     
     struct State {
