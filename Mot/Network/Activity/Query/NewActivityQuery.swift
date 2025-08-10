@@ -16,11 +16,11 @@ struct NewActivityQuery: Query {
     var itemList: [URLQueryItem] {
         var items: [URLQueryItem] = []
         
-        if let country {
+        if let country, !country.isEmpty {
             items.append(URLQueryItem(name: "country", value: country))
         }
         
-        if let category {
+        if let category, !category.isEmpty {
             items.append(URLQueryItem(name: "category", value: category))
         }
         
