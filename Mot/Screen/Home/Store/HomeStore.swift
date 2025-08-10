@@ -63,10 +63,14 @@ final class HomeStore: MVIProtocol {
         case .countryToggleBtnTapped:
             state.isOpenCountryList.toggle()
         case .selectedCountry(let country):
+            state.locationPostList.removeAll()
+            
             state.currentCountry = country
             fetchNewActivityList()
             fetchLocationPostList()
         case .selectedCategory(let category):
+            state.locationPostList.removeAll()
+            
             state.currentCategory = state.currentCategory == category ? .none : category
             fetchNewActivityList()
             fetchLocationPostList()
@@ -101,6 +105,8 @@ final class HomeStore: MVIProtocol {
         case .updateActivityIndex(let index):
             state.currentActivityIndex = index
         case .updateProgressValue(let progress):
+            state.locationPostList.removeAll()
+            
             state.progressRatio = progress
             updateDistance(progress)
             updateDistanceText(progress)
@@ -110,7 +116,9 @@ final class HomeStore: MVIProtocol {
             let steppedValue = (rawValue / step).rounded() * step
             let progress = (steppedValue - minValue) / (maxValue - minValue)
             
-            send(.updateProgressValue(progress))
+            state.progressRatio = progress
+            updateDistance(progress)
+            updateDistanceText(progress)
         }
     }
 }

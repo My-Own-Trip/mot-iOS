@@ -40,10 +40,12 @@ extension ActivityRouter: TargetType {
         case .newActivity(let country, let category):
             var query: [URLQueryItem] = []
             
-            if let country {
+            if let country,
+               !country.isEmpty {
                 query.append(URLQueryItem(name: "country", value: country))
             }
-            if let category {
+            if let category,
+               !category.isEmpty {
                 query.append(URLQueryItem(name: "category", value: category))
             }
             
