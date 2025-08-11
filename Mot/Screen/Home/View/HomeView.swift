@@ -28,7 +28,6 @@ struct HomeView: View {
                             .padding(.top)
                         activityListView()
                             .padding(.bottom, 80)
-                        
                     }
                 }
             }
@@ -153,10 +152,10 @@ extension HomeView {
     private func newActivityCardView(_ item: NewActivityModel, isCurrent: Bool) -> some View {
         ZStack {
             Group {
-                if item.thumbnail.suffix(3) == "mp4" {
-                    CustomVideoView(videoURL: URL(string: baseURL + item.thumbnail)!, isPlaying: .constant(false))
+                if item.thumbnail.isVideo {
+                    CustomVideoView(videoURL: item.thumbnail.thumbURL, isPlaying: .constant(false))
                 } else {
-                    CustomKFImage(url: URL(string: baseURL + item.thumbnail))
+                    CustomKFImage(url: item.thumbnail.thumbURL)
                 }
             }
             .frame(width: isCurrent ? 300 : 260, height: isCurrent ? 300 : 260)
@@ -197,8 +196,6 @@ extension HomeView {
                     
                     Spacer()
                 }
-                
-                // MARK: description View
             }
             .padding(.bottom, 20)
             .padding(.leading, 20)
@@ -319,6 +316,7 @@ struct ActivityCellView: View {
         .frame(maxWidth: .infinity)
     }
 
+    // MARK: TapView
     private func tapView(_ item: ActivityModel) -> some View {
         NavigationLink {
             ActivityDetailView(activityId: item.activityID)
@@ -330,6 +328,7 @@ struct ActivityCellView: View {
         }
     }
     
+    // MARK: CellImageView
     private func cellImageView(_ item: ActivityModel) -> some View {
         ZStack(alignment: .topLeading) {
             ZStack {
