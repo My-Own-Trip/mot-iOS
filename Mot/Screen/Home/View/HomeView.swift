@@ -24,7 +24,7 @@ struct HomeView: View {
                         
                         newActivityView
                         
-                        TitleView(title: "익사이팅 액티비티")
+                        TitleView(title: .exciting)
                             .padding(.top)
                         activityListView()
                             .padding(.bottom, 80)
@@ -42,7 +42,6 @@ struct HomeView: View {
         .navigationBarItems(trailing: navigationBarTrailingView)
         .onAppear {
             store.send(.onAppear)
-            print(store.state.isLoading)
         }
         .padding(.bottom, 60)
     }
@@ -123,7 +122,7 @@ extension HomeView {
 extension HomeView {
     var newActivityView: some View {
         VStack {
-            TitleView(title: "New 액티비티")
+            TitleView(title: .newExciting)
             
             GeometryReader { geo in
                 let centerCardSize: CGFloat = 300
