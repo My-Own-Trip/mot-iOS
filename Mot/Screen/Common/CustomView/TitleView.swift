@@ -12,8 +12,8 @@ struct TitleView: View {
     private let button: TitleButton?
     private let completion: (() -> Void)?
     
-    init(title: String, button: TitleButton? = nil, completion: (() -> Void)? = nil) {
-        self.title = title
+    init(title: Title, button: TitleButton? = nil, completion: (() -> Void)? = nil) {
+        self.title = title.rawValue
         self.button = button
         self.completion = completion
     }

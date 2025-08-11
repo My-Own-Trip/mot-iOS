@@ -48,6 +48,9 @@ struct ActivityDetailView: View {
             tabBarState.isHidden = true
             store.send(.viewOnAppear)
         }
+        .onDisappear {
+            tabBarState.isHidden = false
+        }
         .fullScreenCover(isPresented: $store.state.paymentViewAppear, content: {
             PayView(from: store.state.paymentItem) { (impUID, errorMessage) in
                 store.send(.validateOrder(impUID: impUID, errorMessage: errorMessage))
@@ -65,7 +68,6 @@ struct ActivityDetailView: View {
                     .foregroundStyle(.white)
             }
         }
-        
         .toolbarRole(.editor)
     }
 }
