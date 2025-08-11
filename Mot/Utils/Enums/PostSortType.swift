@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum PostSortType: String {
+enum PostSortType: String, CaseIterable {
     case createdAt
     case likes
     
