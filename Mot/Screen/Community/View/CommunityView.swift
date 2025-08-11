@@ -21,11 +21,10 @@ struct CommunityView: View {
             }
             .navigationBarItems(leading: logoView, trailing: navigationBarTrailingView)
             
-            if store.state.isShowingSortMenu {
-                sortMenuView
-                    .padding(.top, 2)
-                    .padding(.trailing, 60)
-            }
+            sortMenuView
+                .padding(.top, 2)
+                .padding(.trailing, 60)
+                .opacity(store.state.isShowingSortMenu ? 1.0 : 0.0)
         }
     }
 }
@@ -63,7 +62,9 @@ extension CommunityView {
         VStack(alignment: .trailing, spacing: 8) {
             ForEach(Array(PostSortType.allCases.enumerated()), id: \.1) { idx, type in
                 Button {
-                    store.send(.selectSortType(type))
+                    withAnimation(.easeInOut(duration: 0.5)) {
+                        store.send(.selectSortType(type))
+                    }
                 } label: {
                     Text(type.title)
                         .font(.semiboldCaption1)
