@@ -11,14 +11,22 @@ struct CommunityView: View {
     @ObservedObject private var store = CommunityStore()
     
     var body: some View {
-        ScrollView {
-            locationPostView
-            postListView
+        ZStack(alignment: .topTrailing) {
+            ScrollView {
+                locationPostView
+                postListView
+            }
+            .onAppear {
+                store.send(.onAppear)
+            }
+            .navigationBarItems(leading: logoView, trailing: navigationBarTrailingView)
+            
+            if store.state.isShowingSortMenu {
+                sortMenuView
+                    .padding(.top, 2)
+                    .padding(.trailing, 60)
+            }
         }
-        .onAppear {
-            store.send(.onAppear)
-        }
-        .navigationBarItems(leading: logoView, trailing: navigationBarTrailingView)
     }
 }
 
@@ -33,7 +41,7 @@ extension CommunityView {
     private var navigationBarTrailingView: some View {
         HStack {
             Button {
-                store.send(.postSortBtnTapped)
+                store.send(.sortMenuBtnTapped)
             } label: {
                 Image(ImgName.Button.sort.rawValue)
                     .renderingMode(.template)
@@ -49,6 +57,33 @@ extension CommunityView {
             }
         }
         .foregroundStyle(.gray75)
+    }
+    
+    private var sortMenuView: some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            ForEach(Array(PostSortType.allCases.enumerated()), id: \.1) { idx, type in
+                Button {
+                    store.send(.selectSortType(type))
+                } label: {
+                    Text(type.title)
+                        .font(.semiboldCaption1)
+                        .foregroundStyle(store.state.currentSortType == type ? .deepRosy : .gray90)
+                }
+                .disabled(store.state.currentSortType == type)
+                
+                if idx < PostSortType.allCases.count - 1 {
+                    Divider()
+                }
+            }
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal)
+        .frame(maxWidth: 120)
+        .background {
+            RoundedRectangle(cornerRadius: 14)
+                .fill(.white)
+                .shadow(radius: 0.5)
+        }
     }
 }
 

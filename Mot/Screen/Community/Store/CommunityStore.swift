@@ -23,6 +23,7 @@ final class CommunityStore: MVIProtocol {
         var currentSortType: PostSortType = .createdAt
         var currentDistance: Int?
         var currentDistanceText = "Max"
+        var isShowingSortMenu = false
         var isShowingPostDetail: (isShowing: Bool, id: String) = (false, "")
         var dragOffset: CGFloat = 0
         var progressRatio: CGFloat = 1.0
@@ -30,7 +31,8 @@ final class CommunityStore: MVIProtocol {
     
     enum Intent {
         case onAppear
-        case postSortBtnTapped
+        case sortMenuBtnTapped
+        case selectSortType(PostSortType)
         case changeDistance(Int)
         case postScrapBtnTapped(LocationPostModel)
         case postItemTapped(LocationPostModel)
@@ -45,13 +47,12 @@ final class CommunityStore: MVIProtocol {
         switch intent {
         case .onAppear:
             fetchLocationPostList()
-        case .postSortBtnTapped:
-            switch state.currentSortType {
-            case .createdAt:
-                state.currentSortType = .likes
-            case .likes:
-                state.currentSortType = .createdAt
-            }
+        case .sortMenuBtnTapped:
+            state.isShowingSortMenu.toggle()
+        case .selectSortType(let type):
+            state.locationPostList = []
+            state.currentSortType = type
+            state.isShowingSortMenu = false
             fetchLocationPostList()
         case .changeDistance(let distance):
             state.currentDistance = distance
