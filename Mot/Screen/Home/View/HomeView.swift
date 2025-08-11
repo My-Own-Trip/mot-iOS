@@ -33,6 +33,7 @@ struct HomeView: View {
                 }
             }
             .disabled(store.state.isLoading)
+            
             // 뷰 불러오는동안 로딩 화면
             if store.state.isLoading {
                 loadingView()
@@ -287,6 +288,7 @@ extension HomeView {
     // MARK: loadingView
     private func loadingView() -> some View {
         ZStack {
+            Color.white
             Color.black.opacity(0.1)
                 .ignoresSafeArea()
             ProgressView()
