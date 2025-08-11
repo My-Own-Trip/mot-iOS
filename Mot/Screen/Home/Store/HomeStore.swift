@@ -131,7 +131,7 @@ extension HomeStore {
             do {
                 let query = ActivityQuery(country: state.currentCountry.rawValue,
                                           category: state.currentCategory.rawValue,
-                                          limit: state.limit,
+                                          limit: limit,
                                           next: state.next)
                 let activityList = try await NetworkService.shared.fetchActivityList(query: query)
                 state.next = activityList.nextCursor
