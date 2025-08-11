@@ -16,6 +16,7 @@ final class HomeStore: MVIProtocol {
     private let minValue: CGFloat = 100
     private let maxValue: CGFloat = 5000
     private let step: CGFloat = 100
+    private let limit = 5
     
     struct State {
         var isLoading = false
@@ -26,7 +27,6 @@ final class HomeStore: MVIProtocol {
         var currentCategory: Category = .none
         var currentCountry: Country = .none
         var next = ""
-        let limit = 5
        
         var currentActivityIndex: Int = 1
         var dragOffset: CGFloat = 0
@@ -115,7 +115,7 @@ extension HomeStore {
             // ActivityList 받아오기
             let query = ActivityQuery(country: state.currentCountry.rawValue,
                                       category: state.currentCategory.rawValue,
-                                      limit: state.limit,
+                                      limit: limit,
                                       next: state.next)
             let result = try await NetworkService.shared.fetchActivityList(query: query)
             state.activityList = result.data.map { $0.toActivityModel() }
