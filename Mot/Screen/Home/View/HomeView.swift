@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    @ObservedObject private var store: HomeStore = HomeStore()
+    @StateObject private var store: HomeStore = HomeStore()
     @BundleWrapper(BundleData.baseURL) private var baseURL
     
     var body: some View {
@@ -17,36 +17,34 @@ struct HomeView: View {
                 .ignoresSafeArea()
             
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    filteringView
-                        .padding(.top, 16)
-                    
-                    newActivityView
-                    
-                    locationPostView
+                ZStack {
+                    VStack(spacing: 0) {
+                        filteringView
+                            .padding(.top, 16)
+                        
+                        newActivityView
+                        
+                        TitleView(title: "익사이팅 액티비티")
+                            .padding(.top)
+                        activityListView()
+                            .padding(.bottom, 80)
+                        
+                    }
                 }
             }
-            .navigationBarItems(leading: logoView)
-            .navigationBarItems(trailing: navigationBarTrailingView)
-            .onAppear {
-                store.send(.onAppear)
+            .disabled(store.state.isLoading)
+            // 뷰 불러오는동안 로딩 화면
+            if store.state.isLoading {
+                loadingView()
             }
         }
+        .navigationBarItems(leading: logoView)
+        .navigationBarItems(trailing: navigationBarTrailingView)
+        .onAppear {
+            store.send(.onAppear)
+            print(store.state.isLoading)
+        }
         .padding(.bottom, 60)
-        .navigationDestination(isPresented: $store.state.isShowingAllActivityView.isShowing) {
-            ActivityView(
-                category: store.state.isShowingAllActivityView.category,
-                country: store.state.isShowingAllActivityView.country
-            )
-        }
-        .navigationDestination(isPresented: $store.state.isShowingActivityDetailView.isShowing) {
-            // TODO: 액티비티 디테일 뷰로 전환 (isShowingActivityDetailView.id 활용 가능, activityID)
-            EmptyView()
-        }
-        .navigationDestination(isPresented: $store.state.isShowingPostDetail.isShowing) {
-            // TODO: 게시글 디테일 뷰로 전환 (isShowingPostDetail.id 활용 가능, postID)
-            EmptyView()
-        }
     }
 }
 
@@ -121,13 +119,11 @@ extension HomeView {
     }
 }
 
-// MARK: Activity View
+// MARK: New Activity View
 extension HomeView {
     var newActivityView: some View {
         VStack {
-            TitleView(title: "New 액티비티", button: .viewAll) {
-                store.send(.allActivityBtnTapped)
-            }
+            TitleView(title: "New 액티비티")
             
             GeometryReader { geo in
                 let centerCardSize: CGFloat = 300
@@ -264,257 +260,242 @@ extension HomeView {
     }
 }
 
-// MARK: Location Post View
+// MARK: ActivityListView
 extension HomeView {
-    private var locationPostView: some View {
-        VStack(spacing: 0) {
-            TitleView(title: "액티비티 포스트", button: .sort(store.state.currentSortType)) {
-                store.send(.postSortBtnTapped)
-            }
-                      
-            Divider()
-                .background(.lightRosy)
-            
-            Group {
-                distanceView
-                    .padding(.vertical, 12)
-                
-                postListView
-            }
-            .background(.white)
-        }
-    }
-    
-    private var distanceView: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                Text("Distance")
-                    .foregroundStyle(.gray45)
-                
-                Text(store.state.currentDistanceText)
-                    .foregroundStyle(.rosyPink)
-            }
-            .font(.boldBody3)
-            
-            progressView
-        }
-        .padding(.horizontal, 20)
-    }
-    
-    private var progressView: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.lightRosy, lineWidth: 1)
-                .frame(height: 36)
-                .background(.gray15)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-            
-            GeometryReader { geo in
-                let width = geo.size.width
-                let minBarWidth: CGFloat = 10
-                let realWidth = width - minBarWidth
-                
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 5)
-                        .fill(.gray30)
-                    
-                    RoundedRectangle(cornerRadius: 5)
-                        .fill(.rosyPink)
-                        .frame(width: minBarWidth + store.state.progressRatio * realWidth, height: 10)
-                        .animation(.easeOut(duration: 0.15), value: store.state.currentDistance)
-                    
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 4, height: 4)
-                        .padding(.trailing, 3)
-                        .background(
-                            Circle()
-                                .fill(Color.white.opacity(0.0001))
-                                .frame(width: 44, height: 44) // 제스쳐 적용 범위를 늘리기 위함
-                        )
-                        .offset(x: minBarWidth + store.state.progressRatio * realWidth - 7)
-                        .gesture(
-                            DragGesture()
-                                .onChanged { value in
-                                    let locationX = min(max(minBarWidth, value.location.x), width)
-                                    let rawProgress = (locationX - minBarWidth) / realWidth
-                                   
-                                    store.send(.dragProgress(rawProgress))
-                                }
-                                .onEnded { _ in
-                                    withAnimation(.easeOut(duration: 0.3)) {
-                                        store.send(.updateProgressValue(store.state.progressRatio))
-                                    }
-                                }
-                        )
-                }
-            }
-            .frame(height: 10)
-            .padding(.horizontal, 20)
-        }
-    }
-    
-    private var postListView: some View {
-        LazyVStack {
-            ForEach(store.state.locationPostList, id: \.self) { item in
-                VStack {
-                    postHeaderView(item)
-                    
-                    postImageListView(item.files)
-                        .padding(.vertical, 12)
-                    
-                    postContentView(item)
-                        .padding(.bottom, 20)
-                    
-                    Divider()
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+    private func activityListView() -> some View {
+        LazyVStack(spacing: 24) {
+            ForEach(Array(store.state.activityList.enumerated()), id: \.offset) { idx, item in
+                ActivityCellView(item, idx: idx, keepButtonAction: {
+                    store.send(.keep(item, idx: idx))
+                })
+                .frame(width: 360)
                 .onAppear {
-                    guard item == store.state.locationPostList.last else { return }
-                    
-                    store.send(.updatePostList)
+                    if item.activityID == store.state.activityList.last?.activityID {
+                        store.send(.loadMoreActivites)
+                    }
                 }
             }
         }
-    }
-    
-    private func postHeaderView(_ item: LocationPostModel) -> some View {
-        HStack(alignment: .center, spacing: 1) {
-            if let profileImgString = item.profileImage {
-                CustomKFImage(url: URL(string: baseURL + profileImgString))
-                    .frame(width: 32, height: 32)
-                    .clipShape(Circle())
-            } else {
-                Circle()
-                    .fill(.gray30)
-                    .frame(width: 32, height: 32)
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.nick)
-                    .font(.semiboldCaption1)
-                    .foregroundStyle(.gray90)
-                
-                Text(item.createdAt)
-                    .font(.mediumCaption2)
-                    .foregroundStyle(.gray60)
-            }
-            .padding(.vertical, 1)
-            .padding(.leading, 8)
-            
-            Spacer()
-            
-            Button {
-                store.send(.postScrapBtnTapped(item))
-            } label: {
-                Image((item.isLike ? ImgName.Button.scrapFill : ImgName.Button.scrapEmpty).rawValue)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 20, height: 20)
-                    .foregroundStyle(item.isLike ? .yellowGold : .gray60)
-            }
-        }
-        .padding(.leading, 2)
-    }
-    
-    private func postImageListView(_ files: [String]) -> some View {
-        Group {
-            switch files.count {
-            case 1: singleImageView(files)
-            case 2: doubleImgaeView(files)
-            case 3...: gridImageView(files)
-            default: EmptyView()
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-    }
-    
-    private func thumbnailView(_ urlString: String) -> some View {
-        return Group {
-            if urlString.suffix(3) == "mp4" {
-                if let url = URL(string: baseURL + urlString) {
-                    CustomVideoView(videoURL: url, isPlaying: .constant(false))
-                }
-            } else {
-                CustomKFImage(url: URL(string: baseURL + urlString))
-            }
-        }
-    }
-    
-    private func singleImageView(_ image: [String]) -> some View {
-        return thumbnailView(image[0])
-            .frame(height: 160)
-    }
-    
-    private func doubleImgaeView(_ images: [String]) -> some View {
-        return Group {
-            HStack(spacing: 4) {
-                thumbnailView(images[0])
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                thumbnailView(images[1])
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-            }
-            .frame(height: 160)
-        }
-    }
-    
-    private func gridImageView(_ images: [String]) -> some View {
-        HStack(spacing: 4) {
-            thumbnailView(images[0])
-                .clipShape(RoundedRectangle(cornerRadius: 4))
-            
-            VStack(spacing: 4) {
-                thumbnailView(images[1])
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                thumbnailView(images[2])
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-            }
-        }
-        .frame(height: 160)
-    }
-    
-    private func postContentView(_ item: LocationPostModel) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(item.title)
-                .font(.boldBody3)
-                .foregroundStyle(.gray90)
-            
-            Text(item.content)
-                .font(.regularCaption1)
-                .foregroundStyle(.gray60)
-            
-            HStack(spacing: 10) {
-                postTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
-                postTagView(item.activityTitle)
-                Spacer()
-            }
-            
-        }
-    }
-    
-    private func postTagView(_ title: String, _ image: String? = nil) -> some View {
-        HStack(spacing: 4) {
-            if let image {
-                Image(image)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 12, height: 12)
-                    .foregroundStyle(.rosyPink)
-            }
-            
-            Text(title)
-                .font(.semiboldCaption1)
-                .foregroundStyle(.rosyPink)
-                .lineLimit(1)
-        }
-        .padding(.vertical, 2)
-        .padding(.horizontal, 7)
+        .padding(.vertical)
+        .frame(maxWidth: .infinity)
         .background(.gray15)
-        .frame(height: 20)
-        .overlay {
-            RoundedRectangle(cornerRadius: 4)
-                .stroke(Color.lightRosy, lineWidth: 1)
+    }
+}
+
+// MARK: LoadingView
+extension HomeView {
+    // MARK: loadingView
+    private func loadingView() -> some View {
+        ZStack {
+            Color.black.opacity(0.1)
+                .ignoresSafeArea()
+            ProgressView()
+                .scaleEffect(1.5)
         }
     }
 }
+
+// MARK: ActivityCellView
+struct ActivityCellView: View {
+    let item: ActivityModel
+    let idx: Int
+    let keepButtonAction: () -> Void
+
+    init(_ item: ActivityModel, idx: Int, keepButtonAction: @escaping () -> Void) {
+        self.item = item
+        self.idx = idx
+        self.keepButtonAction = keepButtonAction
+    }
+    
+    @State private var isPlaying = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            cellImageView(item)
+            tapView(item)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func tapView(_ item: ActivityModel) -> some View {
+        NavigationLink {
+            ActivityDetailView(activityId: item.activityID)
+        } label: {
+            VStack {
+                cellTitleView(item)
+                cellDescView(item)
+            }
+        }
+    }
+    
+    private func cellImageView(_ item: ActivityModel) -> some View {
+        ZStack(alignment: .topLeading) {
+            ZStack {
+                if let url = item.thumbnails.first?.thumbURL, item.thumbnails.first?.isVideo ?? false {
+                    CustomVideoView(videoURL: url,  isPlaying: $isPlaying)
+                        .overlay {
+                            if !isPlaying {
+                                playButtonView()
+                            }
+                        }
+                } else {
+                    CustomKFImage(url: item.thumbnails.first?.thumbURL)
+                }
+            }
+            .frame(width: 360, height: 200)
+            .aspectRatio(contentMode: .fill)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.lightRosy, lineWidth: 8)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            
+            // 이미지 내 버튼과 정보
+            VStack(alignment: .leading) {
+                HStack {
+                    // 좋아요 버튼
+                    Button {
+                        keepButtonAction()
+                    } label: {
+                        Image(item.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 24, height: 24, alignment: .topLeading)
+                            .foregroundStyle(.white)
+                    }
+                    
+                    Spacer()
+                    // 위치 정보
+                    HStack(spacing: 2) {
+                        Image(ImgName.Icon.location.rawValue)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 12, height: 12)
+                            .foregroundStyle(.white)
+                        
+                        Text(item.country)
+                            .font(.semiboldCaption2)
+                            .foregroundStyle(.white)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .overlay {
+                        Capsule()
+                            .stroke(Color.white, lineWidth: 1)
+                    }
+                    .clipShape(Capsule())
+                    
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                
+                Spacer()
+                
+                if !item.tags.isEmpty {
+                    HStack {
+                        Spacer()
+                        HStack(spacing: 4) {
+                            Image(item.tagImageName)
+                                .resizable()
+                                .renderingMode(.template)
+                                .frame(width: 14, height: 14)
+                            Text(item.tagCategory)
+                                .font(.semiboldCaption2)
+                            Text(item.tagName)
+                                .font(.mediumCaption2)
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.gray30.opacity(0.6))
+                        .clipped()
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 4)
+                                .stroke(Color.white, lineWidth: 1)
+                        )
+                        Spacer()
+                    }
+                    .padding(.bottom, 12)
+                    .offset(y: 20)
+                }
+            }
+        }
+    }
+    
+    // MARK: CellTitelView
+    private func cellTitleView(_ item: ActivityModel) -> some View {
+        HStack(spacing: 12) {
+            Text(item.title)
+                .font(.boldBody1)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(alignment: .leading)
+            
+            iconHStackView(.heart, "\(item.keepCount)개")
+            iconHStackView(.point, "\(item.pointReward)P")
+            Spacer()
+        }
+        .foregroundStyle(.gray90)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
+        .padding(.top, 8)
+    }
+    
+    // MARK: IconHStackView : 좋아요, 포인트
+    private func iconHStackView(_ type: ActivityViewEnum.ActivityIconType, _ text: String) -> some View {
+        return HStack(spacing: 2) {
+            Image(type == .heart ? ImgName.Button.heartFill.rawValue : ImgName.Icon.point.rawValue)
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 20, height: 20)
+                .foregroundStyle(type == .heart ? .rosyPop : .dustGreen)
+            
+            Text(text)
+                .font(.boldBody1)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+    
+    // MARK: CellDescView
+    private func cellDescView(_ item: ActivityModel) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(item.title)
+                .foregroundStyle(.gray60)
+                .font(.regularCaption1)
+                .lineLimit(2)
+                .truncationMode(.tail)
+            
+            HStack(alignment: .center, spacing: 20) {
+                ZStack(alignment: .leading) {
+                    Text(item.previousPrice)
+                        .font(.boldBody1)
+                        .foregroundStyle(.gray30)
+                    
+                    // 화살표 이미지 (위에서 오른쪽으로 뻗고 꺾이는 형태)
+                    Image(ImgName.Arrow.discount.rawValue) // 이미지 이름
+                        .aspectRatio(contentMode: .fit)
+                }
+                HStack(spacing: 8) {
+                    Text(item.currentPrice)
+                        .font(.boldBody1)
+                        .foregroundStyle(.gray90)
+                    
+                    Text(item.rate)
+                        .font(.boldBody1)
+                        .foregroundStyle(.deepRosy)
+                }
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    
+    // MARK: PlayButtonView
+    private func playButtonView() -> some View {
+        Image(ImgName.Button.playButton.rawValue)
+            .resizable()
+            .frame(width: 32, height: 32)
+    }
+}
+
