@@ -1,0 +1,17 @@
+//
+//  _DateFormatter.swift
+//  Mot
+//
+//  Created by 아라 on 8/10/25.
+//
+
+import Foundation
+
+enum _DateFormatter: String {
+    static let standard = DateFormatter()
+    
+    case original = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+    case date = "yyyy년 MM월 dd일"
+    case hour = "H시간"
+    case minute = "m분"
+}

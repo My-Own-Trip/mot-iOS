@@ -54,7 +54,6 @@ extension ActivityRouter: TargetType {
         switch self {
         case .newActivity(let query):
             return query.itemList
-            
         case .search(let keyword):
             return [URLQueryItem(name: "title", value: keyword)]
             

@@ -8,14 +8,43 @@
 import SwiftUI
 
 struct TitleView: View {
-    let title: String
+    private let title: String
+    private let button: TitleButton?
+    private let completion: (() -> Void)?
+    
+    init(title: String, button: TitleButton? = nil, completion: (() -> Void)? = nil) {
+        self.title = title
+        self.button = button
+        self.completion = completion
+    }
     
     var body: some View {
         HStack(alignment: .center) {
             Text(title)
-                .foregroundStyle(.black)
+                .foregroundStyle(.gray90)
                 .font(.boldBody2)
             Spacer()
+            
+            if let button {
+                Button {
+                    completion?()
+                } label: {
+                    HStack(spacing: 4) {
+                        Spacer()
+                        
+                        Text(button.title)
+                            .font(.semiboldCaption1)
+                        
+                        if let imgName = button.imageName {
+                            Image(imgName)
+                                .renderingMode(.template)
+                                .resizable()
+                                .frame(width: 16, height: 16)
+                        }
+                    }
+                    .foregroundStyle(.rosyPink)
+                }
+            }
         }
         .frame(height: 52)
         .padding(.horizontal, 24)
