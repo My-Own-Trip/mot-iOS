@@ -43,7 +43,7 @@ struct TabBarView: View {
                     
                 case .chat:
                     NavigationStack {
-                        ChatView()
+                        ChatRoomListView()
                     }
                     .tint(.rosyPink)
                     
