@@ -9,7 +9,6 @@ import SwiftUI
 
 struct HomeView: View {
     @StateObject private var store: HomeStore = HomeStore()
-    @BundleWrapper(BundleData.baseURL) private var baseURL
     
     var body: some View {
         ZStack {
