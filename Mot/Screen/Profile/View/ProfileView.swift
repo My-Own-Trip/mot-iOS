@@ -24,13 +24,12 @@ struct ProfileView: View {
                         myActivityListView()
                     }
                 }
-                .padding(.bottom, 100)
+                .padding(.bottom, 80)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top)
             .background(.gray15)
         }
-        
     }
     
 }
