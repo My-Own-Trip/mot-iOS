@@ -34,6 +34,7 @@ struct TabBarView: View {
                         HomeView()
                     }
                     .tint(.rosyPink)
+                    .toolbar(.hidden, for: .tabBar)
                     
                 case .community:
                     NavigationStack {
@@ -53,40 +54,12 @@ struct TabBarView: View {
                     }
                     .tint(.rosyPink)
                 }
+                
             }
             
             if !tabBarState.isHidden {
-                tabBar($selectedTab)
+                CustomTabBar(selectedTab: $selectedTab)
             }
-        }
-    }
-}
-
-extension TabBarView {
-    // MARK: TabBar
-    private func tabBar(_ selectedTab: Binding<TabItem>) -> some View {
-        HStack(spacing: 60) {
-                ForEach(TabItem.allCases, id: \.self) { tab in
-                    tabButton(tab)
-                }
-            }
-        .frame(maxWidth: .infinity, maxHeight: 80)
-        .background(Color.white)
-        .clipShape(RoundedCorner(radius: 44, corners: [.topLeft, .topRight]))
-        .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: -2)
-        .background(ignoresSafeAreaEdges: .bottom)
-    }
-    
-    // MARK: TabButton
-    private func tabButton(_ tab: TabItem) -> some View {
-        Button {
-            selectedTab = tab
-        } label: {
-            Image(selectedTab == tab ? tab.selectedImage : tab.unselectedImage)
-                .renderingMode(.template)
-                .resizable()
-                .frame(width: 32, height: 32)
-                .foregroundColor(selectedTab == tab ? Color.rosyPink : Color.gray60)
         }
     }
 }
