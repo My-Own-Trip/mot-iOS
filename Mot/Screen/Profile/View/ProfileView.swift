@@ -137,7 +137,9 @@ extension ProfileView {
             Text(store.state.profile.introduction)
                 .font(.regularCaption1)
                 .foregroundStyle(.gray60)
-       
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+            
             HStack(spacing: 8) {
                 ForEach(Array(store.state.top3CategoryName.enumerated()), id: \.offset) { idx, item in
                     tagView("\(idx+1)위 \(item)")
