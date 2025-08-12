@@ -195,8 +195,12 @@ extension ProfileView {
             myActivityListHeaderView()
             
             ForEach(Array(store.state.orderList.enumerated()), id: \.element.orderID) { idx, item in
-                myActivityCellView(item)
-                    .padding(.bottom, idx == store.state.orderList.count - 1 ? 80 : 0)
+                NavigationLink {
+                    ActivityDetailView(activityId: item.activity.activityID)
+                } label: {
+                    myActivityCellView(item)
+                        .padding(.bottom, idx == store.state.orderList.count - 1 ? 80 : 0)
+                }
             }
         }
         .background(.white)
