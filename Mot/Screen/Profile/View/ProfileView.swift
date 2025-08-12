@@ -156,7 +156,7 @@ extension ProfileView {
             
             HStack {
                 Spacer()
-                totalView(.totalAmount)
+                totalAmountView(.totalAmount)
                 
                 Spacer()
                 ZStack { }
@@ -164,7 +164,7 @@ extension ProfileView {
                     .background(.gray30)
                 Spacer()
                 
-                totalView(.totalPoint)
+                totalAmountView(.totalPoint)
                 Spacer()
             }
             .padding()
@@ -172,15 +172,15 @@ extension ProfileView {
         .padding(.horizontal, 8)
     }
     
-    // MARK: PriceView
-    private func totalView(_ type: ProfileAmountType) -> some View {
+    // MARK: TotalAmountView
+    private func totalAmountView(_ type: ProfileAmountType) -> some View {
         VStack {
             Image(ImgName.Icon.won.rawValue)
                 .renderingMode(.template)
                 .resizable()
                 .frame(width: 28, height: 28)
                 .foregroundStyle(.dustGreen)
-            Text("1,342,545원")
+            Text(type == .totalAmount ? store.state.totalAmount: store.state.totalPoint)
                 .font(.boldBody3)
                 .foregroundStyle(.gray75)
             Text(type.title)
