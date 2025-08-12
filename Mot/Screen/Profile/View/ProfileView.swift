@@ -9,8 +9,7 @@ import SwiftUI
 import PhotosUI
 
 struct ProfileView: View {
-    @State private var selectedImage: PhotosPickerItem? = nil
-    @State private var keyword = ""
+    @StateObject private var store = ProfileStore()
     
     var body: some View {
         ZStack(alignment: .top) {
@@ -30,8 +29,10 @@ struct ProfileView: View {
             .padding(.top)
             .background(.gray15)
         }
+        .onAppear {
+            store.send(.viewOnAppear)
+        }
     }
-    
 }
 
 extension ProfileView {
@@ -62,7 +63,9 @@ extension ProfileView {
     
     // MARK: ProfileImageView
     private func profileImageView() -> some View {
-        ZStack {
+        let profileImageURL = store.state.profile.profileImage
+        
+        return ZStack {
             Circle()
                 .fill(.white)
                 .frame(width: 160, height: 160)
@@ -74,31 +77,17 @@ extension ProfileView {
                 .clipShape(Circle())
                 .shadow(color: Color.black.opacity(0.05), radius: 2, x: 0, y: 1)
             
-            PhotosPicker(selection: $selectedImage) {
-                Image(systemName: "star.fill")
-                    .clipShape(Circle())
-                    .frame(width: 136, height: 136)
-                    .background(.gray)
-                    .clipShape(Circle())
-                    .overlay(alignment: .bottomTrailing) {
-                        ZStack {
-                            Circle()
-                                .fill(.white)
-                                .frame(width: 36, height: 36)
-                                .overlay {
-                                    Circle()
-                                        .stroke(lineWidth: 1)
-                                        .foregroundStyle(.lightRosy)
-                                }
-                                .clipShape(Circle())
-                            
-                            Image(ImgName.Button.camera.rawValue)
-                                .resizable()
-                                .renderingMode(.template)
-                                .frame(width: 20, height: 20)
-                                .foregroundStyle(.rosyPink)
-                        }
-                    }
+            
+            if let profileImageURL {
+                CustomKFImage(url: profileImageURL)
+                    .asProfileImageView()
+            } else {
+                Image(ImgName.TabBar.profileFill.rawValue)
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 60, height: 60)
+                    .foregroundStyle(.white)
+                    .asProfileImageView()
             }
         }
         .padding(.top, 8)
@@ -140,12 +129,12 @@ extension ProfileView {
     // MARK: ProfileIntroductionView
     private func profileIntroductionView() -> some View {
         VStack(spacing: 16) {
-            Text("씩씩한 새싹이")
+            Text(store.state.profile.nickname)
                 .font(.boldTitle1)
                 .foregroundStyle(.gray90)
                 .frame(height: 24)
             
-            Text("액티빅티를 즐기고 기록하는 것을 좋아하는 새싹이입니다.")
+            Text(store.state.profile.introduction)
                 .font(.regularCaption1)
                 .foregroundStyle(.gray60)
                 .frame(height: 20)
@@ -203,8 +192,8 @@ extension ProfileView {
         VStack(spacing: 20) {
             myActivityListHeaderView()
             
-            ForEach(0..<5) { idx in
-                myActivityCellView()
+            ForEach(store.state.orderList, id: \.orderID) { item in
+                myActivityCellView(item)
             }
         }
         .background(.white)
@@ -246,12 +235,13 @@ extension ProfileView {
                     .foregroundStyle(.deepRosy)
                     .frame(width: 20, height: 20)
                 
-                TextField(text: $keyword) {
+                TextField(text: Binding(get: { store.state.searchKeyword },
+                                        set: { store.send(.searching($0)) })) {
                     Text("내 액티빅티를 검색해보세요")
                         .font(.mediumBody2)
                         .foregroundStyle(.gray75)
                 }
-                .font(.mediumBody2)
+                                        .font(.mediumBody2)
             }
             .padding(.horizontal)
         }
@@ -261,12 +251,12 @@ extension ProfileView {
     }
     
     // MARK: MyActivityCellView
-    private func myActivityCellView() -> some View {
+    private func myActivityCellView(_ item: MyOrderModel) -> some View {
         ZStack {
             StrokedRoundedRectangle()
             VStack(spacing: 12) {
-                myActivityContentView()
-                reviewButtonView()
+                myActivityContentView(item)
+                reviewButtonView(item.review)
             }
             .padding(.horizontal)
             .padding(.vertical, 12)
@@ -275,22 +265,22 @@ extension ProfileView {
     }
     
     // MARK: MyActivityContentView
-    private func myActivityContentView() -> some View {
+    private func myActivityContentView(_ item: MyOrderModel) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 8) {
-                Text("겨울 새싹 스키 원정대")
+                Text(item.activity.title)
                     .font(.boldTitle1)
                     .foregroundStyle(.gray75)
                 
-                Text("2025년 4월 21일 오후 3:00 (익사이팅)")
+                Text(item.reservationDateAndCategory)
                     .font(.mediumCaption1)
                     .foregroundStyle(.gray45)
                 
                 HStack {
-                    Text("스위스 융프라우")
+                    Text(item.activity.country)
                         .font(.boldBody3)
                         .foregroundStyle(.gray60)
-                    Text("123,000원")
+                    Text("\(item.activity.price)원")
                         .font(.boldBody3)
                         .foregroundStyle(.rosyPink)
                 }
@@ -298,39 +288,44 @@ extension ProfileView {
             
             Spacer()
             
-            Image(systemName: "star.fill")
-                .resizable()
-                .frame(width: 80, height: 80)
-                .background(.gray)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+            if item.activity.isVideo {
+                CustomVideoView(videoURL: item.activity.thumbnail, isPlaying: .constant(false))
+                    .disabled(true)
+                    .asOrderedActivityThumbnail()
+            } else {
+                CustomKFImage(url: item.activity.thumbnail)
+                    .asOrderedActivityThumbnail()
+            }
         }
     }
     
     // MARK: ReviewButtonView
-    private func reviewButtonView() -> some View {
+    private func reviewButtonView(_ review: ReviewModel?) -> some View {
         Button {
             print("review button tapped!")
         } label: {
             StrokedRoundedRectangle()
                 .frame(height: 40)
                 .overlay {
-                    Text("리뷰 작성")
-                        .font(.boldBody1)
-                        .foregroundStyle(.gray45)
-                        .hidden()
-                    
-                    HStack {
-                        Image(ImgName.Button.starFill.rawValue)
-                            .renderingMode(.template)
-                            .resizable()
-                            .frame(width: 20, height: 20)
-                            .foregroundStyle(.rosyPink)
-                        
-                        Text("5.0")
+                    if let review {
+                        HStack {
+                            Image(ImgName.Button.starFill.rawValue)
+                                .renderingMode(.template)
+                                .resizable()
+                                .frame(width: 20, height: 20)
+                                .foregroundStyle(.rosyPink)
+                            
+                            Text(review.rating.formatted())
+                                .font(.boldBody1)
+                                .foregroundStyle(.gray75)
+                        }
+                    } else {
+                        Text("리뷰 작성")
                             .font(.boldBody1)
-                            .foregroundStyle(.gray75)
+                            .foregroundStyle(.gray45)
                     }
                 }
         }
     }
 }
+
