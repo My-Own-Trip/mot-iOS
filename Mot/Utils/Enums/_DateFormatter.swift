@@ -14,4 +14,6 @@ enum _DateFormatter: String {
     case date = "yyyy년 MM월 dd일"
     case hour = "H시간"
     case minute = "m분"
+    case reservationDate = "yyyy-MM-dd HH:mm"
+    case formattedReservationDate = "yyyy년 M월 d일 a h:mm"
 }
