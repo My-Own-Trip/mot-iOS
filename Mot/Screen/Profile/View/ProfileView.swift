@@ -23,7 +23,7 @@ struct ProfileView: View {
                         myActivityListView()
                     }
                 }
-                .padding(.bottom, 80)
+                .scrollDismissesKeyboard(.immediately)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top)
@@ -194,8 +194,9 @@ extension ProfileView {
         VStack(spacing: 20) {
             myActivityListHeaderView()
             
-            ForEach(store.state.orderList, id: \.orderID) { item in
+            ForEach(Array(store.state.orderList.enumerated()), id: \.element.orderID) { idx, item in
                 myActivityCellView(item)
+                    .padding(.bottom, idx == store.state.orderList.count - 1 ? 80 : 0)
             }
         }
         .background(.white)
@@ -210,8 +211,8 @@ extension ProfileView {
             TitleView(title: .myActivity,
                       foreGroundColor: .gray45,
                       backgroundColor: .white,
-                      button: TitleButton.sort(.createdAt)) {
-                print("sort btn tapped")
+                      button: TitleButton.sortOrder(store.state.orderSortType)) {
+                store.send(.sortOrder)
             }
             searchBarView()
         }

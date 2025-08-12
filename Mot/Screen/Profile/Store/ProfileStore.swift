@@ -19,11 +19,13 @@ final class ProfileStore: MVIProtocol {
         var top3CategoryName: [String] = [] // 많이 예약한 상위 3개 카테고리명
         var totalAmount = "" // 누적 결제금
         var totalPoint = "" // 누적 적립 포인트
+        var orderSortType: OrderSortType = .newest // 현재 예약내역 정렬 타입(기본: 예약 최신순)
     }
     
     enum Intent {
         case viewOnAppear
         case searching(String)
+        case sortOrder
     }
     
     func send(_ intent: Intent) {
@@ -51,6 +53,10 @@ final class ProfileStore: MVIProtocol {
             
         case .searching(let keyword):
             state.searchKeyword = keyword
+            
+        case .sortOrder:
+            state.orderSortType = state.orderSortType == .newest ? .oldest : .newest
+            state.orderList.reverse()
         }
     }
 }
