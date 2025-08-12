@@ -43,9 +43,11 @@ struct Participant: Decodable {
 
 struct Sender: Decodable {
     let userID, nick, introduction: String
-
+    let profileImage: String?
+    
     enum CodingKeys: String, CodingKey {
         case userID = "user_id"
         case nick, introduction
+        case profileImage
     }
 }

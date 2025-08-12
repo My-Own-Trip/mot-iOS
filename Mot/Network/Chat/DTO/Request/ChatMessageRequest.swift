@@ -8,6 +8,6 @@
 import Foundation
 
 struct ChatMessageRequest: Encodable {
-    let content: String
+    let content: String?
     let files: [String]
 }
