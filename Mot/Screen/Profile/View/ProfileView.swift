@@ -137,14 +137,14 @@ extension ProfileView {
             Text(store.state.profile.introduction)
                 .font(.regularCaption1)
                 .foregroundStyle(.gray60)
-                .frame(height: 20)
-            
+       
             HStack(spacing: 8) {
-                tagView("1위 투어")
-                tagView("2위 액티비티")
-                tagView("3위 체험")
+                ForEach(Array(store.state.top3CategoryName.enumerated()), id: \.offset) { idx, item in
+                    tagView("\(idx+1)위 \(item)")
+                }
             }
         }
+        
     }
     
     // MARK: TotalAmountView
