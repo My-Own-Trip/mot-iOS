@@ -59,7 +59,9 @@ extension ChatRoomListStore {
             do {
                 let response = try await NetworkService.shared.fetchChatRoomList()
                 
-                state.chatRoomList = response.data.map { $0.toModel() }
+                state.chatRoomList = response.data.filter { $0.lastChat != nil }.map { $0.toModel() }
+            } catch {
+                print(error)
             }
         }
     }

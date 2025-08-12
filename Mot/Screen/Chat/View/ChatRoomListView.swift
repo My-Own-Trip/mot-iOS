@@ -14,11 +14,15 @@ struct ChatRoomListView: View {
         ScrollView {
             VStack {
                 bannerView()
+                listView
             }
         }
-        .navigationBarItems(leading: titleView)
         .onAppear {
             store.send(.onAppear)
+        }
+        .navigationBarItems(leading: titleView)
+        .navigationDestination(isPresented: $store.state.isShowingChatRoom.isPresent) {
+            EmptyView()
         }
         .sheet(isPresented: Binding<Bool>(
             get: { store.state.isOpenedWebView },
@@ -85,5 +89,59 @@ extension ChatRoomListView {
             .clipShape(Capsule())
             .padding(.trailing, 12)
             .padding(.bottom, 12)
+    }
+}
+
+// MARK: ListView {
+extension ChatRoomListView {
+    private var listView: some View {
+        LazyVStack {
+            ForEach(store.state.chatRoomList, id: \.self) { item in
+                chatRoolCellView(item)
+                    .padding(.bottom, 12)
+            }
+        }
+        .padding(.top, 12)
+    }
+    
+    private func chatRoolCellView(_ item: ChatRoomModel) -> some View {
+        HStack {
+            profileView(item.partner.profileImage)
+            
+            VStack {
+                Text(item.partner.nick)
+                    .font(.boldBody2)
+                    .foregroundStyle(.gray90)
+                
+                Text(item.lastChat.content)
+                    .font(.mediumBody3)
+                    .foregroundStyle(.gray60)
+            }
+            
+            Spacer()
+            
+            VStack {
+                Text(item.lastChat.updatedAt)
+                    .foregroundStyle(.gray60)
+                
+                // TODO: 안읽은 메세지 개수
+                Text("")
+            }
+            .font(.mediumCaption2)
+        }
+        .padding(.horizontal)
+    }
+    
+    private func profileView(_ imgString: String?) -> some View {
+        Group {
+            if let profileUrl = imgString?.thumbURL {
+                CustomKFImage(url: profileUrl)
+            } else {
+                Rectangle()
+                    .fill(.gray30)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .frame(width: 44, height: 44)
     }
 }

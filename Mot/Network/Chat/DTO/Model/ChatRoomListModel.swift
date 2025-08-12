@@ -7,18 +7,18 @@
 
 import Foundation
 
-struct ChatRoomModel {
+struct ChatRoomModel: Hashable {
     let roomID, createdAt: String
     let partner: ParticipantModel
-    let lastChat: LastChatModel?
+    let lastChat: LastChatModel
 }
 
-struct ParticipantModel {
+struct ParticipantModel: Hashable {
     let userID, nick: String
     let profileImage: String?
 }
 
-struct LastChatModel {
+struct LastChatModel: Hashable {
     let chatID, roomID, content: String
     let updatedAt: String
     let files: [String]
@@ -27,20 +27,16 @@ struct LastChatModel {
 extension ChatRoom {
     func toModel() -> ChatRoomModel {
         var partner: Participant = Participant(userID: "", nick: "", introduction: "", profileImage: "")
-        var last: LastChatModel?
         
         if let other = participants.filter({ $0.userID != UserDefaultsManager.userID }).first {
             partner = other
-        }
-        if let lastChat {
-            last = lastChat.toModel()
         }
         
         return .init(
             roomID: roomID,
             createdAt: createdAt,
             partner: partner.toModel(),
-            lastChat: last
+            lastChat: lastChat?.toModel() ?? LastChatModel(chatID: "", roomID: "", content: "", updatedAt: "", files: [])
         )
     }
 }
@@ -56,12 +52,11 @@ extension Participant {
 }
 
 extension LastChat {
-    func toModel() -> LastChatModel? {
-        return .init(
+    func toModel() -> LastChatModel? {return .init(
             chatID: chatID,
             roomID: roomID,
             content: content,
-            updatedAt: updatedAt,
+            updatedAt: (updatedAt.toDate(.original) ?? Date()).relativeString(),
             files: files
         )
     }

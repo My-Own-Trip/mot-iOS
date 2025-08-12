@@ -33,7 +33,7 @@ struct LastChat: Decodable {
 
 struct Participant: Decodable {
     let userID, nick, introduction: String
-    let profileImage: String
+    let profileImage: String?
 
     enum CodingKeys: String, CodingKey {
         case userID = "user_id"
