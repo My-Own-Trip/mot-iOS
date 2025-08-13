@@ -21,6 +21,9 @@ struct TabBarView: View {
         // 전체 appearance에 적용
         UINavigationBar.appearance().standardAppearance = appearance
         UINavigationBar.appearance().scrollEdgeAppearance = appearance
+        
+        // 새로고침 spinner 컬러 변경
+        UIRefreshControl.appearance().tintColor = .rosyPink
     }
     
     @State var selectedTab: TabItem = .home
