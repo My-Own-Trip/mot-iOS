@@ -29,9 +29,22 @@ struct ReviewModel {
 }
 
 extension MyOrderModel {
+    var formattedReservationDate: String {
+        return "\(reservationItemName) \(reservationItemTime)".formattedReservationDate
+    }
+    
     var reservationDateAndCategory: String {
-        let formattedReservaationDate = "\(reservationItemName) \(reservationItemTime)".formattedReservationDate
-        let result = formattedReservaationDate + " (\(activity.category))"
+        let result = formattedReservationDate + " (\(activity.category))"
         return result
+    }
+    
+    var isCompletedReservation: Bool {
+        _DateFormatter.standard.locale = Locale(identifier: "ko_KR")
+        _DateFormatter.standard.dateFormat = _DateFormatter.formattedReservationDate.rawValue
+        if let date = _DateFormatter.standard.date(from: formattedReservationDate) {
+            return Date() >= date
+        } else {
+            return false
+        }
     }
 }
