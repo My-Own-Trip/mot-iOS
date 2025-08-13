@@ -9,9 +9,11 @@ import SwiftUI
 
 struct ChatRoomView: View {
     @ObservedObject private var store: ChatRoomStore
+    private let partnerNick: String
     
-    init(roomID: String) {
+    init(roomID: String, partnerNick: String) {
         store = ChatRoomStore(roomId: roomID)
+        self.partnerNick = partnerNick
     }
     
     var body: some View {
@@ -32,6 +34,7 @@ struct ChatRoomView: View {
                             }
                         
                     }
+                    .padding(.horizontal)
                 }
             }
         }
@@ -41,6 +44,7 @@ struct ChatRoomView: View {
         .onDisappear {
             store.send(.onDisappear)
         }
+        .navigationTitle(Text(partnerNick))
     }
 }
 
@@ -49,6 +53,14 @@ extension ChatRoomView {
         Group {
             if let last = item.last?.last {
                 Text(last.createdDateText)
+                    .font(.mediumCaption1)
+                    .foregroundStyle(.gray90)
+                    .padding(.vertical, 6)
+                    .padding(.horizontal, 8)
+                    .background {
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(.gray30)
+                    }
             } else {
                 EmptyView()
             }
@@ -61,8 +73,10 @@ extension ChatRoomView {
                 if let firstMessage = timeList.first {
                     if firstMessage.sender.userID != UserDefaultsManager.userID {
                         partnerLogView(firstMessage.sender, items: timeList)
+                            .padding(.vertical, 4)
                     } else {
                         myLogView(timeList)
+                            .padding(.vertical, 4)
                     }
                 }
             }
@@ -75,6 +89,9 @@ extension ChatRoomView {
             
             VStack(alignment: .leading) {
                 Text(sender.nick)
+                    .font(.regularCaption1)
+                    .foregroundStyle(.gray75)
+                
                 bubbleView(items, isMine: false)
             }
             
@@ -106,13 +123,26 @@ extension ChatRoomView {
                     if isMine && idx == items.count - 1 {
                         Spacer()
                         Text(item.createdTimeText)
+                            .font(.regularCaption2)
+                            .foregroundStyle(.gray60)
                     }
                     
                     Text(item.content)
                         .id(item.chatID)
+                        .font(.mediumBody3)
+                        .foregroundStyle(.gray90)
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 12)
+                        .background {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(isMine ? .lightRosy : .gray15)
+                        }
                     
                     if !isMine && idx == items.count - 1 {
                         Text(item.createdTimeText)
+                            .font(.regularCaption2)
+                            .foregroundStyle(.gray60)
+                        
                         Spacer()
                     }
                 }

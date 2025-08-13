@@ -94,7 +94,7 @@ extension ChatRoomStore {
     }
     
     private func sendMessage(_ message: String?, files: [Data]) {
-        if checkInvalidMessage(message) && files.isEmpty { return }
+        if message == nil && files.isEmpty { return }
         
         let uploadFiles = uploadChatImage(files: files)
         let request = ChatMessageRequest(content: message, files: uploadFiles)
@@ -141,12 +141,13 @@ extension ChatRoomStore {
 extension ChatRoomStore {
     private func checkInvalidMessage(_ message: String?) -> Bool {
         guard let message else { return true }
+        var isEmpty = message.trimTrailingWhitespaces().isEmpty
         
-        for s in message {
-            if s != " " { return false }
+        if !isEmpty {
+            
         }
         
-        return false
+        return isEmpty
     }
     
     
