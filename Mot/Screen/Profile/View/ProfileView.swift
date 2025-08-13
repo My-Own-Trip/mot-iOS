@@ -41,6 +41,9 @@ struct ProfileView: View {
             reviewView()
             .presentationDetents([.medium])
             .padding(.horizontal, 20)
+            .onDisappear {
+                store.send(.viewOnAppear)
+            }
         }
     }
 }
@@ -336,8 +339,7 @@ extension ProfileView {
                 } else {
                     Text("리뷰 작성")
                         .font(.boldBody1)
-                        .foregroundStyle(.gray45)
-                        .disabled(true)
+                        .foregroundStyle(item.isCompletedReservation ? .rosyPink : .gray45)
                 }
             }
             .debounce {
@@ -346,7 +348,7 @@ extension ProfileView {
                 } else {
                     if item.isCompletedReservation {
                         print("리뷰 작성 가능")
-                        store.send(.selectActivityForReview(item.activity))
+                        store.send(.selectActivityForReview(item.activity, item.orderCode))
                     } else {
                         print("아직 리뷰 못행")
                     }
@@ -364,7 +366,9 @@ extension ProfileView {
                     Text(store.state.selectedActivityForReview.title)
                         .font(.boldTitle1)
                         .foregroundStyle(.gray90)
-                    StarRatingView()
+                    StarRatingView { rate in
+                        store.send(.reviewRate(rate))
+                    }
                 }
                 reviewImagePickerView()
             }

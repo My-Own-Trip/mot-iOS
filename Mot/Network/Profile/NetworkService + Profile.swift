@@ -32,4 +32,11 @@ extension NetworkService {
         let response = await AF.upload(multipartFormData: multipart, with: request).serializingDecodable(PostReviewImageResponse.self).response
         return try handleResponse(response, domain: .profile)
     }
+    
+    // MARK: PostReviewContent
+    func postReviewContent(activityId: String, query: ReviewContentQuery) async throws -> ReviewResponse {
+        let request = try ProfileRouter.postReviewContent(activityId: activityId, query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ReviewResponse.self).response
+        return try handleResponse(response, domain: .profile)
+    }
 }

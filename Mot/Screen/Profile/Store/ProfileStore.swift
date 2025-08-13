@@ -20,23 +20,26 @@ final class ProfileStore: MVIProtocol {
         var totalAmount = "" // 누적 결제금
         var totalPoint = "" // 누적 적립 포인트
         var orderSortType: OrderSortType = .newest // 현재 예약내역 정렬 타입(기본: 예약 최신순)
-        var isPresentingReviewView = false
+        var isPresentingReviewView = false // 리뷰 작성뷰 표출 상태
         var selectedActivityForReview: MyOrderedActivityModel = .init(activityID: "", title: "",
                                                                       country: "", category: "",
                                                                       thumbnail: nil, isVideo: false,
                                                                       price: 0, pointReward: 0) // 리뷰 남기기 위한 액티빅티
         var reviewContent: String = "" // 리뷰 내용
-        var reviewImageData: Data? = nil
+        var reviewImageData: Data? = nil // 리뷰 이미지 데이터
+        var reviewRate = 0 // 리뷰 별점
+        var selectedOrderCode = "" // 선택한 예약의 orderCode
     }
     
     enum Intent {
         case viewOnAppear
         case searching(String)
         case sortOrder
-        case selectActivityForReview(MyOrderedActivityModel)
+        case selectActivityForReview(MyOrderedActivityModel, String)
         case cancelReview
         case postReview
         case selectedReviewImageData(Data)
+        case reviewRate(Int)
     }
     
     func send(_ intent: Intent) {
@@ -69,26 +72,36 @@ final class ProfileStore: MVIProtocol {
             state.orderSortType = state.orderSortType == .newest ? .oldest : .newest
             state.orderList.reverse()
             
-        case .selectActivityForReview(let activity):
+        case .selectActivityForReview(let activity, let orderCode):
             state.selectedActivityForReview = activity
+            state.selectedOrderCode = orderCode
             state.isPresentingReviewView = true
             
         case .cancelReview:
             state.isPresentingReviewView = false
+            
+        case .reviewRate(let rate):
+            state.reviewRate = rate
             
         case .postReview:
             Task {
                 do {
                     let query = ReviewQuery(userId: state.profile.userId, activityId: state.selectedActivityForReview.activityID)
                     guard let imageData = state.reviewImageData else { return }
-                    let result = try await NetworkService.shared.postReviewImage(query: query, image: imageData)
-                    print(result)
+                    let reviewImageURLs = try await NetworkService.shared.postReviewImage(query: query, image: imageData)
+                    
+                    guard let reviewImageURLs else { return }
+                    let reviewQuery = ReviewContentQuery(content: state.reviewContent,
+                                                         rating: state.reviewRate,
+                                                         reviewImageURLs: reviewImageURLs.reviewImageURLs,
+                                                         orderCode: state.selectedOrderCode)
+                    let _ = try await NetworkService.shared.postReviewContent(activityId: state.selectedActivityForReview.activityID, query: reviewQuery)
+                    
                     state.isPresentingReviewView = false
                 } catch {
                     print(error)
                 }
             }
-            
             
         case .selectedReviewImageData(let data):
             state.reviewImageData = data
