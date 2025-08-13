@@ -13,6 +13,11 @@ struct StarRatingView: View {
     private let size: CGFloat = 28
     private let space: CGFloat = 4
     private let width: CGFloat = 32 * 5 // size + space * 별 개수 5
+    private var getRate: (Int) -> Void
+    
+    init(_ getRate: @escaping (Int) -> Void) {
+        self.getRate = getRate
+    }
     
     var body: some View {
         HStack(spacing: space) {
@@ -44,6 +49,7 @@ struct StarRatingView: View {
                             let starWidth = geo.size.width / CGFloat(maxRating)
                             let newRating = Int(value.location.x / starWidth) + 1
                             rating = max(0, min(maxRating, newRating))
+                            getRate(rating)
                         }
                 )
             }
