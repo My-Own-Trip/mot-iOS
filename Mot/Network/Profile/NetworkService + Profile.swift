@@ -18,8 +18,18 @@ extension NetworkService {
     
     // MARK: FetchMyOrders
     func fetchMyOrders() async throws -> MyOrderResponse {
-        let request = try! ProfileRouter.getMyOrders.asURLRequest()
+        let request = try ProfileRouter.getMyOrders.asURLRequest()
         let response = await AF.request(request).serializingDecodable(MyOrderResponse.self).response
+        return try handleResponse(response, domain: .profile)
+    }
+    
+    // MARK: PostReviewImage
+    func postReviewImage(query: ReviewQuery, image: Data) async throws -> PostReviewImageResponse? {
+        let router = ProfileRouter.postReviewImage(query: query, data: image)
+        let request = try router.asURLRequest()
+        guard let multipart = router.multipart else { return nil }
+        
+        let response = await AF.upload(multipartFormData: multipart, with: request).serializingDecodable(PostReviewImageResponse.self).response
         return try handleResponse(response, domain: .profile)
     }
 }

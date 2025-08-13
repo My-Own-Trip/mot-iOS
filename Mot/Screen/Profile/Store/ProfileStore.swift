@@ -77,7 +77,18 @@ final class ProfileStore: MVIProtocol {
             state.isPresentingReviewView = false
             
         case .postReview:
-            state.isPresentingReviewView = false
+            Task {
+                do {
+                    let query = ReviewQuery(userId: state.profile.userId, activityId: state.selectedActivityForReview.activityID)
+                    guard let imageData = state.reviewImageData else { return }
+                    let result = try await NetworkService.shared.postReviewImage(query: query, image: imageData)
+                    print(result)
+                    state.isPresentingReviewView = false
+                } catch {
+                    print(error)
+                }
+            }
+            
             
         case .selectedReviewImageData(let data):
             state.reviewImageData = data
