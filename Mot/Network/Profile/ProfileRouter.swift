@@ -12,6 +12,7 @@ enum ProfileRouter {
     case getMyProfile
     case getMyOrders
     case postReviewImage(query: ReviewQuery, data: Data)
+    case postReviewContent(activityId: String, query: ReviewContentQuery)
 }
 
 extension ProfileRouter: TargetType {
@@ -25,6 +26,9 @@ extension ProfileRouter: TargetType {
             
         case .postReviewImage(let query, _):
             return "/activities/\(query.activityId)/reviews/files"
+            
+        case .postReviewContent(let activityId, _):
+            return "/activities/\(activityId)/reviews"
         }
     }
     
@@ -36,8 +40,11 @@ extension ProfileRouter: TargetType {
         case .getMyOrders:
             return Header.merge(.apiKey, .auth, .accept)
             
-        case .postReviewImage(let activityId, let query):
+        case .postReviewImage:
             return Header.merge(.apiKey, .auth, .multipart)
+            
+        case .postReviewContent:
+            return Header.merge(.apiKey, .auth, .accept, .content)
         }
     }
     
@@ -50,6 +57,9 @@ extension ProfileRouter: TargetType {
             return .get
             
         case .postReviewImage:
+            return .post
+            
+        case .postReviewContent:
             return .post
         }
     }
@@ -64,18 +74,27 @@ extension ProfileRouter: TargetType {
             
         case .postReviewImage:
             return nil
+            
+        case .postReviewContent(let activityId, _):
+            return [URLQueryItem(name: "activity_id", value: activityId)]
         }
     }
     
     var body: Data? {
-        return nil
+        switch self {
+        case .postReviewContent(_, let query):
+            return encoding(query)
+            
+        default: return nil
+        }
+        
     }
     
     var multipart: MultipartFormData? {
         switch self {
         case .postReviewImage(let query, let data):
             let multipartFormData = MultipartFormData()
-            multipartFormData.append(data, withName: "files", fileName: "mot_\(query.activityId)_\(query.userId)", mimeType: "image/jpeg")
+            multipartFormData.append(data, withName: "files", fileName: "mot_\(query.activityId)_\(query.userId).jpeg", mimeType: "image/jpeg")
             return multipartFormData
             
         default: return nil
