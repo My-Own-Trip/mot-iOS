@@ -119,7 +119,7 @@ extension ProfileView {
     
     // MARK: ProfileContentView
     private func profileContentView() -> some View {
-        ZStack {
+        ZStack(alignment: .topTrailing) {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.white)
             
@@ -129,6 +129,22 @@ extension ProfileView {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 20)
+            
+            Text("수정")
+                .font(.regularCaption1)
+                .foregroundStyle(.gray60)
+                .padding(.vertical, 4)
+                .padding(.horizontal, 8)
+                .overlay {
+                    Capsule()
+                        .stroke(.rosyPink, lineWidth: 1)
+                }
+                .clipShape(Capsule())
+                .padding(.top)
+                .padding(.trailing)
+                .debounce {
+                    print("수정 버튼 누름!")
+                }
         }
         .overlay {
             RoundedRectangle(cornerRadius: 12)
@@ -256,12 +272,15 @@ extension ProfileView {
                     .frame(width: 20, height: 20)
                 
                 TextField(text: Binding(get: { store.state.searchKeyword },
-                                        set: { store.send(.searching($0)) })) {
+                                        set: { store.send(.typing($0)) })) {
                     Text("내 액티빅티를 검색해보세요")
                         .font(.mediumBody2)
                         .foregroundStyle(.gray75)
                 }
                                         .font(.mediumBody2)
+                                        .onChange(of: store.state.searchKeyword) { newValue in
+                                            store.send(.search(newValue))
+                                        }
             }
             .padding(.horizontal)
         }

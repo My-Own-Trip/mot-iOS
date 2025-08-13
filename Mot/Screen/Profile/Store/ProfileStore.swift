@@ -14,7 +14,8 @@ final class ProfileStore: MVIProtocol {
         var profile: ProfileModel = .init(userId: "", email: "",
                                           nickname: "", profileImage: nil,
                                           phoneNum: "", introduction: "") // 사용자 프로필
-        var orderList: [MyOrderModel] = [] // 예약내역
+        var orderList: [MyOrderModel] = [] // 뷰에 보여줄 예약내역
+        var fixedOrderList: [MyOrderModel] = [] // 서버로부터 받아온 예약 내역
         var searchKeyword = "" // 액티빅티 검색어
         var top3CategoryName: [String] = [] // 많이 예약한 상위 3개 카테고리명
         var totalAmount = "" // 누적 결제금
@@ -33,7 +34,8 @@ final class ProfileStore: MVIProtocol {
     
     enum Intent {
         case viewOnAppear
-        case searching(String)
+        case typing(String)
+        case search(String)
         case sortOrder
         case selectActivityForReview(MyOrderedActivityModel, String)
         case cancelReview
@@ -52,6 +54,7 @@ final class ProfileStore: MVIProtocol {
                     
                     let orderList = try await NetworkService.shared.fetchMyOrders()
                     state.orderList = orderList.data.map { $0.toMyOrderModel() }
+                    state.fixedOrderList = state.orderList
                     
                     let categoryList = state.orderList.map { $0.activity.category }
                     state.top3CategoryName = getCategoryTop3(categoryList)
@@ -65,8 +68,15 @@ final class ProfileStore: MVIProtocol {
                 }
             }
             
-        case .searching(let keyword):
+        case .typing(let keyword):
             state.searchKeyword = keyword
+            
+        case .search(let keyword):
+            if keyword.isEmpty {
+                state.orderList = state.fixedOrderList
+            } else {
+                state.orderList = state.fixedOrderList.filter { $0.activity.title.contains(keyword) }
+            }
             
         case .sortOrder:
             state.orderSortType = state.orderSortType == .newest ? .oldest : .newest
