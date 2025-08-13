@@ -1,0 +1,122 @@
+//
+//  ChatRoomView.swift
+//  Mot
+//
+//  Created by 아라 on 8/13/25.
+//
+
+import SwiftUI
+
+struct ChatRoomView: View {
+    @ObservedObject private var store: ChatRoomStore
+    
+    init(roomID: String) {
+        store = ChatRoomStore(roomId: roomID)
+    }
+    
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false){
+                ForEach(Array(store.state.chatList.enumerated()), id: \.0) { idx, dateItems in
+                    VStack {
+                        dateView(dateItems)
+                        chatLogView(dateItems)
+                            .onAppear {
+                                if idx == store.state.chatList.count - 1 {
+                                    if let lastDateItems = store.state.chatList.last,
+                                       let lastTimeItems = lastDateItems.last,
+                                       let lastMessageItems = lastTimeItems.last {
+                                        proxy.scrollTo(lastMessageItems.chatID)
+                                    }
+                                }
+                            }
+                        
+                    }
+                }
+            }
+        }
+        .onAppear {
+            store.send(.onAppear)
+        }
+        .onDisappear {
+            store.send(.onDisappear)
+        }
+    }
+}
+
+extension ChatRoomView {
+    private func dateView(_ item: [[ChatLogModel]]) -> some View {
+        Group {
+            if let last = item.last?.last {
+                Text(last.createdDateText)
+            } else {
+                EmptyView()
+            }
+        }
+    }
+    
+    private func chatLogView(_ items: [[ChatLogModel]]) -> some View {
+        VStack {
+            ForEach(items, id: \.self) { timeList in
+                if let firstMessage = timeList.first {
+                    if firstMessage.sender.userID != UserDefaultsManager.userID {
+                        partnerLogView(firstMessage.sender, items: timeList)
+                    } else {
+                        myLogView(timeList)
+                    }
+                }
+            }
+        }
+    }
+    
+    private func partnerLogView(_ sender: SenderModel, items: [ChatLogModel]) -> some View {
+        HStack(alignment: .top) {
+            profileImgView(sender.profileImage)
+            
+            VStack(alignment: .leading) {
+                Text(sender.nick)
+                bubbleView(items, isMine: false)
+            }
+            
+            Spacer()
+        }
+    }
+    
+    private func myLogView(_ items: [ChatLogModel]) -> some View {
+        bubbleView(items, isMine: true)
+    }
+    
+    private func profileImgView(_ imgUrlString: String?) -> some View {
+        Group {
+            if let imgUrlString {
+                CustomKFImage(url: imgUrlString.thumbURL)
+            } else {
+                Rectangle()
+                    .fill(.gray30)
+            }
+        }
+        .frame(width: 32, height: 32)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    
+    private func bubbleView(_ items: [ChatLogModel], isMine: Bool) -> some View {
+        VStack(alignment: isMine ? .trailing : .leading) {
+            ForEach(Array(items.enumerated()), id: \.0) { idx, item in
+                HStack {
+                    if isMine && idx == items.count - 1 {
+                        Spacer()
+                        Text(item.createdTimeText)
+                    }
+                    
+                    Text(item.content)
+                        .id(item.chatID)
+                    
+                    if !isMine && idx == items.count - 1 {
+                        Text(item.createdTimeText)
+                        Spacer()
+                    }
+                }
+            }
+        }
+    }
+}

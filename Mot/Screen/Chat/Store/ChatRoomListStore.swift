@@ -16,13 +16,13 @@ final class ChatRoomListStore: MVIProtocol {
         var bannerList: [Banner] = []
         var chatRoomList: [ChatRoomModel] = []
         var isOpenedWebView = false
-        var isShowingChatRoom = (isPresent: false, userId: "")
+        var isShowingChatRoom = (isPresent: false, roomId: "")
     }
     
     enum Intent {
         case onAppear
         case bannerTapped
-        case chatRoomTapped(userID: String)
+        case chatRoomTapped(roomId: String)
     }
     
     func send(_ intent: Intent) {
@@ -34,8 +34,8 @@ final class ChatRoomListStore: MVIProtocol {
         case .bannerTapped:
             state.isOpenedWebView.toggle()
             
-        case .chatRoomTapped(let userID):
-            state.isShowingChatRoom = (true, userID)
+        case .chatRoomTapped(let roomId):
+            state.isShowingChatRoom = (true, roomId)
         }
     }
 }

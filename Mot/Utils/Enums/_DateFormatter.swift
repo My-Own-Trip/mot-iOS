@@ -15,4 +15,5 @@ enum _DateFormatter: String {
     case dateWithoutYear = "M월 d일"
     case hour = "H시간"
     case minute = "m분"
+    case chatTime = "a H:mm"
 }

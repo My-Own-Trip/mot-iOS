@@ -22,7 +22,7 @@ struct ChatRoomListView: View {
         }
         .navigationBarItems(leading: titleView)
         .navigationDestination(isPresented: $store.state.isShowingChatRoom.isPresent) {
-            EmptyView()
+            ChatRoomView(roomID: store.state.isShowingChatRoom.roomId)
         }
         .sheet(isPresented: Binding<Bool>(
             get: { store.state.isOpenedWebView },
@@ -97,8 +97,12 @@ extension ChatRoomListView {
     private var listView: some View {
         LazyVStack {
             ForEach(store.state.chatRoomList, id: \.self) { item in
-                chatRoolCellView(item)
-                    .padding(.bottom, 12)
+                Button {
+                    store.send(.chatRoomTapped(roomId: item.roomID))
+                } label: {
+                    chatRoolCellView(item)
+                }
+                .padding(.bottom, 12)
             }
         }
         .padding(.top, 12)

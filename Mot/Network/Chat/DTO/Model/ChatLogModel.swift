@@ -10,7 +10,8 @@ import Foundation
 struct ChatLogModel: Hashable {
     let chatID, roomID, content: String
     let createdAt: String // 서버에서 받아온 생성 날짜
-    let createdText: String // 화면에 보여질 날짜
+    let createdDateText: String // 화면에 보여질 날짜
+    let createdTimeText: String // 채팅 전송 시간
     let sender: SenderModel
     let files: [String]
 }
@@ -27,7 +28,8 @@ extension ChatLog {
             roomID: roomID,
             content: content,
             createdAt: createdAt,
-            createdText: (createdAt.toDate(.original) ?? Date()).relativeString() ,
+            createdDateText: (createdAt.toDate(.original) ?? Date()).toString(.date),
+            createdTimeText:  (createdAt.toDate(.original) ?? Date()).toString(.chatTime),
             sender: sender.toModel(),
             files: files
         )
@@ -40,6 +42,21 @@ extension Sender {
             userID: userID,
             nick: nick,
             profileImage: profileImage
+        )
+    }
+}
+
+extension ChatMessageResponse {
+    func toModel() -> ChatLogModel {
+        return .init(
+            chatID: chatID,
+            roomID: roomID,
+            content: content,
+            createdAt: createdAt,
+            createdDateText: (createdAt.toDate(.original) ?? Date()).toString(.date),
+            createdTimeText:  (createdAt.toDate(.original) ?? Date()).toString(.chatTime),
+            sender: sender.toModel(),
+            files: files
         )
     }
 }
