@@ -9,6 +9,8 @@ import SwiftUI
 import PhotosUI
 
 struct ProfileView: View {
+    @State private var pickerItem: PhotosPickerItem? = nil
+    @State private var selectedImage: UIImage? = nil
     @StateObject private var store = ProfileStore()
     
     var body: some View {
@@ -24,6 +26,9 @@ struct ProfileView: View {
                     }
                 }
                 .scrollDismissesKeyboard(.immediately)
+                .refreshable {
+                    store.send(.viewOnAppear) // 새로고침 시 뷰 다시 불러오기
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.top)
@@ -31,6 +36,11 @@ struct ProfileView: View {
         }
         .onAppear {
             store.send(.viewOnAppear)
+        }
+        .sheet(isPresented: $store.state.isPresentingReviewView) {
+            reviewView()
+            .presentationDetents([.medium])
+            .padding(.horizontal, 20)
         }
     }
 }
@@ -263,7 +273,7 @@ extension ProfileView {
             StrokedRoundedRectangle()
             VStack(spacing: 12) {
                 myActivityContentView(item)
-                reviewButtonView(item.review)
+                reviewButtonView(item)
             }
             .padding(.horizontal)
             .padding(.vertical, 12)
@@ -298,40 +308,134 @@ extension ProfileView {
             if item.activity.isVideo {
                 CustomVideoView(videoURL: item.activity.thumbnail, isPlaying: .constant(false))
                     .disabled(true)
-                    .asOrderedActivityThumbnail()
+                    .asRoundedThumbnailView()
             } else {
                 CustomKFImage(url: item.activity.thumbnail)
-                    .asOrderedActivityThumbnail()
+                    .asRoundedThumbnailView()
             }
         }
     }
     
     // MARK: ReviewButtonView
-    private func reviewButtonView(_ review: ReviewModel?) -> some View {
-        Button {
-            print("review button tapped!")
-        } label: {
-            StrokedRoundedRectangle()
-                .frame(height: 40)
-                .overlay {
-                    if let review {
-                        HStack {
-                            Image(ImgName.Button.starFill.rawValue)
-                                .renderingMode(.template)
-                                .resizable()
-                                .frame(width: 20, height: 20)
-                                .foregroundStyle(.rosyPink)
-                            
-                            Text(review.rating.formatted())
-                                .font(.boldBody1)
-                                .foregroundStyle(.gray75)
-                        }
-                    } else {
-                        Text("리뷰 작성")
+    private func reviewButtonView(_ item: MyOrderModel) -> some View {
+        StrokedRoundedRectangle()
+            .frame(height: 40)
+            .overlay {
+                if let review = item.review {
+                    HStack {
+                        Image(ImgName.Button.starFill.rawValue)
+                            .renderingMode(.template)
+                            .resizable()
+                            .frame(width: 20, height: 20)
+                            .foregroundStyle(.rosyPink)
+                        
+                        Text(review.rating.formatted())
                             .font(.boldBody1)
-                            .foregroundStyle(.gray45)
+                            .foregroundStyle(.gray75)
+                    }
+                } else {
+                    Text("리뷰 작성")
+                        .font(.boldBody1)
+                        .foregroundStyle(.gray45)
+                        .disabled(true)
+                }
+            }
+            .debounce {
+                if let _ = item.review {
+                    print("이미 리뷰 있음")
+                } else {
+                    if item.isCompletedReservation {
+                        print("리뷰 작성 가능")
+                        store.send(.selectActivityForReview(item.activity))
+                    } else {
+                        print("아직 리뷰 못행")
                     }
                 }
+            }
+    }
+    
+    // MARK: ReviewView
+    private func reviewView() -> some View {
+        VStack(spacing: 20){
+            reviewNavigationBarView()
+
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .center, spacing: 12) {
+                    Text(store.state.selectedActivityForReview.title)
+                        .font(.boldTitle1)
+                        .foregroundStyle(.gray90)
+                    StarRatingView()
+                }
+                reviewImagePickerView()
+            }
+            
+            TextEditor(text: $store.state.reviewContent)
+                .padding()
+                .foregroundColor(Color.black)
+                .font(.regularBody1)
+                .lineSpacing(5)
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: 200)
+                .overlay(content: {
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(.rosyPink, lineWidth: 1)
+                })
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .scrollDismissesKeyboard(.immediately)
+        }
+    }
+    
+    // MARK: ReviewNavigationBarView
+    private func reviewNavigationBarView() -> some View {
+        HStack {
+            Button {
+                store.send(.cancelReview)
+            } label: {
+                Text("취소")
+                    .font(.mediumBody2)
+                    .foregroundStyle(.gray75)
+            }
+            
+            Spacer()
+            
+            Text("저장")
+                .font(.mediumBody2)
+                .foregroundStyle(.gray75)
+                .debounce {
+                    store.send(.postReview)
+                }
+        }
+    }
+    
+    // MARK: ReviewImagePickerVIew
+    private func reviewImagePickerView() -> some View {
+        PhotosPicker(selection: $pickerItem, matching: .images) {
+            if let selectedImage {
+                Image(uiImage: selectedImage)
+                    .resizable()
+                    .asRoundedThumbnailView(size: 120)
+                    .aspectRatio(contentMode: .fit)
+            } else {
+                Image(systemName: "photo")
+                    .foregroundStyle(.white)
+                    .asRoundedThumbnailView(size: 120)
+            }
+        }
+        .onChange(of: pickerItem) { newPhoto in
+            guard let newPhoto else { return }
+            newPhoto.loadTransferable(type: Data.self) { result in
+                switch result {
+                case .success(let data):
+                    if let data, data.isEnableImage { // 데이터가 존재하고 그 데이터의 이미지가 png나 jpeg라면
+                        guard let newImage = UIImage(data: data) else { return }
+                        DispatchQueue.main.async {
+                            selectedImage = newImage
+                            store.send(.selectedReviewImageData(data))
+                        }
+                    }
+                case .failure:
+                    print("failed")
+                }
+            }
         }
     }
 }

@@ -20,12 +20,23 @@ final class ProfileStore: MVIProtocol {
         var totalAmount = "" // 누적 결제금
         var totalPoint = "" // 누적 적립 포인트
         var orderSortType: OrderSortType = .newest // 현재 예약내역 정렬 타입(기본: 예약 최신순)
+        var isPresentingReviewView = false
+        var selectedActivityForReview: MyOrderedActivityModel = .init(activityID: "", title: "",
+                                                                      country: "", category: "",
+                                                                      thumbnail: nil, isVideo: false,
+                                                                      price: 0, pointReward: 0) // 리뷰 남기기 위한 액티빅티
+        var reviewContent: String = "" // 리뷰 내용
+        var reviewImageData: Data? = nil
     }
     
     enum Intent {
         case viewOnAppear
         case searching(String)
         case sortOrder
+        case selectActivityForReview(MyOrderedActivityModel)
+        case cancelReview
+        case postReview
+        case selectedReviewImageData(Data)
     }
     
     func send(_ intent: Intent) {
@@ -57,6 +68,19 @@ final class ProfileStore: MVIProtocol {
         case .sortOrder:
             state.orderSortType = state.orderSortType == .newest ? .oldest : .newest
             state.orderList.reverse()
+            
+        case .selectActivityForReview(let activity):
+            state.selectedActivityForReview = activity
+            state.isPresentingReviewView = true
+            
+        case .cancelReview:
+            state.isPresentingReviewView = false
+            
+        case .postReview:
+            state.isPresentingReviewView = false
+            
+        case .selectedReviewImageData(let data):
+            state.reviewImageData = data
         }
     }
 }
