@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ChatRoomListView: View {
-    @ObservedObject private var store = ChatRoomListStore()
+    @StateObject private var store = ChatRoomListStore()
     
     var body: some View {
         ScrollView {
@@ -22,9 +22,6 @@ struct ChatRoomListView: View {
         }
         .navigationTitle("")
         .navigationBarItems(leading: titleView)
-        .navigationDestination(isPresented: $store.state.isShowingChatRoom.isPresent) {
-            ChatRoomView(roomID: store.state.isShowingChatRoom.roomId, partnerNick: store.state.isShowingChatRoom.userNick)
-        }
         .sheet(isPresented: Binding<Bool>(
             get: { store.state.isOpenedWebView },
             set: { store.state.isOpenedWebView = $0 }
@@ -98,8 +95,8 @@ extension ChatRoomListView {
     private var listView: some View {
         LazyVStack {
             ForEach(store.state.chatRoomList, id: \.self) { item in
-                Button {
-                    store.send(.chatRoomTapped(chatRoom: item))
+                NavigationLink {
+                    ChatRoomView(roomID: item.roomID, partnerNick: item.partner.nick)
                 } label: {
                     chatRoolCellView(item)
                 }

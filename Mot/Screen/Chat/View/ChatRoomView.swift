@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ChatRoomView: View {
+    @EnvironmentObject var tabBarState: TabBarState
     @ObservedObject private var store: ChatRoomStore
     private let partnerNick: String
     
@@ -39,9 +40,11 @@ struct ChatRoomView: View {
             }
         }
         .onAppear {
+            tabBarState.isHidden = true
             store.send(.onAppear)
         }
         .onDisappear {
+            tabBarState.isHidden = false
             store.send(.onDisappear)
         }
         .navigationTitle(Text(partnerNick))
