@@ -9,13 +9,16 @@ import Foundation
 
 enum TitleButton {
     case viewAll
-    case sort(PostSortType)
+    case sortPost(PostSortType)
+    case sortOrder(OrderSortType)
     
     var title: String {
         switch self {
         case .viewAll: 
             return "View All"
-        case .sort(let type):
+        case .sortPost(let type):
+            return type.title
+        case .sortOrder(let type):
             return type.title
         }
     }
@@ -24,7 +27,7 @@ enum TitleButton {
         switch self {
         case .viewAll:
             return nil
-        case .sort:
+        case .sortPost, .sortOrder:
             return ImgName.Button.sort.rawValue
         }
     }
