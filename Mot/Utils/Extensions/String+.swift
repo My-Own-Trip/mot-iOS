@@ -22,4 +22,17 @@ extension String {
         @BundleWrapper(BundleData.baseURL) var baseURL
         return URL(string: baseURL + self)
     }
+    
+    // 예약 날짜
+    var formattedReservationDate: String {
+        // "2025-07-01 10:00" -> "2025년 7월 1일 오전 10:00"
+        _DateFormatter.standard.dateFormat = _DateFormatter.reservationDate.rawValue
+        
+        guard let date = _DateFormatter.standard.date(from: self) else { return "" }
+        _DateFormatter.standard.locale = Locale(identifier: "ko_KR")
+        _DateFormatter.standard.dateFormat = _DateFormatter.formattedReservationDate.rawValue
+
+        return _DateFormatter.standard.string(from: date)
+    }
+
 }

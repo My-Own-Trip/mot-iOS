@@ -29,8 +29,15 @@ enum communityError: Int, Error {
     
 }
 
+// MARK: 채팅 내 에러 
 enum ChatError: Int, Error {
     case invalidValue = 400
     case notFound = 404
     case permissionDenied = 445
+}
+
+// MARK: 프로필 내 에러
+enum ProfileError: Int, Error {
+    case wrongRequest = 400
+    case notFound = 404
 }

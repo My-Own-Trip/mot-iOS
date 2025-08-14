@@ -9,11 +9,17 @@ import SwiftUI
 
 struct TitleView: View {
     private let title: String
+    private let foregroundColor: Color
+    private let backgroundColor: Color
     private let button: TitleButton?
     private let completion: (() -> Void)?
+
     
-    init(title: Title, button: TitleButton? = nil, completion: (() -> Void)? = nil) {
+    init(title: Title, foreGroundColor: Color = .gray90,
+         backgroundColor: Color = .gray15, button: TitleButton? = nil, completion: (() -> Void)? = nil) {
         self.title = title.rawValue
+        self.foregroundColor = foreGroundColor
+        self.backgroundColor = backgroundColor
         self.button = button
         self.completion = completion
     }
@@ -21,7 +27,7 @@ struct TitleView: View {
     var body: some View {
         HStack(alignment: .center) {
             Text(title)
-                .foregroundStyle(.gray90)
+                .foregroundStyle(foregroundColor)
                 .font(.boldBody2)
             Spacer()
             
@@ -48,6 +54,6 @@ struct TitleView: View {
         }
         .frame(height: 52)
         .padding(.horizontal, 24)
-        .background(.gray15)
+        .background(backgroundColor)
     }
 }
