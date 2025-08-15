@@ -110,7 +110,7 @@ extension ChatRoomListView {
         HStack {
             profileView(item.partner.profileImage)
             
-            VStack {
+            VStack(alignment: .leading) {
                 Text(item.partner.nick)
                     .font(.boldBody2)
                     .foregroundStyle(.gray90)

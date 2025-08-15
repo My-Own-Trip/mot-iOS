@@ -139,14 +139,12 @@ extension ChatRoomView {
     }
     
     private func bubbleView(_ items: [ChatLogModel], isMine: Bool) -> some View {
-        VStack(alignment: isMine ? .trailing : .leading) {
+        VStack(alignment: isMine ? .trailing : .leading, spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.0) { idx, item in
-                HStack {
+                HStack(alignment: .bottom) {
+                    if isMine { Spacer() }
                     if isMine && idx == items.count - 1 {
-                        Spacer()
-                        Text(item.createdTimeText)
-                            .font(.regularCaption2)
-                            .foregroundStyle(.gray60)
+                        sendTimeView(item.createdTimeText)
                     }
                     
                     Text(item.content)
@@ -161,15 +159,18 @@ extension ChatRoomView {
                         }
                     
                     if !isMine && idx == items.count - 1 {
-                        Text(item.createdTimeText)
-                            .font(.regularCaption2)
-                            .foregroundStyle(.gray60)
-                        
-                        Spacer()
+                        sendTimeView(item.createdTimeText)
                     }
+                    if !isMine { Spacer() }
                 }
             }
         }
+    }
+    
+    private func sendTimeView(_ time: String) -> some View {
+        Text(time)
+            .font(.regularCaption2)
+            .foregroundStyle(.gray60)
     }
 }
 
