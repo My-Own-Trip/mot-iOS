@@ -15,17 +15,24 @@ final class ChatRoomStore: MVIProtocol {
     
     init(roomId: String) {
         self.roomId = roomId
+        state.selectedImageList.reserveCapacity(5)
     }
     
     struct State {
         var chatList: [[[ChatLogModel]]] = [] // 날짜 별로, 보낸 사람 및 시간대 별로, 채팅 로그
         var pendingMessage: [FailedSendData] = []
         var lastMessage: ChatLogModel? = nil
+        var currentInput = ""
+        var selectedImageList: [Data] = []
+        var isEnableSendButton = false
     }
     
     enum Intent {
         case onAppear
-        case sendMessage(String?, [Data])
+        case editingMessage(String)
+        case addImage([Data])
+        case deleteImage(Data)
+        case sendMessage
         case resendMessage(FailedSendData)
         case failedSend(FailedSendData)
         case onDisappear
@@ -38,8 +45,20 @@ final class ChatRoomStore: MVIProtocol {
             fetchChatLog()
             openSocket()
             
-        case .sendMessage(let message, let files):
-            sendMessage(message, files: files)
+        case .editingMessage(let input):
+            state.currentInput = input
+            state.isEnableSendButton = isEnableSendButton()
+            
+        case .addImage(let images):
+            state.selectedImageList = images
+            state.isEnableSendButton = isEnableSendButton()
+            
+        case .deleteImage(let data):
+            state.selectedImageList.removeAll(where: { $0 == data})
+            state.isEnableSendButton = isEnableSendButton()
+            
+        case .sendMessage:
+            sendMessage()
             
         case .resendMessage(let data):
             resendMessage(data)
@@ -93,20 +112,19 @@ extension ChatRoomStore {
         return []
     }
     
-    private func sendMessage(_ message: String?, files: [Data]) {
-        if message == nil && files.isEmpty { return }
-        
+    private func sendMessage() {
+        let message = state.currentInput
+        let files = state.selectedImageList
         let uploadFiles = uploadChatImage(files: files)
         let request = ChatMessageRequest(content: message, files: uploadFiles)
         
         Task {
             do {
-                let response = try await sendMessage(request)
-                
-                updateChatLog(response.toModel())
+                let _ = try await sendMessage(request)
+                state.currentInput = ""
+//                updateChatLog(response.toModel())
             } catch {
                 send(.failedSend( files.count != uploadFiles.count ? .upload(message, files) : .post(message, uploadFiles)))
-                print(error)
             }
         }
     }
@@ -139,17 +157,9 @@ extension ChatRoomStore {
 }
 
 extension ChatRoomStore {
-    private func checkInvalidMessage(_ message: String?) -> Bool {
-        guard let message else { return true }
-        var isEmpty = message.trimTrailingWhitespaces().isEmpty
-        
-        if !isEmpty {
-            
-        }
-        
-        return isEmpty
+    private func isEnableSendButton() -> Bool {
+        return !state.currentInput.trimTrailingWhitespaces().isEmpty || !state.selectedImageList.isEmpty
     }
-    
     
     func groupingChatLog(_ logs: [ChatLogModel]) -> [[[ChatLogModel]]] {
         var result: [[[ChatLogModel]]] = []
@@ -180,23 +190,19 @@ extension ChatRoomStore {
     private func updateChatLog(_ item: ChatLogModel) {
         state.lastMessage = item
         
-        guard var lastDateList = state.chatList.last else {
-            state.chatList.append([[item]])
-            return
-        }
-        
-        guard var lastTimeList = lastDateList.last else {
-            state.chatList[state.chatList.count - 1].append([item])
-            return
-        }
-
-        if let lastMessage = lastTimeList.last,
-           lastMessage.sender.userID == item.sender.userID,
-           lastMessage.createdDateText == item.createdDateText {
-            lastTimeList.append(item)
-            state.chatList[state.chatList.count - 1][lastDateList.count - 1] = lastTimeList
+        if var lastDateGroup = state.chatList.last {
+            if var lastSenderTimeGroup = lastDateGroup.last,
+               let lastMessage = lastSenderTimeGroup.last,
+               lastMessage.sender.userID == item.sender.userID,
+               lastMessage.createdTimeText == item.createdTimeText {
+                
+                lastSenderTimeGroup.append(item)
+                state.chatList[state.chatList.count - 1][lastDateGroup.count - 1] = lastSenderTimeGroup
+            } else {
+                state.chatList[state.chatList.count - 1].append([item])
+            }
         } else {
-            state.chatList[state.chatList.count - 1].append([item])
+            state.chatList.append([[item]])
         }
     }
 }
