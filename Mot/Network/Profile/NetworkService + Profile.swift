@@ -39,4 +39,14 @@ extension NetworkService {
         let response = await AF.request(request).serializingDecodable(ReviewResponse.self).response
         return try handleResponse(response, domain: .profile)
     }
+    
+    // MARK: PostProfileImage
+    func postProfileImage(userId: String, image: Data) async throws -> ProfileImageResponse? {
+        let router = ProfileRouter.postProfileImage(userId: userId, data: image)
+        let request = try router.asURLRequest()
+        guard let multipart = router.multipart else { return nil }
+        
+        let response = await AF.upload(multipartFormData: multipart, with: request).serializingDecodable(ProfileImageResponse.self).response
+        return try handleResponse(response, domain: .profile)
+    }
 }
