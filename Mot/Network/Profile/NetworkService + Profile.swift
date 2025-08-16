@@ -49,4 +49,11 @@ extension NetworkService {
         let response = await AF.upload(multipartFormData: multipart, with: request).serializingDecodable(ProfileImageResponse.self).response
         return try handleResponse(response, domain: .profile)
     }
+    
+    // MARK: PutProfileEdit
+    func putProfileEdit(query: ProfileEditQuery) async throws -> ProfileEditResponse {
+        let request = try ProfileRouter.putProfileEdit(query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ProfileEditResponse.self).response
+        return try handleResponse(response, domain: .profile)
+    }
 }
