@@ -12,7 +12,6 @@ import Combine
 struct ChatRoomView: View {
     @EnvironmentObject var tabBarState: TabBarState
     @ObservedObject private var store: ChatRoomStore
-    @State private var lastVisibleMessageID: String = ""
     @State private var selectedImages: [PhotosPickerItem] = []
     private let partnerNick: String
     
@@ -39,6 +38,8 @@ struct ChatRoomView: View {
             store.send(.onDisappear)
         }
         .navigationTitle(Text(partnerNick))
+        .toolbarBackground(.white, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
     }
 }
 
@@ -158,7 +159,6 @@ extension ChatRoomView {
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(isMine ? .lightRosy : .gray15)
                         }
-//                        .trackVisibility(id: item.chatID)
                     
                     if !isMine && idx == items.count - 1 {
                         sendTimeView(item.createdTimeText)
@@ -179,37 +179,36 @@ extension ChatRoomView {
 // MARK: Input View
 extension ChatRoomView {
     private var selectedImageListView: some View {
-        VStack(spacing: 0) {
-            Divider()
-            
-            HStack {
-                ForEach(store.state.selectedImageList, id: \.self) { data in
-                    if let image = Image(data) {
-                        image
-                            .resizable()
-                            .frame(width: 44, height: 44)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(alignment: .topTrailing) {
-                                Button {
-                                    store.send(.deleteImage(data))
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .resizable()
-                                        .frame(width: 12, height: 12)
-                                        .foregroundStyle(.gray15)
-                                }
-                                .padding(.leading, 8)
-                                .padding(.bottom, 8)
+        HStack {
+            ForEach(store.state.selectedImageList, id: \.self) { data in
+                if let image = Image(data) {
+                    image
+                        .resizable()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(alignment: .topTrailing) {
+                            Button {
+                                store.send(.deleteImage(data))
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .resizable()
+                                    .frame(width: 12, height: 12)
+                                    .foregroundStyle(.gray15)
                             }
-                    }
+                            .padding(.leading, 8)
+                            .padding(.bottom, 8)
+                        }
                 }
-                
-                Spacer()
             }
-            .padding()
+            
+            Spacer()
         }
+        .padding()
         .opacity(store.state.selectedImageList.isEmpty ? 0 : 1)
-        .background(.gray75.opacity(store.state.selectedImageList.isEmpty ? 0 : 0.5))
+        .background(
+            RoundedCorner(radius: 12, corners: [.topLeft, .topRight])
+                .fill(.gray75.opacity(store.state.selectedImageList.isEmpty ? 0 : 0.5))
+        )
     }
     
     private var inputView: some View {
@@ -238,9 +237,8 @@ extension ChatRoomView {
             }
             .disabled(!store.state.isEnableSendButton)
         }
-        .padding(.top, 6)
+        .padding(.vertical, 6)
         .padding(.horizontal)
-        .padding(.bottom)
     }
     
     private var photoPickerView: some View {
