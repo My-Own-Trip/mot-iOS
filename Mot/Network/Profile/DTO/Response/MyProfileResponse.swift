@@ -19,7 +19,7 @@ struct MyProfileResponse: Decodable {
         case userId = "user_id"
         case email
         case nickname = "nick"
-        case profileImage = "profile_image"
+        case profileImage 
         case phoneNum
         case introduction
   }
