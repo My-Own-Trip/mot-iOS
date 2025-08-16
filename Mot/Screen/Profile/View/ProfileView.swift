@@ -126,7 +126,7 @@ extension ProfileView {
             .padding(.vertical, 20)
             
             NavigationLink {
-                ProfileEditView()
+                ProfileEditView(profile: store.state.profile)
             } label: {
                 Text("수정")
                     .font(.regularCaption1)

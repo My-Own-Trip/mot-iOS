@@ -10,14 +10,13 @@ import PhotosUI
 
 struct ProfileEditView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var introduction = ""
     @State private var selectedProfileImageItem: PhotosPickerItem? = nil
-    @State private var nickname = ""
-    @State private var profileImageURL: URL? = nil
     @State private var selectedImage: UIImage? = nil
-    private var isEnabled: Bool {
-        !introduction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  
+    @StateObject private var store: ProfileEditStore
+    
+    init(profile: ProfileModel) {
+        _store = StateObject(wrappedValue: ProfileEditStore(profile: profile))
     }
     
     var body: some View {
@@ -26,7 +25,7 @@ struct ProfileEditView: View {
                 titleView()
                 profileImageView()
                 nicknameTextFieldView()
-                StrokedTextEditor(text: $introduction, bgColor: .gray15)
+                StrokedTextEditor(text: $store.state.introduction, bgColor: .gray15)
                 Spacer()
             }
         }
@@ -36,9 +35,9 @@ struct ProfileEditView: View {
         .navigationBar(leading: {}) {
             Text("저장")
                 .font(.regularBody1)
-                .foregroundStyle(isEnabled ? .rosyPink : .gray60)
+                .foregroundStyle(store.state.isEnabled ? .rosyPink : .gray60)
                 .debounce {
-                    if isEnabled {
+                    if store.state.isEnabled {
                         
                     }
                 }
@@ -56,8 +55,9 @@ extension ProfileEditView {
     
     // MARK: NicknameTextFieldView
     private func nicknameTextFieldView() -> some View {
-        TextField(nickname, text: $nickname)
+        TextField(store.state.nickname, text: $store.state.nickname)
             .frame(height: 44)
+            .padding(.horizontal)
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(.rosyPink, lineWidth: 1)
@@ -67,7 +67,9 @@ extension ProfileEditView {
     
     // MARK: ProfileImageView
     private func profileImageView() -> some View {
-        ZStack {
+        let profileImageURL = store.state.profileImageURL
+        
+        return ZStack {
             ShadowStrokedCircle()
             
             PhotosPicker(selection: $selectedProfileImageItem, matching: .images) {
@@ -87,6 +89,7 @@ extension ProfileEditView {
                             guard let newImage = UIImage(data: data) else { return }
                             DispatchQueue.main.async {
                                 selectedImage = newImage
+                                store.send(.selectedImage(data))
                             }
                         }
                     case .failure:
