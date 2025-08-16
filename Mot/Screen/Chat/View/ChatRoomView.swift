@@ -177,28 +177,50 @@ extension ChatRoomView {
     }
     
     private func imageView(_ files: [String]) -> some View {
-        VStack {
-            HStack {
-                ForEach(Array(files.prefix(files.count > 3 ? 2 : 3)), id: \.self) { image in
-                    CustomKFImage(url: image.thumbURL)
-                        .scaledToFill()
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+        VStack(alignment: .trailing, spacing: 2) {
+            switch files.count {
+            case 1: singleImageView(files.first ?? "")
+            default: multipleImageView(files)
             }
-            .frame(height: files.isEmpty ? 0 : 80)
             
-            HStack {
-                ForEach(Array(files.dropFirst(files.count > 3 ? 2 : 3)), id: \.self) { image in
-                    CustomKFImage(url: image.thumbURL)
-                        .scaledToFill()
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-            }
-            .frame(height: files.count > 3 ? 80 : 0)
         }
-        .frame(width: UIScreen.main.bounds.width * 0.7)
+        .frame(maxWidth: UIScreen.main.bounds.width * 0.7)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .shadow(radius: 0.2)
+    }
+    
+    private func singleImageView(_ imgUrlString: String) -> some View {
+        return CustomKFImage(url: imgUrlString.thumbURL)
+            .scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    
+    private func multipleImageView(_ files: [String]) -> some View {
+        let maxWidth = UIScreen.main.bounds.width * 0.7
+        let firstRowCount = files.count > 3 ? 2 : files.count
+        let secondRowCount = max(0, files.count - firstRowCount)
+        let firstRowWidth = maxWidth / CGFloat(firstRowCount) - 2
+        let secondRowWidth = secondRowCount > 0 ? maxWidth / CGFloat(secondRowCount) - 2 : 0
+        
+        return Group {
+            HStack(spacing: 2) {
+                ForEach(Array(files.prefix(firstRowCount)), id: \.self) { image in
+                    CustomKFImage(url: image.thumbURL)
+                        .scaledToFill()
+                        .frame(width: firstRowWidth, height: 80)
+                        .clipShape(RoundedRectangle(cornerRadius: 2))
+                }
+            }
+            
+            HStack(spacing: 2) {
+                ForEach(Array(files.dropFirst(firstRowCount)), id: \.self) { image in
+                    CustomKFImage(url: image.thumbURL)
+                        .scaledToFill()
+                        .frame(width: secondRowWidth, height: 80)
+                        .clipShape(RoundedRectangle(cornerRadius: 2))
+                }
+            }
+        }
     }
     
     private func sendTimeView(_ time: String) -> some View {
@@ -261,6 +283,7 @@ extension ChatRoomView {
             
             Button {
                 store.send(.sendMessage)
+                selectedImages.removeAll(keepingCapacity: true)
             } label: {
                 Image(systemName: "arrow.up.circle" + (store.state.isEnableSendButton ? ".fill" : ""))
                     .resizable()

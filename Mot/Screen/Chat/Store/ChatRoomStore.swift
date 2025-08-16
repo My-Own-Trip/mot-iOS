@@ -95,59 +95,45 @@ extension ChatRoomStore {
         }
     }
     
-    private func uploadChatImage(files: [Data]) -> [String] {
-        if files.isEmpty { return [] }
-        
-        Task {
-            do {
-                let response = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: files)
-                
-                return response.files
-            } catch {
-                print(error)
-                return []
-            }
-        }
-        
-        return []
-    }
-    
     private func sendMessage() {
-        let message = state.currentInput
-        let files = state.selectedImageList
-        let uploadFiles = uploadChatImage(files: files)
-        let request = ChatMessageRequest(content: message, files: uploadFiles)
-        
         Task {
+            let message = state.currentInput
+            let files = state.selectedImageList
+            var uploadedFiles: [String] = []
+            
             do {
-                let _ = try await sendMessage(request)
+                if !files.isEmpty {
+                    let response = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: files)
+                    uploadedFiles = response.files
+                }
+                let request = ChatMessageRequest(content: message, files: uploadedFiles)
+                let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
+                
                 state.currentInput = ""
-//                updateChatLog(response.toModel())
-            } catch {
-                send(.failedSend( files.count != uploadFiles.count ? .upload(message, files) : .post(message, uploadFiles)))
+            } catch let error as UploadError {
+                print(error)
+                send(.failedSend(.upload(message, files)))
+            } catch let error as ChatError {
+                print(error)
+                send(.failedSend(.send(message, uploadedFiles)))
             }
         }
-    }
-    
-    private func sendMessage(_ request: ChatMessageRequest) async throws -> ChatMessageResponse {
-        return try await NetworkService.shared.sendMessage(roomId: roomId, request)
     }
     
     private func resendMessage(_ data: FailedSendData) {
         Task {
             switch data {
-            case .upload(let message, let dataFiles):
-                let uploadFiles = uploadChatImage(files: dataFiles)
-                let request = ChatMessageRequest(content: message, files: uploadFiles)
-                
-                let response = try await sendMessage(request)
+            case .upload(_, let dataFiles):
+                let uploadResponse = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: dataFiles)
+                let request = ChatMessageRequest(content: nil, files: uploadResponse.files)
+                let response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                 
                 state.pendingMessage = state.pendingMessage.filter { $0 != data }
                 updateChatLog(response.toModel())
-            case .post(let message, let stringFiles):
-                let request = ChatMessageRequest(content: message, files: stringFiles)
                 
-                let response = try await sendMessage(request)
+            case .send(let message, let files):
+                let request = ChatMessageRequest(content: message, files: files)
+                let response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                 
                 state.pendingMessage = state.pendingMessage.filter { $0 != data }
                 updateChatLog(response.toModel())
@@ -158,7 +144,7 @@ extension ChatRoomStore {
 
 extension ChatRoomStore {
     private func isEnableSendButton() -> Bool {
-        return !state.currentInput.trimTrailingWhitespaces().isEmpty || !state.selectedImageList.isEmpty
+        return !state.currentInput.trimTrailingWhitespaces().isEmpty
     }
     
     func groupingChatLog(_ logs: [ChatLogModel]) -> [[[ChatLogModel]]] {
@@ -190,7 +176,7 @@ extension ChatRoomStore {
     private func updateChatLog(_ item: ChatLogModel) {
         state.lastMessage = item
         
-        if var lastDateGroup = state.chatList.last {
+        if let lastDateGroup = state.chatList.last {
             if var lastSenderTimeGroup = lastDateGroup.last,
                let lastMessage = lastSenderTimeGroup.last,
                lastMessage.sender.userID == item.sender.userID,
@@ -209,7 +195,7 @@ extension ChatRoomStore {
 
 extension ChatRoomStore {
     enum FailedSendData: Equatable {
-        case upload(String?, [Data])
-        case post(String?, [String])
+        case upload(String, [Data])
+        case send(String, [String])
     }
 }

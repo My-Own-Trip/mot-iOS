@@ -79,7 +79,7 @@ extension ChatRouter: TargetType {
             
             files.forEach {
                 multiPartData.append($0, withName: "files",
-                                     fileName: "mot_chat_\(id)_\(Date())",
+                                     fileName: "mot_chat_\(id)_\($0)_\(Date().toString(.imageUploadDate))",
                                      mimeType: "image/jpeg")
             }
             
