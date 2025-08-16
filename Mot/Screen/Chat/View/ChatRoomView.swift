@@ -25,7 +25,10 @@ struct ChatRoomView: View {
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
                 chattingView(proxy)
-                
+                    .onTapGesture {
+                        UIApplication.shared.sendAction( #selector(UIResponder.resignFirstResponder),
+                                                         to: nil, from: nil, for: nil)
+                    }
                 inputView
             }
         }
@@ -143,30 +146,59 @@ extension ChatRoomView {
     private func bubbleView(_ items: [ChatLogModel], isMine: Bool) -> some View {
         VStack(alignment: isMine ? .trailing : .leading, spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.0) { idx, item in
-                HStack(alignment: .bottom) {
-                    if isMine { Spacer() }
-                    if isMine && idx == items.count - 1 {
-                        sendTimeView(item.createdTimeText)
-                    }
+                VStack(alignment: .trailing, spacing: 2) {
+                    imageView(item.files)
                     
-                    Text(item.content)
-                        .id(item.chatID)
-                        .font(.mediumBody3)
-                        .foregroundStyle(.gray90)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 12)
-                        .background {
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(isMine ? .lightRosy : .gray15)
+                    HStack(alignment: .bottom) {
+                        if isMine { Spacer() }
+                        if isMine && idx == items.count - 1 {
+                            sendTimeView(item.createdTimeText)
                         }
-                    
-                    if !isMine && idx == items.count - 1 {
-                        sendTimeView(item.createdTimeText)
+                        
+                        Text(item.content)
+                            .id(item.chatID)
+                            .font(.mediumBody3)
+                            .foregroundStyle(.gray90)
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 12)
+                            .background {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(isMine ? .lightRosy : .gray15)
+                            }
+                        
+                        if !isMine && idx == items.count - 1 {
+                            sendTimeView(item.createdTimeText)
+                        }
+                        if !isMine { Spacer() }
                     }
-                    if !isMine { Spacer() }
                 }
             }
         }
+    }
+    
+    private func imageView(_ files: [String]) -> some View {
+        VStack {
+            HStack {
+                ForEach(Array(files.prefix(files.count > 3 ? 2 : 3)), id: \.self) { image in
+                    CustomKFImage(url: image.thumbURL)
+                        .scaledToFill()
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+            }
+            .frame(height: files.isEmpty ? 0 : 80)
+            
+            HStack {
+                ForEach(Array(files.dropFirst(files.count > 3 ? 2 : 3)), id: \.self) { image in
+                    CustomKFImage(url: image.thumbURL)
+                        .scaledToFill()
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+            }
+            .frame(height: files.count > 3 ? 80 : 0)
+        }
+        .frame(width: UIScreen.main.bounds.width * 0.7)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .shadow(radius: 0.2)
     }
     
     private func sendTimeView(_ time: String) -> some View {
