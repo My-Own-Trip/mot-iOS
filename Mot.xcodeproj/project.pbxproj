@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C027CB6C2E50A8740047089B /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = C027CB6B2E50A8740047089B /* FirebaseAnalytics */; };
+		C027CB702E50AEBF0047089B /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = C027CB6F2E50AEBF0047089B /* FirebaseMessaging */; };
 		C035FB532E48CCE600FDB27B /* iamport-ios in Frameworks */ = {isa = PBXBuildFile; productRef = C035FB522E48CCE600FDB27B /* iamport-ios */; };
 		C0D701D32E3C839900D04840 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = C0D701D22E3C839900D04840 /* SocketIO */; };
 		C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA32E37C2EA00BBBA5F /* Alamofire */; };
@@ -61,6 +63,8 @@
 			files = (
 				C035FB532E48CCE600FDB27B /* iamport-ios in Frameworks */,
 				C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */,
+				C027CB702E50AEBF0047089B /* FirebaseMessaging in Frameworks */,
+				C027CB6C2E50A8740047089B /* FirebaseAnalytics in Frameworks */,
 				C0D701D32E3C839900D04840 /* SocketIO in Frameworks */,
 				C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */,
 				C0EDCBA42E37C2EA00BBBA5F /* Alamofire in Frameworks */,
@@ -112,6 +116,8 @@
 				C0EDCBA92E37C40A00BBBA5F /* RealmSwift */,
 				C0D701D22E3C839900D04840 /* SocketIO */,
 				C035FB522E48CCE600FDB27B /* iamport-ios */,
+				C027CB6B2E50A8740047089B /* FirebaseAnalytics */,
+				C027CB6F2E50AEBF0047089B /* FirebaseMessaging */,
 			);
 			productName = Mot;
 			productReference = C0A2F7692E37980300B7F3B3 /* Mot.app */;
@@ -147,6 +153,7 @@
 				C0EDCBA82E37C40A00BBBA5F /* XCRemoteSwiftPackageReference "realm-swift" */,
 				C0D701D12E3C839900D04840 /* XCRemoteSwiftPackageReference "socket" */,
 				C035FB512E48CCE600FDB27B /* XCRemoteSwiftPackageReference "iamport-ios" */,
+				C027CB6A2E50A8740047089B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0A2F76A2E37980300B7F3B3 /* Products */;
@@ -307,10 +314,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Mot/Resources/Mot.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = TP3YZL7Z8A;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Mot/Resources/Info.plist;
@@ -345,10 +353,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Mot/Resources/Mot.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = TP3YZL7Z8A;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Mot/Resources/Info.plist;
@@ -402,6 +411,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		C027CB6A2E50A8740047089B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.1.0;
+			};
+		};
 		C035FB512E48CCE600FDB27B /* XCRemoteSwiftPackageReference "iamport-ios" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/iamport/iamport-ios.git";
@@ -445,6 +462,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		C027CB6B2E50A8740047089B /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C027CB6A2E50A8740047089B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		C027CB6F2E50AEBF0047089B /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C027CB6A2E50A8740047089B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
 		C035FB522E48CCE600FDB27B /* iamport-ios */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C035FB512E48CCE600FDB27B /* XCRemoteSwiftPackageReference "iamport-ios" */;
