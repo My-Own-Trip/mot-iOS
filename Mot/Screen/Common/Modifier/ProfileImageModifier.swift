@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 
 private struct ProfileImageModifier: ViewModifier {
+    var isEditView: Bool
     
     func body(content: Content) -> some View {
         content
@@ -17,29 +18,32 @@ private struct ProfileImageModifier: ViewModifier {
             .background(.rosyPink)
             .clipShape(Circle())
             .overlay(alignment: .bottomTrailing) {
-                ZStack {
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 36, height: 36)
-                        .overlay {
-                            Circle()
-                                .stroke(lineWidth: 1)
-                                .foregroundStyle(.lightRosy)
-                        }
-                        .clipShape(Circle())
-                    
-                    Image(ImgName.Button.camera.rawValue)
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: 20, height: 20)
-                        .foregroundStyle(.rosyPink)
+                if !isEditView {
+                    ZStack {
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 36, height: 36)
+                            .overlay {
+                                Circle()
+                                    .stroke(lineWidth: 1)
+                                    .foregroundStyle(.lightRosy)
+                            }
+                            .clipShape(Circle())
+                        
+                        
+                        Image(ImgName.Button.camera.rawValue)
+                            .resizable()
+                            .renderingMode(.template)
+                            .frame(width: 20, height: 20)
+                            .foregroundStyle(.rosyPink)
+                    }
                 }
             }
     }
 }
 
 extension View {
-    func asProfileImageView() -> some View {
-        modifier(ProfileImageModifier())
+    func asProfileImageView(isEditView: Bool = false) -> some View {
+        modifier(ProfileImageModifier(isEditView: isEditView))
     }
 }
