@@ -263,30 +263,3 @@ extension ChatRoomView {
         }
     }
 }
-
-
-
-struct VisibleMessage: Equatable {
-    let id: String
-    let rect: CGRect
-}
-
-struct VisibleMessageKey: PreferenceKey {
-    static var defaultValue: [VisibleMessage] = []
-    static func reduce(value: inout [VisibleMessage], nextValue: () -> [VisibleMessage]) {
-        value.append(contentsOf: nextValue())
-    }
-}
-
-extension View {
-    func trackVisibility(id: String) -> some View {
-        background(
-            GeometryReader { geo in
-                Color.clear.preference(
-                    key: VisibleMessageKey.self,
-                    value: [VisibleMessage(id: id, rect: geo.frame(in: .named("scroll")))]
-                )
-            }
-        )
-    }
-}
