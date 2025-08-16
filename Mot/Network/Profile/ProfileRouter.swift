@@ -14,6 +14,7 @@ enum ProfileRouter {
     case postReviewImage(query: ReviewQuery, data: Data)
     case postReviewContent(activityId: String, query: ReviewContentQuery)
     case postProfileImage(userId: String, data: Data)
+    case putProfileEdit(query: ProfileEditQuery)
 }
 
 extension ProfileRouter: TargetType {
@@ -33,6 +34,9 @@ extension ProfileRouter: TargetType {
             
         case .postProfileImage:
             return "/users/profile/image"
+            
+        case .putProfileEdit:
+            return "/users/me/profile"
         }
     }
     
@@ -52,6 +56,9 @@ extension ProfileRouter: TargetType {
             
         case .postProfileImage:
             return Header.merge(.apiKey, .auth, .multipart)
+            
+        case .putProfileEdit:
+            return Header.merge(.apiKey, .auth, .content, .auth)
         }
     }
     
@@ -71,6 +78,9 @@ extension ProfileRouter: TargetType {
             
         case .postProfileImage:
             return .post
+            
+        case .putProfileEdit:
+            return .put
         }
     }
     
@@ -90,12 +100,18 @@ extension ProfileRouter: TargetType {
         
         case .postProfileImage:
             return nil
+            
+        case .putProfileEdit:
+            return nil
         }
     }
     
     var body: Data? {
         switch self {
         case .postReviewContent(_, let query):
+            return encoding(query)
+            
+        case .putProfileEdit(let query):
             return encoding(query)
             
         default: return nil
