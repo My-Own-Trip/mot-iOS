@@ -95,7 +95,7 @@ extension ProfileView {
                 CustomKFImage(url: profileImageURL)
                     .asProfileImageView()
             } else {
-                ProfileDefalutImageView()
+                ProfileDefaultImageView()
             }
         }
         .padding(.top, 8)
