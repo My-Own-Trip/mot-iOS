@@ -38,9 +38,14 @@ struct ProfileEditView: View {
                 .foregroundStyle(store.state.isEnabled ? .rosyPink : .gray60)
                 .debounce {
                     if store.state.isEnabled {
-                        
+                        store.send(.editProfile)
                     }
                 }
+        }
+        .onChange(of: store.state.isEnded) { newValue in
+            if newValue {
+                dismiss()
+            }
         }
     }
 }
@@ -63,6 +68,10 @@ extension ProfileEditView {
                     .stroke(.rosyPink, lineWidth: 1)
             }
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .onChange(of: store.state.nickname) { newValue in
+                // 닉네임에 ., ,, ?, *, -, @ 사용못함 = 입력 못하게 해버리기 
+                store.send(.blockCharacters(newValue))
+            }
     }
     
     // MARK: ProfileImageView
@@ -73,7 +82,7 @@ extension ProfileEditView {
             ShadowStrokedCircle()
             
             PhotosPicker(selection: $selectedProfileImageItem, matching: .images) {
-                if let profileImageURL {
+                if let profileImageURL, selectedImage == nil { // 사용자 설정 프로필 이미지가 있고 지금 선택한 이미지가 없는 경우에만 
                     CustomKFImage(url: profileImageURL)
                         .asProfileImageView(isEditView: true)
                 } else {
