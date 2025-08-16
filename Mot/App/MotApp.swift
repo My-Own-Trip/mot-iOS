@@ -9,6 +9,7 @@ import SwiftUI
 
 @main
 struct MotApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var tabBarState = TabBarState()
     
     var body: some Scene {
