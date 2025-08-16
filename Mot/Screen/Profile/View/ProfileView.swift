@@ -388,18 +388,7 @@ extension ProfileView {
                 reviewImagePickerView()
             }
             
-            TextEditor(text: $store.state.reviewContent)
-                .padding()
-                .foregroundColor(Color.black)
-                .font(.regularBody1)
-                .lineSpacing(5)
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: 200)
-                .overlay(content: {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(.rosyPink, lineWidth: 1)
-                })
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .scrollDismissesKeyboard(.immediately)
+            StrokedTextEditor(text: $store.state.reviewContent)
         }
     }
     
