@@ -7,10 +7,12 @@
 
 import SwiftUI
 import PhotosUI
+import Combine
 
 struct ChatRoomView: View {
     @EnvironmentObject var tabBarState: TabBarState
     @ObservedObject private var store: ChatRoomStore
+    @State private var lastVisibleMessageID: String = ""
     @State private var selectedImages: [PhotosPickerItem] = []
     private let partnerNick: String
     
@@ -22,28 +24,11 @@ struct ChatRoomView: View {
     
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView(showsIndicators: false) {
-                ForEach(Array(store.state.chatList.enumerated()), id: \.0) { idx, dateItems in
-                    VStack {
-                        dateView(dateItems)
-                        chatLogView(dateItems)
-                    }
-                    .padding(.horizontal)
-                }
+            VStack(spacing: 0) {
+                chattingView(proxy)
+                
+                inputView
             }
-            .scrollDismissesKeyboard(.immediately)
-            .padding(.bottom, 8)
-            .overlay(alignment: .bottomTrailing) {
-                selectedImageListView
-            }
-            .onAppear {
-                scrollToLast(proxy: proxy)
-            }
-            .onChange(of: store.state.chatList) { _ in
-                scrollToLast(proxy: proxy)
-            }
-            
-            inputView
         }
         .onAppear {
             tabBarState.isHidden = true
@@ -63,14 +48,30 @@ extension ChatRoomView {
               let lastTimeItems = lastDateItems.last,
               let lastMessageItems = lastTimeItems.last else { return }
 
-        withAnimation {
-            proxy.scrollTo(lastMessageItems.chatID, anchor: .bottom)
-        }
+        proxy.scrollTo(lastMessageItems.chatID, anchor: .bottom)
     }
 }
 
 // MARK: Chat Log View
 extension ChatRoomView {
+    private func chattingView(_ proxy: ScrollViewProxy) -> some View {
+        ScrollView(showsIndicators: false) {
+            ForEach(store.state.chatList, id: \.self) { dateItems in
+                VStack {
+                    dateView(dateItems)
+                    chatLogView(dateItems)
+                }
+                .padding(.horizontal)
+            }
+            .reverse()
+        }
+        .padding(.bottom, 8)
+        .reverse()
+        .overlay(alignment: .bottomTrailing) {
+            selectedImageListView
+        }
+    }
+    
     private func dateView(_ item: [[ChatLogModel]]) -> some View {
         Group {
             if let last = item.last?.last {
@@ -157,6 +158,7 @@ extension ChatRoomView {
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(isMine ? .lightRosy : .gray15)
                         }
+//                        .trackVisibility(id: item.chatID)
                     
                     if !isMine && idx == items.count - 1 {
                         sendTimeView(item.createdTimeText)
@@ -265,3 +267,28 @@ extension ChatRoomView {
 }
 
 
+
+struct VisibleMessage: Equatable {
+    let id: String
+    let rect: CGRect
+}
+
+struct VisibleMessageKey: PreferenceKey {
+    static var defaultValue: [VisibleMessage] = []
+    static func reduce(value: inout [VisibleMessage], nextValue: () -> [VisibleMessage]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+extension View {
+    func trackVisibility(id: String) -> some View {
+        background(
+            GeometryReader { geo in
+                Color.clear.preference(
+                    key: VisibleMessageKey.self,
+                    value: [VisibleMessage(id: id, rect: geo.frame(in: .named("scroll")))]
+                )
+            }
+        )
+    }
+}
