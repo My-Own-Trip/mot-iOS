@@ -16,7 +16,7 @@ struct HomeView: View {
                 .ignoresSafeArea()
             
             ScrollView(showsIndicators: false) {
-                ZStack {
+                ZStack(alignment: .topLeading) {
                     VStack(spacing: 0) {
                         filteringView
                             .padding(.top, 16)
@@ -27,6 +27,11 @@ struct HomeView: View {
                             .padding(.top)
                         activityListView()
                             .padding(.bottom, 80)
+                    }
+                    
+                    // 나라 토글 버튼 누르면 나라 필터링뷰 보이게
+                    if store.state.isOpenCountryList {
+                        countryFilterView()
                     }
                 }
             }
@@ -221,7 +226,6 @@ extension HomeView {
                 .fill(.gray30.opacity(0.5))
             
         }
-        
     }
     
     private func carouselDragGesture(_ centerCardSize: CGFloat) -> some Gesture {
@@ -289,6 +293,25 @@ extension HomeView {
             ProgressView()
                 .scaleEffect(1.5)
         }
+    }
+    
+    // MARK: CountryFilterView
+    private func countryFilterView() -> some View {
+        VStack(spacing: 8) {
+            ForEach(Country.allCases, id: \.self) { item in
+                if item != .none {
+                    Text(item.rawValue)
+                        .asBorderd(store.state.currentCountry == item)
+                        .debounce {
+                            store.send(.selectedCountry(item))
+                            store.send(.countryToggleBtnTapped)
+                        }
+                }
+            }
+        }
+        .padding(.top, 56)
+        .padding(.leading)
+        .animation(.easeInOut, value: store.state.isOpenCountryList)
     }
 }
 
