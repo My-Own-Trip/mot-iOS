@@ -98,7 +98,16 @@ extension ProfileEditView {
                             guard let newImage = UIImage(data: data) else { return }
                             DispatchQueue.main.async {
                                 selectedImage = newImage
-                                store.send(.selectedImage(data))
+                                guard let compressedImageData = newImage.compressedImageData else {
+                                    // 압축한 이미지가 1mb가 넘는 경우
+                                    // - 추후 토스트 메시지 보이게 하기 
+                                    selectedImage = nil // 현재 이미지로는 프로필 불가하니까 변경 못하게
+                                    store.send(.selectedImage(nil))
+                                    selectedProfileImageItem = nil // 갤러리에서 선택한 이미지 없게
+                                    return
+                                }
+                                // 압축한 이미지가 1mb가 넘지 않는 경우
+                                store.send(.selectedImage(compressedImageData))
                             }
                         }
                     case .failure:
