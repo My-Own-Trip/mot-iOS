@@ -12,10 +12,10 @@ struct ActivityDetailView: View {
     @EnvironmentObject var tabBarState: TabBarState
     
     init(activityId: String) {
-        self.store.state.activityId = activityId
+        _store = StateObject(wrappedValue: ActivityDetailViewStore(activityId: activityId))
     }
     
-    @ObservedObject private var store: ActivityDetailViewStore = ActivityDetailViewStore()
+    @StateObject private var store: ActivityDetailViewStore
     
     var body: some View {
         VStack(spacing: 0) {

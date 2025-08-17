@@ -10,6 +10,10 @@ import Foundation
 final class ActivityDetailViewStore: MVIProtocol {
     @Published var state = State.init()
     
+    init(activityId: String) {
+        state.activityId = activityId
+    }
+    
     struct State {
         var item: ActivityDetailModel = .init(id: "", title: "", desc: "", country: "", thumbnails: [], longitude: 0, latitude: 0, originalPrice: 0, priceFinal: 0, pointReward: 0, totalOrderCnt: 0, minHeight: 0, minAge: 0, maxParticipants: 0, keepCount: 0, isKeep: false, schedule: [], reservationList: [])
         var dateList: [(original: String, formatted: String)] = [] // 예약 가능한 날짜 모음
