@@ -32,6 +32,7 @@ struct ProfileEditView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, 20)
         .background(.gray15)
+        .toolbarRole(.editor)
         .navigationBar(leading: {}) {
             Text("저장")
                 .font(.regularBody1)
@@ -100,7 +101,7 @@ extension ProfileEditView {
                                 selectedImage = newImage
                                 guard let compressedImageData = newImage.compressedImageData else {
                                     // 압축한 이미지가 1mb가 넘는 경우
-                                    // - 추후 토스트 메시지 보이게 하기 
+                                    // - 추후 토스트 메시지 보이게 하기
                                     selectedImage = nil // 현재 이미지로는 프로필 불가하니까 변경 못하게
                                     store.send(.selectedImage(nil))
                                     selectedProfileImageItem = nil // 갤러리에서 선택한 이미지 없게

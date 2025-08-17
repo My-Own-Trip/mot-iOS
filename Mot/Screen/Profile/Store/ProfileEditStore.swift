@@ -18,16 +18,16 @@ final class ProfileEditStore: MVIProtocol {
     }
     
     struct State {
-        var userId = ""
-        var nickname = ""
-        var introduction = ""
-        var profileImageURL: URL? = nil
-        var selectedImageData: Data? = nil
+        var userId = "" // 유저아이디
+        var nickname = "" // 닉네임
+        var introduction = "" // 소개말
+        var profileImageURL: URL? = nil // 프로필 이미지 URL
+        var selectedImageData: Data? = nil // 선택한 프로필 이미지 데이터
         var isEnabled: Bool { // 저장할 수 있는지 여부
             !introduction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
             !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
-        var isEnded = false
+        var isEnded = false // 편집 저장끝났는지
     }
     
     enum Intent {
