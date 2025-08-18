@@ -376,15 +376,14 @@ struct ActivityCellView: View {
             VStack(alignment: .leading) {
                 HStack {
                     // 좋아요 버튼
-                    Button {
-                        keepButtonAction()
-                    } label: {
-                        Image(item.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
-                            .renderingMode(.template)
-                            .resizable()
-                            .frame(width: 24, height: 24, alignment: .topLeading)
-                            .foregroundStyle(.white)
-                    }
+                    Image(item.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
+                        .renderingMode(.template)
+                        .resizable()
+                        .frame(width: 24, height: 24, alignment: .topLeading)
+                        .foregroundStyle(.white)
+                        .debounce {
+                            keepButtonAction()
+                        }
                     
                     Spacer()
                     // 위치 정보
