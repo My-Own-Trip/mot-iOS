@@ -9,16 +9,16 @@ import SwiftUI
 
 struct StarRatingView: View {
     private let maxRating = 5
-    @State private var rating = 0
+    @Binding private var rating: Int
     private let size: CGFloat = 28
     private let space: CGFloat = 4
     private let width: CGFloat = 32 * 5 // size + space * 별 개수 5
     private var getRate: (Int) -> Void
     private var isEditMode: Bool
     
-    init(rate: Int?, isEditMode: Bool, _ getRate: @escaping (Int) -> Void) {
+    init(rate: Binding<Int>, isEditMode: Bool, _ getRate: @escaping (Int) -> Void) {
         self.getRate = getRate
-        self._rating = State(initialValue: rate ?? 0) // 편집 모드라면 초기 별점 가져와 세팅
+        self._rating = rate // 편집 모드라면 초기 별점 가져와 세팅
         self.isEditMode = isEditMode // 편집 모드인지 확인
     }
     
