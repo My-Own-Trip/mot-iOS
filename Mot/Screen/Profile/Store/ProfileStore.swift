@@ -111,7 +111,7 @@ final class ProfileStore: MVIProtocol {
                     let reviewImageURLs = try await NetworkService.shared.postReviewImage(query: query, image: imageData)
                     
                     guard let reviewImageURLs else { return }
-                    let reviewQuery = ReviewContentQuery(content: state.reviewContent,
+                    let reviewQuery = CreateReviewQuery(content: state.reviewContent,
                                                          rating: state.reviewRate,
                                                          reviewImageURLs: reviewImageURLs.reviewImageURLs,
                                                          orderCode: state.selectedOrderCode)

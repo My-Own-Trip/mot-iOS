@@ -1,5 +1,5 @@
 //
-//  ReviewContentQuery.swift
+//  CreateReviewQuery.swift
 //  Mot
 //
 //  Created by 김정윤 on 8/14/25.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ReviewContentQuery: Codable {
+struct CreateReviewQuery: Codable {
     let content: String
     let rating: Int
     let reviewImageURLs: [String]

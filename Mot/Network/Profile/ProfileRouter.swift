@@ -12,7 +12,7 @@ enum ProfileRouter {
     case getMyProfile
     case getMyOrders
     case postReviewImage(query: ReviewQuery, data: Data)
-    case postReviewContent(activityId: String, query: ReviewContentQuery)
+    case postReviewContent(activityId: String, query: CreateReviewQuery)
     case postProfileImage(userId: String, data: Data)
     case putProfileEdit(query: ProfileEditQuery)
     case getReviewDetail(query: ReviewDetailQuery)
