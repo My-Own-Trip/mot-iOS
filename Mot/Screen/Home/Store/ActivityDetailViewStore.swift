@@ -31,6 +31,7 @@ final class ActivityDetailViewStore: MVIProtocol {
         var paymentItem = PaymentItem(merchantId: "", ProductName: "", amount: 0) // 결제할 때 사용하는 데이터
         var paymentViewAppear = false // 결제뷰 보이게 안 보이게
         var impUID = "" // 결제 후 받아오는 코드
+        var rating = "" // 별점
     }
     
     enum Intent {
@@ -60,6 +61,9 @@ final class ActivityDetailViewStore: MVIProtocol {
                     
                     state.thumbList = result.thumbnails.map { $0.thumbURL }
                     state.thumbExtList = result.thumbnails.map { $0.isVideo }
+                    
+                    let rateResult = try await NetworkService.shared.fetchReviewRate(activityId: state.activityId)
+                    state.item.reviewRate = rateResult.rateString
                 } catch {
                     print(error.localizedDescription)
                 }
