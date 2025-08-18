@@ -95,12 +95,7 @@ extension ProfileView {
                 CustomKFImage(url: profileImageURL)
                     .asProfileImageView()
             } else {
-                Image(ImgName.TabBar.profileFill.rawValue)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 60, height: 60)
-                    .foregroundStyle(.white)
-                    .asProfileImageView()
+                ProfileDefaultImageView()
             }
         }
         .padding(.top, 8)
@@ -130,21 +125,22 @@ extension ProfileView {
             .padding(.horizontal, 12)
             .padding(.vertical, 20)
             
-            Text("수정")
-                .font(.regularCaption1)
-                .foregroundStyle(.gray60)
-                .padding(.vertical, 4)
-                .padding(.horizontal, 8)
-                .overlay {
-                    Capsule()
-                        .stroke(.rosyPink, lineWidth: 1)
-                }
-                .clipShape(Capsule())
-                .padding(.top)
-                .padding(.trailing)
-                .debounce {
-                    print("수정 버튼 누름!")
-                }
+            NavigationLink {
+                ProfileEditView(profile: store.state.profile)
+            } label: {
+                Text("수정")
+                    .font(.regularCaption1)
+                    .foregroundStyle(.gray60)
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .overlay {
+                        Capsule()
+                            .stroke(.rosyPink, lineWidth: 1)
+                    }
+                    .clipShape(Capsule())
+                    .padding(.top)
+                    .padding(.trailing)
+            }
         }
         .overlay {
             RoundedRectangle(cornerRadius: 12)
@@ -392,18 +388,7 @@ extension ProfileView {
                 reviewImagePickerView()
             }
             
-            TextEditor(text: $store.state.reviewContent)
-                .padding()
-                .foregroundColor(Color.black)
-                .font(.regularBody1)
-                .lineSpacing(5)
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: 200)
-                .overlay(content: {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(.rosyPink, lineWidth: 1)
-                })
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .scrollDismissesKeyboard(.immediately)
+            StrokedTextEditor(text: $store.state.reviewContent)
         }
     }
     

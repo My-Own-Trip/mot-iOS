@@ -13,6 +13,8 @@ enum ProfileRouter {
     case getMyOrders
     case postReviewImage(query: ReviewQuery, data: Data)
     case postReviewContent(activityId: String, query: ReviewContentQuery)
+    case postProfileImage(userId: String, data: Data)
+    case putProfileEdit(query: ProfileEditQuery)
 }
 
 extension ProfileRouter: TargetType {
@@ -29,6 +31,12 @@ extension ProfileRouter: TargetType {
             
         case .postReviewContent(let activityId, _):
             return "/activities/\(activityId)/reviews"
+            
+        case .postProfileImage:
+            return "/users/profile/image"
+            
+        case .putProfileEdit:
+            return "/users/me/profile"
         }
     }
     
@@ -45,6 +53,12 @@ extension ProfileRouter: TargetType {
             
         case .postReviewContent:
             return Header.merge(.apiKey, .auth, .accept, .content)
+            
+        case .postProfileImage:
+            return Header.merge(.apiKey, .auth, .multipart)
+            
+        case .putProfileEdit:
+            return Header.merge(.apiKey, .auth, .content, .auth)
         }
     }
     
@@ -61,6 +75,12 @@ extension ProfileRouter: TargetType {
             
         case .postReviewContent:
             return .post
+            
+        case .postProfileImage:
+            return .post
+            
+        case .putProfileEdit:
+            return .put
         }
     }
     
@@ -77,12 +97,21 @@ extension ProfileRouter: TargetType {
             
         case .postReviewContent(let activityId, _):
             return [URLQueryItem(name: "activity_id", value: activityId)]
+        
+        case .postProfileImage:
+            return nil
+            
+        case .putProfileEdit:
+            return nil
         }
     }
     
     var body: Data? {
         switch self {
         case .postReviewContent(_, let query):
+            return encoding(query)
+            
+        case .putProfileEdit(let query):
             return encoding(query)
             
         default: return nil
@@ -95,6 +124,11 @@ extension ProfileRouter: TargetType {
         case .postReviewImage(let query, let data):
             let multipartFormData = MultipartFormData()
             multipartFormData.append(data, withName: "files", fileName: "mot_\(query.activityId)_\(query.userId).jpeg", mimeType: "image/jpeg")
+            return multipartFormData
+            
+        case .postProfileImage(let userId, let data):
+            let multipartFormData = MultipartFormData()
+            multipartFormData.append(data, withName: "profile", fileName: "mot_\(userId)_profile.jpeg", mimeType: "image/jpeg")
             return multipartFormData
             
         default: return nil
