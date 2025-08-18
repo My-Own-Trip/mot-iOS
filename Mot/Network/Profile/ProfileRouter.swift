@@ -15,6 +15,7 @@ enum ProfileRouter {
     case postReviewContent(activityId: String, query: ReviewContentQuery)
     case postProfileImage(userId: String, data: Data)
     case putProfileEdit(query: ProfileEditQuery)
+    case getReviewDetail(query: ReviewDetailQuery)
 }
 
 extension ProfileRouter: TargetType {
@@ -37,6 +38,9 @@ extension ProfileRouter: TargetType {
             
         case .putProfileEdit:
             return "/users/me/profile"
+            
+        case .getReviewDetail(let query):
+            return "/activities/\(query.activityId)/reviews/\(query.reviewId)"
         }
     }
     
@@ -59,6 +63,9 @@ extension ProfileRouter: TargetType {
             
         case .putProfileEdit:
             return Header.merge(.apiKey, .auth, .content, .auth)
+            
+        case .getReviewDetail:
+            return Header.merge(.apiKey, .auth, .accept)
         }
     }
     
@@ -81,6 +88,9 @@ extension ProfileRouter: TargetType {
             
         case .putProfileEdit:
             return .put
+            
+        case .getReviewDetail:
+            return .get
         }
     }
     
@@ -102,6 +112,9 @@ extension ProfileRouter: TargetType {
             return nil
             
         case .putProfileEdit:
+            return nil
+            
+        case .getReviewDetail:
             return nil
         }
     }
