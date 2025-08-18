@@ -443,30 +443,32 @@ extension ProfileView {
     // MARK: ReadReviewModeNavigationBarView
     private func readReviewModeNavigationBarView() -> some View {
         HStack {
-            Text("편집")
-                .font(.mediumBody2)
-                .foregroundStyle(.gray75)
-                .debounce {
-                    store.send(.reviewEditModeOn)
+            Button {
+                store.send(.reviewEditModeOn)
+            } label: {
+                Text("편집")
+                    .font(.mediumBody2)
+                    .foregroundStyle(.gray75)
+            }
+
+            Button {
+                store.send(.deleteReviewTapped)
+            } label: {
+                Text("삭제")
+                    .font(.mediumBody2)
+                    .foregroundStyle(.red)
+            }
+            .alert("리뷰 삭제", isPresented: $store.state.isPresentingdeleteReviewAlertView) {
+                Button(role: .cancel, action: {}) {
+                    Text("취소")
                 }
-            
-            Text("삭제")
-                .font(.mediumBody2)
-                .foregroundStyle(.red)
-                .debounce {
-                    store.send(.deleteReviewTapped)
+                
+                Button(role: .destructive) {
+                    store.send(.realDeleteReview)
+                } label: {
+                    Text("삭제")
                 }
-                .alert("리뷰 삭제", isPresented: $store.state.isPresentingdeleteReviewAlertView) {
-                    Button(role: .cancel, action: {}) {
-                        Text("취소")
-                    }
-                    
-                    Button(role: .destructive) {
-                        print("tap delete")
-                    } label: {
-                        Text("삭제")
-                    }
-                }
+            }
         }
     }
     

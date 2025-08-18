@@ -49,6 +49,7 @@ final class ProfileStore: MVIProtocol {
         case reviewRate(Int)
         case selectedReview(acitivity: MyOrderedActivityModel, reviewId: String)
         case deleteReviewTapped
+        case realDeleteReview
         case reviewViewAppear
         case reviewViewDisappear
         case reviewEditModeOn
@@ -148,6 +149,18 @@ final class ProfileStore: MVIProtocol {
             
         case .deleteReviewTapped:
             state.isPresentingdeleteReviewAlertView = true
+            
+        case .realDeleteReview:
+            Task {
+                do {
+                    let activityId = state.selectedActivityForReview.activityID
+                    guard let reviewId = state.selectedReviewId else { return }
+                    try await NetworkService.shared.deleteReview(activityId: activityId, reviewId: reviewId)
+                    state.isPresentingReviewView = false
+                } catch {
+                    print(error)
+                }
+            }
             
         case .reviewEditModeOn:
             state.isEditReviewMode = true

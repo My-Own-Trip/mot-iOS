@@ -70,4 +70,11 @@ extension NetworkService {
         let response = await AF.request(request).serializingDecodable(ReviewDetailResponse.self).response
         return try handleResponse(response, domain: .profile)
     }
+    
+    // MARK: DeleteReview
+    func deleteReview(activityId: String, reviewId: String) async throws {
+        let requets = try ProfileRouter.deleteReview(activityId: activityId, reviewId: reviewId).asURLRequest()
+        let response = await AF.request(requets).serializingData().response
+        return try handleDataResponse(response, domain: .profile)
+    }
 }
