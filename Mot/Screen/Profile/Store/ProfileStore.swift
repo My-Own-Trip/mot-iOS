@@ -33,7 +33,8 @@ final class ProfileStore: MVIProtocol {
         var selectedReviewId: String? = nil // 선택한 리뷰의 아이디 (상세정보 불러올 리뷰 아이디)
         var isPresentingdeleteReviewAlertView = false // 리뷰 내 삭제 알림 띄움 상태
         var isEditReviewMode = false // 리뷰 편집모드인지
-        var reviewDetail: ReviewDetailModel! // 리뷰 상세정보
+        var reviewDetail: ReviewDetailModel? // 리뷰 상세정보
+        var reviewImage: [String] = []
     }
     
     enum Intent {
@@ -51,6 +52,7 @@ final class ProfileStore: MVIProtocol {
         case reviewViewAppear
         case reviewViewDisappear
         case reviewEditModeOn
+        case updateReview
     }
     
     func send(_ intent: Intent) {
@@ -106,17 +108,30 @@ final class ProfileStore: MVIProtocol {
         case .postReview:
             Task {
                 do {
-                    let query = ReviewQuery(userId: state.profile.userId, activityId: state.selectedActivityForReview.activityID)
-                    guard let imageData = state.reviewImageData else { return }
-                    let reviewImageURLs = try await NetworkService.shared.postReviewImage(query: query, image: imageData)
-                    
-                    guard let reviewImageURLs else { return }
+                    try await uploadReviewImage()
                     let reviewQuery = CreateReviewQuery(content: state.reviewContent,
                                                          rating: state.reviewRate,
-                                                         reviewImageURLs: reviewImageURLs.reviewImageURLs,
+                                                        reviewImageURLs: state.reviewImage,
                                                          orderCode: state.selectedOrderCode)
                     let _ = try await NetworkService.shared.postReviewContent(activityId: state.selectedActivityForReview.activityID, query: reviewQuery)
                     
+                    state.isPresentingReviewView = false
+                } catch {
+                    print(error)
+                }
+            }
+            
+        case .updateReview:
+            Task {
+                do {
+                    try await uploadReviewImage()
+                    let query = UpdateReviewQuery(content: state.reviewContent,
+                                                  rating: state.reviewRate,
+                                                  reviewImageURLs: state.reviewImage)
+                    let activityId = state.selectedActivityForReview.activityID
+                    guard let reviewId = state.selectedReviewId else { return }
+                    
+                    let _ = try await NetworkService.shared.putReview(acitivityId: activityId, reviewId: reviewId, query: query)
                     state.isPresentingReviewView = false
                 } catch {
                     print(error)
@@ -165,7 +180,7 @@ final class ProfileStore: MVIProtocol {
 
 extension ProfileStore {
     // MARK: GetCategoryTop3
-    func getCategoryTop3(_ categoryList: [String]) -> [String] {
+    private func getCategoryTop3(_ categoryList: [String]) -> [String] {
         var dict: [String: Int] = [:]
         
         for category in categoryList {
@@ -176,5 +191,15 @@ extension ProfileStore {
         let result = sortedArray.prefix(3).map(\.key)
         
         return result
+    }
+    
+    // MARK: UploadReviewImage
+    private func uploadReviewImage() async throws {
+        guard let imageData = state.reviewImageData else { return }
+        let query = ReviewImageQuery(userId: state.profile.userId,
+                                     activityId: state.selectedActivityForReview.activityID)
+        if let reviewImageURLs = try await NetworkService.shared.postReviewImage(query: query, image: imageData) {
+            state.reviewImage = reviewImageURLs.reviewImageURLs
+        }
     }
 }

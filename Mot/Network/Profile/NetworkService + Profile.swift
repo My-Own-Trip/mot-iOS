@@ -24,7 +24,7 @@ extension NetworkService {
     }
     
     // MARK: PostReviewImage
-    func postReviewImage(query: ReviewQuery, image: Data) async throws -> PostReviewImageResponse? {
+    func postReviewImage(query: ReviewImageQuery, image: Data) async throws -> PostReviewImageResponse? {
         let router = ProfileRouter.postReviewImage(query: query, data: image)
         let request = try router.asURLRequest()
         guard let multipart = router.multipart else { return nil }
@@ -60,6 +60,13 @@ extension NetworkService {
     // MARK: FetchReviewDetail
     func fetchReviewDetail(query: ReviewDetailQuery) async throws -> ReviewDetailResponse {
         let request = try ProfileRouter.getReviewDetail(query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ReviewDetailResponse.self).response
+        return try handleResponse(response, domain: .profile)
+    }
+    
+    // MARK: PutReview
+    func putReview(acitivityId: String, reviewId: String, query: UpdateReviewQuery) async throws -> ReviewDetailResponse {
+        let request = try ProfileRouter.putReview(activityId: acitivityId, reviewId: reviewId, query: query).asURLRequest()
         let response = await AF.request(request).serializingDecodable(ReviewDetailResponse.self).response
         return try handleResponse(response, domain: .profile)
     }

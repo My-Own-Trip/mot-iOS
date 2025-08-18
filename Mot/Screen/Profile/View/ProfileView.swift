@@ -39,16 +39,16 @@ struct ProfileView: View {
         }
         .sheet(isPresented: $store.state.isPresentingReviewView) {
             reviewView()
-            .presentationDetents([.medium])
-            .padding(.horizontal, 20)
-            .onAppear {
-                store.send(.reviewViewAppear)
-            }
-            .onDisappear {
-                store.send(.reviewViewDisappear)
-                pickerItem = nil
-                selectedImage = nil
-            }
+                .presentationDetents([.medium])
+                .padding(.horizontal, 20)
+                .onAppear {
+                    store.send(.reviewViewAppear)
+                }
+                .onDisappear {
+                    store.send(.reviewViewDisappear)
+                    pickerItem = nil
+                    selectedImage = nil
+                }
         }
     }
 }
@@ -396,11 +396,7 @@ extension ProfileView {
                     }
                 }
                 
-                if let _ = store.state.reviewDetail {
-                    alreadyExistReviewImagePickerView()
-                } else {
-                    nonExistReviewImagePickerView()
-                }
+                reviewImagePickerView()
             }
             
             StrokedTextEditor(text: $store.state.reviewContent)
@@ -434,7 +430,11 @@ extension ProfileView {
                     .font(.mediumBody2)
                     .foregroundStyle(.gray75)
                     .debounce {
-                        store.send(.postReview)
+                        if let _ = store.state.reviewDetail {
+                            store.send(.updateReview)
+                        } else {
+                            store.send(.postReview)
+                        }
                     }
             }
         }
@@ -470,45 +470,46 @@ extension ProfileView {
         }
     }
     
-    // MARK: nonExistReviewImagePickerVIew
-    private func nonExistReviewImagePickerView() -> some View {
-        ReviewImagePickerView(pickerItem: $pickerItem,
-                              selectedImage: $selectedImage,
-                              isEditMode: true) { imageData in
-            store.send(.selectedReviewImageData(imageData))
-        } imageContent: {
+    private func reviewImagePickerView() -> some View {
+        let imageURL = store.state.reviewDetail?.reviewImageURL
+        
+        return PhotosPicker(selection: $pickerItem, matching: .images) {
             if let selectedImage {
+                // 새로 선택한 이미지가 있다면
                 Image(uiImage: selectedImage)
                     .resizable()
                     .asRoundedThumbnailView(size: 120)
                     .aspectRatio(contentMode: .fit)
-            } else {
-                Image(systemName: "photo")
-                    .foregroundStyle(.white)
-                    .asRoundedThumbnailView(size: 120)
-            }
-        }
-    }
-    
-    // MARK: AlreadyExistReviewImagePickerView
-    private func alreadyExistReviewImagePickerView() -> some View {
-        let imageURL = store.state.reviewDetail.reviewImageURL
-        
-        return ReviewImagePickerView(pickerItem: $pickerItem,
-                                     selectedImage: $selectedImage,
-                                     isEditMode: store.state.isEditReviewMode) { imageData in
-            store.send(.selectedReviewImageData(imageData))
-        } imageContent: {
-            if let imageURL {
+            } else if let imageURL {
+                // 서버에 저장된 기존 이미지
                 CustomKFImage(url: imageURL)
                     .asRoundedThumbnailView(size: 120)
                     .aspectRatio(contentMode: .fit)
             } else {
+                // 아무것도 없을 때 placeholder
                 Image(systemName: "photo")
                     .foregroundStyle(.white)
                     .asRoundedThumbnailView(size: 120)
             }
         }
+        .onChange(of: pickerItem) { newPhoto in
+            guard let newPhoto else { return }
+            newPhoto.loadTransferable(type: Data.self) { result in
+                switch result {
+                case .success(let data):
+                    if let data, data.isEnableImage {
+                        guard let newImage = UIImage(data: data) else { return }
+                        DispatchQueue.main.async {
+                            selectedImage = newImage
+                            store.send(.selectedReviewImageData(data))
+                        }
+                    }
+                case .failure:
+                    print("failed")
+                }
+            }
+        }
+        .disabled(!store.state.isEditReviewMode)
     }
 }
 
