@@ -22,3 +22,12 @@ struct ReviewDetailResponse: Decodable {
         case reviewImageURLs = "review_image_urls"
     }
 }
+
+extension ReviewDetailResponse {
+    func toReivewDetailModel() -> ReviewDetailModel {
+        return .init(content: self.content,
+                     rating: self.rating,
+                     activityTitle: self.activity.title,
+                     reviewImageURL: self.reviewImageURLs.first?.thumbURL)
+    }
+}
