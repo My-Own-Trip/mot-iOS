@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ReviewQuery {
+struct ReviewImageQuery {
     let userId: String
     let activityId: String
 }
