@@ -56,4 +56,11 @@ extension NetworkService {
         let response = await AF.request(request).serializingDecodable(ProfileEditResponse.self).response
         return try handleResponse(response, domain: .profile)
     }
+    
+    // MARK: FetchReviewDetail
+    func fetchReviewDetail(query: ReviewDetailQuery) async throws -> ReviewDetailResponse {
+        let request = try ProfileRouter.getReviewDetail(query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(ReviewDetailResponse.self).response
+        return try handleResponse(response, domain: .profile)
+    }
 }

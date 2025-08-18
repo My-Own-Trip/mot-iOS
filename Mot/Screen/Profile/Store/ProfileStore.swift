@@ -30,6 +30,10 @@ final class ProfileStore: MVIProtocol {
         var reviewImageData: Data? = nil // 리뷰 이미지 데이터
         var reviewRate = 0 // 리뷰 별점
         var selectedOrderCode = "" // 선택한 예약의 orderCode
+        var selectedReviewId: String? = nil // 선택한 리뷰의 아이디 (상세정보 불러올 리뷰 아이디)
+        var isPresentingdeleteReviewAlertView = false // 리뷰 내 삭제 알림 띄움 상태
+        var isEditReviewMode = false // 리뷰 편집모드인지
+        var reviewDetail: ReviewDetailModel! // 리뷰 상세정보
     }
     
     enum Intent {
@@ -37,11 +41,16 @@ final class ProfileStore: MVIProtocol {
         case typing(String)
         case search(String)
         case sortOrder
-        case selectActivityForReview(MyOrderedActivityModel, String)
+        case selectActivityForReview(activity: MyOrderedActivityModel, orderCode: String)
         case cancelReview
         case postReview
         case selectedReviewImageData(Data)
         case reviewRate(Int)
+        case selectedReview(acitivity: MyOrderedActivityModel, reviewId: String)
+        case deleteReviewTapped
+        case reviewViewAppear
+        case reviewViewDisappear
+        case reviewEditModeOn
     }
     
     func send(_ intent: Intent) {
@@ -86,6 +95,7 @@ final class ProfileStore: MVIProtocol {
             state.selectedActivityForReview = activity
             state.selectedOrderCode = orderCode
             state.isPresentingReviewView = true
+            state.isEditReviewMode = true
             
         case .cancelReview:
             state.isPresentingReviewView = false
@@ -115,6 +125,40 @@ final class ProfileStore: MVIProtocol {
             
         case .selectedReviewImageData(let data):
             state.reviewImageData = data
+            
+        case .selectedReview(let activity, let reviewId):
+            state.selectedReviewId = reviewId
+            state.selectedActivityForReview = activity
+            state.isPresentingReviewView = true
+            
+        case .deleteReviewTapped:
+            state.isPresentingdeleteReviewAlertView = true
+            
+        case .reviewEditModeOn:
+            state.isEditReviewMode = true
+            
+        case .reviewViewAppear:
+            guard let reviewId = state.selectedReviewId else { return }
+            Task {
+                do {
+                    let activityId = state.selectedActivityForReview.activityID
+                    let query = ReviewDetailQuery(activityId: activityId, reviewId: reviewId)
+                    let result = try await NetworkService.shared.fetchReviewDetail(query: query).toReivewDetailModel()
+                    state.reviewDetail = result
+                    state.reviewContent = result.content
+                    state.reviewRate = result.rating
+                } catch {
+                    print(error)
+                }
+            }
+            
+        case .reviewViewDisappear:
+            send(.viewOnAppear)
+            state.selectedReviewId = nil
+            state.isEditReviewMode = false
+            state.reviewDetail = nil
+            state.reviewRate = 0
+            state.reviewContent = ""
         }
     }
 }
