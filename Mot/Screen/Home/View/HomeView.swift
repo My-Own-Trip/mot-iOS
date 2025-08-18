@@ -136,7 +136,11 @@ extension HomeView {
                 
                 HStack(spacing: spacing) {
                     ForEach(Array(zip(store.state.newActivityList.indices, store.state.newActivityList)), id: \.0) { index, item in
-                        newActivityCardView(item, isCurrent: index == store.state.currentActivityIndex)
+                        NavigationLink {
+                            LazyView(ActivityDetailView(activityId: item.activityID))
+                        } label: {
+                            newActivityCardView(item, isCurrent: index == store.state.currentActivityIndex)
+                        }
                     }
                 }
                 .frame(width: totalWidth)
@@ -340,7 +344,7 @@ struct ActivityCellView: View {
     // MARK: TapView
     private func tapView(_ item: ActivityModel) -> some View {
         NavigationLink {
-            ActivityDetailView(activityId: item.activityID)
+            LazyView(ActivityDetailView(activityId: item.activityID))
         } label: {
             VStack {
                 cellTitleView(item)
