@@ -17,6 +17,7 @@ enum ActivityRouter {
     case keep(query: KeepQuery, activityId: String)
     case pay(query: PayQuery)
     case validateOrder(query: ValidatePaymentQuery)
+    case getReviewRating(activityId: String)
 }
 
 extension ActivityRouter: TargetType {
@@ -38,6 +39,8 @@ extension ActivityRouter: TargetType {
             "/orders"
         case .validateOrder:
             "/payments/validation"
+        case .getReviewRating(let activityId):
+            "/activities/\(activityId)/reviews/reviews-ratings"
         }
     }
     
@@ -73,6 +76,9 @@ extension ActivityRouter: TargetType {
             return nil
             
         case .validateOrder:
+            return nil
+            
+        case .getReviewRating:
             return nil
         }
     }
