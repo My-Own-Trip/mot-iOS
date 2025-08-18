@@ -10,8 +10,9 @@ import Combine
 
 final class ChatRoomStore: MVIProtocol {
     @Published var state = State()
+    private let repository = ChatRepository.shared
     private let roomId: String
-    private var lastChatInfo: (userId: String, createdText: String) = ("", "")
+    private var nextId: String?
     
     init(roomId: String) {
         self.roomId = roomId
@@ -19,12 +20,13 @@ final class ChatRoomStore: MVIProtocol {
     }
     
     struct State {
-        var chatList: [[[ChatLogModel]]] = [] // 날짜 별로, 보낸 사람 및 시간대 별로, 채팅 로그
+        var firstLog: ChatLogModel?
+        var chatList: [ChatLogModel] = []
         var pendingMessage: [FailedSendData] = []
-        var lastMessage: ChatLogModel? = nil
         var currentInput = ""
         var selectedImageList: [Data] = []
         var isEnableSendButton = false
+        var isRefreshing = false
     }
     
     enum Intent {
@@ -35,15 +37,14 @@ final class ChatRoomStore: MVIProtocol {
         case sendMessage
         case resendMessage(FailedSendData)
         case failedSend(FailedSendData)
+        case fetchHistory
         case onDisappear
     }
     
     func send(_ intent: Intent) {
         switch intent {
         case .onAppear:
-            // TODO: RealmDB에서 가져와서 마지막 채팅 내역 시간을 기준으로 아래 로그 요청
-            fetchChatLog()
-            openSocket()
+            onAppear()
             
         case .editingMessage(let input):
             state.currentInput = input
@@ -66,6 +67,9 @@ final class ChatRoomStore: MVIProtocol {
         case .failedSend(let sendError):
             state.pendingMessage.append(sendError)
             
+        case .fetchHistory:
+            fetchChatLogFromRealm()
+            
         case .onDisappear:
             SocketService.shared.disconnect()
         }
@@ -73,6 +77,18 @@ final class ChatRoomStore: MVIProtocol {
 }
 
 extension ChatRoomStore {
+    private func onAppear() {
+        Task {
+            let history = repository.fetchChatLogs(roomId: roomId)
+            state.chatList = history
+            
+            nextId = history.count < 50 ? "0" : history.first?.chatID
+            state.firstLog = history.first
+            await fetchChatLog(history.last?.createdAt)
+            openSocket()
+        }
+    }
+    
     private func openSocket() {
         Task {
             let stream = SocketService.shared.connect(to: roomId)
@@ -83,15 +99,26 @@ extension ChatRoomStore {
         }
     }
     
-    private func fetchChatLog(_ next: String? = nil) {
-        Task {
-            do {
-                let response = try await NetworkService.shared.fetchChatLog(roomId: roomId, next: next)
-                
-                state.chatList = groupingChatLog(response.data.map { $0.toModel() })
-            } catch {
-                print(error)
-            }
+    private func fetchChatLog(_ next: String? = nil) async {
+        do {
+            let response = try await NetworkService.shared.fetchChatLog(roomId: roomId, next: next)
+            let updateList = response.data.map { $0.toModel() }
+            
+            state.chatList.append(contentsOf: updateList)
+            repository.addChatLogs(updateList.map { $0.toDB() })
+        } catch {
+            print(error)
+        }
+    }
+    
+    private func fetchChatLogFromRealm() {
+        if let next = nextId,
+           next != "0" {
+            let history = repository.fetchChatLogs(roomId: roomId, next: next)
+            let _ = state.chatList.removeFirst()
+            
+            state.chatList.insert(contentsOf: history, at: 0)
+            nextId = history.count < 50 ? "0" : history.first?.chatID
         }
     }
     
@@ -122,21 +149,25 @@ extension ChatRoomStore {
     
     private func resendMessage(_ data: FailedSendData) {
         Task {
-            switch data {
-            case .upload(_, let dataFiles):
-                let uploadResponse = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: dataFiles)
-                let request = ChatMessageRequest(content: nil, files: uploadResponse.files)
-                let response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
+            do {
+                let response: ChatMessageResponse
+                
+                switch data {
+                case .upload(_, let dataFiles):
+                    let uploadResponse = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: dataFiles)
+                    let request = ChatMessageRequest(content: nil, files: uploadResponse.files)
+                    response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
+                    
+                case .send(let message, let files):
+                    let request = ChatMessageRequest(content: message, files: files)
+                    response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
+                }
                 
                 state.pendingMessage = state.pendingMessage.filter { $0 != data }
                 updateChatLog(response.toModel())
-                
-            case .send(let message, let files):
-                let request = ChatMessageRequest(content: message, files: files)
-                let response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
-                
+            } catch {
                 state.pendingMessage = state.pendingMessage.filter { $0 != data }
-                updateChatLog(response.toModel())
+                state.pendingMessage.append(data)
             }
         }
     }
@@ -147,49 +178,10 @@ extension ChatRoomStore {
         return !state.currentInput.trimTrailingWhitespaces().isEmpty
     }
     
-    func groupingChatLog(_ logs: [ChatLogModel]) -> [[[ChatLogModel]]] {
-        var result: [[[ChatLogModel]]] = []
-        
-        for (idx, log) in logs.enumerated() {
-            if idx == logs.count - 1 {
-                state.lastMessage = log
-            }
-            
-            // 1. 같은 날짜
-            if let dateIndex = result.firstIndex(where: { $0.first?.first?.createdDateText == log.createdDateText }) {
-                let dateGroup = result[dateIndex]
-                
-                // 2. 같은 sender + time
-                if let senderTimeIndex = dateGroup.firstIndex(where: { $0.first?.sender.userID == log.sender.userID && $0.first?.createdTimeText == log.createdTimeText }) {
-                    result[dateIndex][senderTimeIndex].append(log)
-                } else {
-                    result[dateIndex].append([log])
-                }
-            } else {
-                result.append([[log]])
-            }
-        }
-        
-        return result
-    }
-    
     private func updateChatLog(_ item: ChatLogModel) {
-        state.lastMessage = item
-        
-        if let lastDateGroup = state.chatList.last {
-            if var lastSenderTimeGroup = lastDateGroup.last,
-               let lastMessage = lastSenderTimeGroup.last,
-               lastMessage.sender.userID == item.sender.userID,
-               lastMessage.createdTimeText == item.createdTimeText {
-                
-                lastSenderTimeGroup.append(item)
-                state.chatList[state.chatList.count - 1][lastDateGroup.count - 1] = lastSenderTimeGroup
-            } else {
-                state.chatList[state.chatList.count - 1].append([item])
-            }
-        } else {
-            state.chatList.append([[item]])
-        }
+        repository.addChatLog(item.toDB())
+        state.chatList.append(item)
+        state.firstLog = state.chatList.first
     }
 }
 

@@ -49,6 +49,14 @@ extension Participant {
             profileImage: profileImage
         )
     }
+    
+    func toDB() -> UserDB {
+        return .init(
+            userId: userID,
+            nick: nick,
+            profileImage: profileImage
+        )
+    }
 }
 
 extension LastChat {

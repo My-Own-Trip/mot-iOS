@@ -12,22 +12,22 @@ final class ChatRoomDB: Object {
     @Persisted(primaryKey: true) var chatId: String
     @Persisted var roomId: String
     @Persisted var content: String
-    @Persisted var sender: SenderDB
+    @Persisted var senderId: String
     @Persisted var files: List<String>
     @Persisted var createdAt: String // 서버에서 받아온 시간만 저장
     
-    convenience init(chatId: String, roomId: String, content: String, sender: SenderDB, files: List<String> = List<String>(), createdAt: String) {
+    convenience init(chatId: String, roomId: String, content: String, senderId: String, files: List<String> = List<String>(), createdAt: String) {
         self.init()
         self.chatId = chatId
         self.roomId = roomId
         self.content = content
-        self.sender = sender
+        self.senderId = senderId
         self.files = files
         self.createdAt = createdAt
     }
 }
 
-final class SenderDB: Object {
+final class UserDB: Object {
     @Persisted(primaryKey: true) var userId: String
     @Persisted var nick: String
     @Persisted var profileImage: String?
@@ -46,7 +46,7 @@ extension ChatLogModel {
             chatId: chatID,
             roomId: roomID,
             content: content,
-            sender: sender.toDB(),
+            senderId: sender.userID,
             files: files.toList(),
             createdAt: createdAt
         )
@@ -54,7 +54,7 @@ extension ChatLogModel {
 }
 
 extension SenderModel {
-    func toDB() -> SenderDB {
+    func toDB() -> UserDB {
         return .init(
             userId: userID,
             nick: nick,
@@ -64,7 +64,7 @@ extension SenderModel {
 }
 
 extension ChatRoomDB {
-    func toModel() -> ChatLogModel {
+    func toModel(_ sender: SenderModel) -> ChatLogModel {
         return .init(
             chatID: chatId,
             roomID: roomId,
@@ -72,13 +72,14 @@ extension ChatRoomDB {
             createdAt: createdAt,
             createdDateText: (createdAt.toDate(.original) ?? Date()).toString(.date),
             createdTimeText:  (createdAt.toDate(.original) ?? Date()).toString(.chatTime),
-            sender: sender.toModel(),
+            sender: sender,
             files: Array(files)
         )
     }
 }
 
-extension SenderDB {
+
+extension UserDB {
     func toModel() -> SenderModel {
         return .init(
             userID: userId,
@@ -87,3 +88,4 @@ extension SenderDB {
         )
     }
 }
+

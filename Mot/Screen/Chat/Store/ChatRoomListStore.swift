@@ -9,6 +9,7 @@ import Foundation
 
 final class ChatRoomListStore: MVIProtocol {
     @Published var state = State()
+    private let repository = ChatRepository.shared
     
     struct State {
         var isLoading = false
@@ -53,11 +54,22 @@ extension ChatRoomListStore {
         Task {
             do {
                 let response = try await NetworkService.shared.fetchChatRoomList()
+                let activeChatRooms = response.data.filter { $0.lastChat != nil }
                 
-                state.chatRoomList = response.data.filter { $0.lastChat != nil }.map { $0.toModel() }
+                state.chatRoomList = activeChatRooms.map { $0.toModel() }
+                
+                let participants = activeChatRooms.map { $0.participants.map { $0.toDB() } }.flatMap { $0 }
+                addUserToRealm(participants)
             } catch {
                 print(error)
             }
+        }
+    }
+    
+    // TODO: 추후 이 과정은 채팅창이 생성될 때만 수행하도록 이동 예정
+    func addUserToRealm(_ participants: [UserDB]) {
+        for user in Set(participants) {
+            repository.addUser(user)
         }
     }
 }

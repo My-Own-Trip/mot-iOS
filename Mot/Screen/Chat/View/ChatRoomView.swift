@@ -22,15 +22,13 @@ struct ChatRoomView: View {
     }
     
     var body: some View {
-        ScrollViewReader { proxy in
-            VStack(spacing: 0) {
-                chattingView(proxy)
-                    .onTapGesture {
-                        UIApplication.shared.sendAction( #selector(UIResponder.resignFirstResponder),
-                                                         to: nil, from: nil, for: nil)
-                    }
-                inputView
-            }
+        VStack(spacing: 0) {
+            chattingView()
+                .onTapGesture {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                    to: nil, from: nil, for: nil)
+                }
+            inputView
         }
         .onAppear {
             tabBarState.isHidden = true
@@ -46,68 +44,51 @@ struct ChatRoomView: View {
     }
 }
 
-extension ChatRoomView {
-    private func scrollToLast(proxy: ScrollViewProxy) {
-        guard let lastDateItems = store.state.chatList.last,
-              let lastTimeItems = lastDateItems.last,
-              let lastMessageItems = lastTimeItems.last else { return }
-
-        proxy.scrollTo(lastMessageItems.chatID, anchor: .bottom)
-    }
-}
-
 // MARK: Chat Log View
 extension ChatRoomView {
-    private func chattingView(_ proxy: ScrollViewProxy) -> some View {
-        ScrollView(showsIndicators: false) {
-            ForEach(store.state.chatList, id: \.self) { dateItems in
-                VStack {
-                    dateView(dateItems)
-                    chatLogView(dateItems)
+    private func chattingView() -> some View {
+        let groupedByDate = Dictionary(grouping: store.state.chatList) { $0.createdDateText }
+        let sortedDates = groupedByDate.keys.sorted()
+
+        return ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 12) {
+                ForEach(sortedDates, id: \.self) { date in
+                    dateView(date)
+                    
+                    let logs = groupedByDate[date] ?? []
+                    let groupedBySenderTime = groupLogsBySenderAndTime(logs)
+
+                    ForEach(groupedBySenderTime, id: \.self) { group in
+                        if let first = group.first {
+                            if first.sender.userID == UserDefaultsManager.userID {
+                                myLogView(group)
+                            } else {
+                                partnerLogView(first.sender, items: group)
+                            }
+                        }
+                    }
                 }
-                .padding(.horizontal)
             }
             .reverse()
         }
         .padding(.bottom, 8)
+        .padding(.horizontal)
         .reverse()
         .overlay(alignment: .bottomTrailing) {
             selectedImageListView
         }
     }
     
-    private func dateView(_ item: [[ChatLogModel]]) -> some View {
-        Group {
-            if let last = item.last?.last {
-                Text(last.createdDateText)
-                    .font(.mediumCaption1)
-                    .foregroundStyle(.gray90)
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 8)
-                    .background {
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(.gray30)
-                    }
-            } else {
-                EmptyView()
+    private func dateView(_ date: String) -> some View {
+        Text(date)
+            .font(.mediumCaption1)
+            .foregroundStyle(.gray90)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 8)
+            .background {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(.gray30)
             }
-        }
-    }
-    
-    private func chatLogView(_ items: [[ChatLogModel]]) -> some View {
-        VStack {
-            ForEach(items, id: \.self) { timeList in
-                if let firstMessage = timeList.first {
-                    if firstMessage.sender.userID != UserDefaultsManager.userID {
-                        partnerLogView(firstMessage.sender, items: timeList)
-                            .padding(.vertical, 4)
-                    } else {
-                        myLogView(timeList)
-                            .padding(.vertical, 4)
-                    }
-                }
-            }
-        }
     }
     
     private func partnerLogView(_ sender: SenderModel, items: [ChatLogModel]) -> some View {
@@ -144,7 +125,7 @@ extension ChatRoomView {
     }
     
     private func bubbleView(_ items: [ChatLogModel], isMine: Bool) -> some View {
-        VStack(alignment: isMine ? .trailing : .leading, spacing: 6) {
+        LazyVStack(alignment: isMine ? .trailing : .leading, spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.0) { idx, item in
                 VStack(alignment: .trailing, spacing: 2) {
                     imageView(item.files)
@@ -172,6 +153,13 @@ extension ChatRoomView {
                         if !isMine { Spacer() }
                     }
                 }
+                .onAppear {
+                    if item == store.state.firstLog {
+                        store.send(.fetchHistory)
+                        print("🥑", Date(), "뿅")
+                    }
+                    print("🥑", Date())
+                }
             }
         }
     }
@@ -182,7 +170,6 @@ extension ChatRoomView {
             case 1: singleImageView(files.first ?? "")
             default: multipleImageView(files)
             }
-            
         }
         .frame(maxWidth: UIScreen.main.bounds.width * 0.7)
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -227,6 +214,33 @@ extension ChatRoomView {
         Text(time)
             .font(.regularCaption2)
             .foregroundStyle(.gray60)
+    }
+}
+
+extension ChatRoomView {
+    /// 같은 발신자 + 같은 시각대 메시지 묶음
+    private func groupLogsBySenderAndTime(_ logs: [ChatLogModel]) -> [[ChatLogModel]] {
+        var result: [[ChatLogModel]] = []
+        var current: [ChatLogModel] = []
+
+        for log in logs {
+            if let last = current.last {
+                let lastKey = last.sender.userID + last.createdTimeText
+                let currentKey = log.sender.userID + log.createdTimeText
+                if lastKey == currentKey {
+                    current.append(log)
+                } else {
+                    result.append(current)
+                    current = [log]
+                }
+            } else {
+                current = [log]
+            }
+        }
+        if !current.isEmpty {
+            result.append(current)
+        }
+        return result
     }
 }
 
