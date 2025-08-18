@@ -11,11 +11,12 @@ import Alamofire
 enum ProfileRouter {
     case getMyProfile
     case getMyOrders
-    case postReviewImage(query: ReviewQuery, data: Data)
+    case postReviewImage(query: ReviewImageQuery, data: Data)
     case postReviewContent(activityId: String, query: CreateReviewQuery)
     case postProfileImage(userId: String, data: Data)
     case putProfileEdit(query: ProfileEditQuery)
     case getReviewDetail(query: ReviewDetailQuery)
+    case putReview(activityId: String, reviewId: String, query: UpdateReviewQuery)
 }
 
 extension ProfileRouter: TargetType {
@@ -41,6 +42,9 @@ extension ProfileRouter: TargetType {
             
         case .getReviewDetail(let query):
             return "/activities/\(query.activityId)/reviews/\(query.reviewId)"
+            
+        case .putReview(let activityId, let reviewId, _):
+            return "/activities/\(activityId)/reviews/\(reviewId)"
         }
     }
     
@@ -66,6 +70,9 @@ extension ProfileRouter: TargetType {
             
         case .getReviewDetail:
             return Header.merge(.apiKey, .auth, .accept)
+            
+        case .putReview:
+            return Header.merge(.apiKey, .auth, .content, .auth)
         }
     }
     
@@ -91,6 +98,9 @@ extension ProfileRouter: TargetType {
             
         case .getReviewDetail:
             return .get
+            
+        case .putReview:
+            return .put
         }
     }
     
@@ -116,6 +126,9 @@ extension ProfileRouter: TargetType {
             
         case .getReviewDetail:
             return nil
+            
+        case .putReview:
+            return nil
         }
     }
     
@@ -125,6 +138,9 @@ extension ProfileRouter: TargetType {
             return encoding(query)
             
         case .putProfileEdit(let query):
+            return encoding(query)
+            
+        case .putReview(_, _, let query):
             return encoding(query)
             
         default: return nil
