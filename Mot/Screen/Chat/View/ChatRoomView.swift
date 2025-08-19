@@ -47,28 +47,23 @@ struct ChatRoomView: View {
 // MARK: Chat Log View
 extension ChatRoomView {
     private func chattingView() -> some View {
-        let groupedByDate = Dictionary(grouping: store.state.chatList) { $0.createdDateText }
-        let sortedDates = groupedByDate.keys.sorted()
-
-        return ScrollView(showsIndicators: false) {
-            LazyVStack(spacing: 12) {
-                ForEach(sortedDates, id: \.self) { date in
-                    dateView(date)
-                    
-                    let logs = groupedByDate[date] ?? []
-                    let groupedBySenderTime = groupLogsBySenderAndTime(logs)
-
-                    ForEach(groupedBySenderTime, id: \.self) { group in
-                        if let first = group.first {
-                            if first.sender.userID == UserDefaultsManager.userID {
-                                myLogView(group)
-                            } else {
-                                partnerLogView(first.sender, items: group)
-                            }
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(store.state.chatList.enumerated()), id: \.0) { idx, item in
+                    switch item {
+                    case .date(let date):
+                        dateView(date)
+                            .padding(.vertical, 12)
+                    case .message(let chat):
+                        if chat.bySelf {
+                            myLogView(idx: idx, chat)
+                        } else {
+                            partnerLogView(idx: idx, chat)
                         }
                     }
                 }
             }
+            .frame(maxWidth: .infinity)
             .reverse()
         }
         .padding(.bottom, 8)
@@ -77,6 +72,40 @@ extension ChatRoomView {
         .overlay(alignment: .bottomTrailing) {
             selectedImageListView
         }
+    }
+    
+    private func isFirst(curIndex: Int, curItem: ChatLogModel) -> Bool {
+        let pre = curIndex > 0 ? store.state.chatList[curIndex - 1] : nil
+        
+        let isFirst: Bool = {
+            guard let pre = pre else { return true }
+            switch pre {
+            case .date:
+                return true // 이전 요소가 날짜 구분선이면 무조건 첫번째
+            case .message(let preChat):
+                // 이전 메시지와 현재 메세지 보낸 사람이 다르거나, 시간대가 다른 경우 true
+                return preChat.sender.userID != curItem.sender.userID || preChat.createdTimeText != curItem.createdTimeText
+            }
+        }()
+        
+        return isFirst
+    }
+    
+    private func isLast(curIndex: Int, curItem: ChatLogModel) -> Bool {
+        let next = curIndex < store.state.chatList.count - 1 ? store.state.chatList[curIndex + 1] : nil
+        
+        let isLast: Bool = {
+            guard let next = next else { return true }
+            switch next {
+            case .date:
+                return true // 다음 요소가 날짜 구분선이면 무조건 마지막
+            case .message(let nextChat):
+                // 다음 메세지와 현재 메세지 보낸 사람이 다르거나, 시간대가 다른 경우 true
+                return nextChat.sender.userID != curItem.sender.userID || nextChat.createdTimeText != curItem.createdTimeText
+            }
+        }()
+        
+        return isLast
     }
     
     private func dateView(_ date: String) -> some View {
@@ -91,24 +120,39 @@ extension ChatRoomView {
             }
     }
     
-    private func partnerLogView(_ sender: SenderModel, items: [ChatLogModel]) -> some View {
-        HStack(alignment: .top) {
-            profileImgView(sender.profileImage)
+    private func partnerLogView(idx: Int, _ item: ChatLogModel) -> some View {
+        let isFirst = isFirst(curIndex: idx, curItem: item)
+        let isLast = isLast(curIndex: idx, curItem: item)
+        
+        return HStack(alignment: .top, spacing: 4) {
+            if isFirst {
+                profileImgView(item.sender.profileImage)
+            } else {
+                Rectangle()
+                    .fill(.clear)
+                    .frame(width: 32)
+            }
             
-            VStack(alignment: .leading) {
-                Text(sender.nick)
-                    .font(.regularCaption1)
-                    .foregroundStyle(.gray75)
+            VStack(alignment: .leading, spacing: 2) {
+                if isFirst {
+                    Text(item.sender.nick)
+                        .font(.regularCaption1)
+                        .foregroundStyle(.gray75)
+                }
                 
-                bubbleView(items, isMine: false)
+                bubbleView(item, isMine: false, isLast: isLast)
             }
             
             Spacer()
         }
+        .padding(.top, isFirst ? 4: 0)
     }
     
-    private func myLogView(_ items: [ChatLogModel]) -> some View {
-        bubbleView(items, isMine: true)
+    private func myLogView(idx: Int, _ item: ChatLogModel) -> some View {
+        HStack {
+            Spacer()
+            bubbleView(item, isMine: true, isLast: isLast(curIndex: idx, curItem: item))
+        }
     }
     
     private func profileImgView(_ imgUrlString: String?) -> some View {
@@ -124,49 +168,39 @@ extension ChatRoomView {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
     
-    private func bubbleView(_ items: [ChatLogModel], isMine: Bool) -> some View {
-        LazyVStack(alignment: isMine ? .trailing : .leading, spacing: 6) {
-            ForEach(Array(items.enumerated()), id: \.0) { idx, item in
-                VStack(alignment: .trailing, spacing: 2) {
-                    imageView(item.files)
-                    
-                    HStack(alignment: .bottom) {
-                        if isMine { Spacer() }
-                        if isMine && idx == items.count - 1 {
-                            sendTimeView(item.createdTimeText)
-                        }
-                        
-                        Text(item.content)
-                            .id(item.chatID)
-                            .font(.mediumBody3)
-                            .foregroundStyle(.gray90)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 12)
-                            .background {
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(isMine ? .lightRosy : .gray15)
-                            }
-                        
-                        if !isMine && idx == items.count - 1 {
-                            sendTimeView(item.createdTimeText)
-                        }
-                        if !isMine { Spacer() }
-                    }
+    private func bubbleView(_ item: ChatLogModel, isMine: Bool, isLast: Bool) -> some View {
+        VStack(alignment: isMine ? .trailing : .leading, spacing: 2) {
+            imageView(item.files)
+                .padding(.vertical, item.files.isEmpty ? 0 : 2)
+            
+            HStack(alignment: .bottom, spacing: 4) {
+                if isMine && isLast {
+                    sendTimeView(item.createdTimeText)
                 }
-                .onAppear {
-                    if item == store.state.firstLog {
-                        store.send(.fetchHistory)
-                        print("🥑", Date(), "뿅")
+                
+                Text(item.content)
+                    .id(item.chatID)
+                    .font(.mediumBody3)
+                    .foregroundStyle(.gray90)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 12)
+                    .background {
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(isMine ? .lightRosy : .gray15)
                     }
-                    print("🥑", Date())
+                
+                if !isMine && isLast {
+                    sendTimeView(item.createdTimeText)
                 }
             }
+            .padding(.bottom, isLast ? 4 : 2)
         }
     }
     
     private func imageView(_ files: [String]) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             switch files.count {
+            case 0: EmptyView()
             case 1: singleImageView(files.first ?? "")
             default: multipleImageView(files)
             }

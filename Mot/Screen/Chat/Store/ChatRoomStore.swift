@@ -21,7 +21,7 @@ final class ChatRoomStore: MVIProtocol {
     
     struct State {
         var firstLog: ChatLogModel?
-        var chatList: [ChatLogModel] = []
+        var chatList: [ChatElement] = []
         var pendingMessage: [FailedSendData] = []
         var currentInput = ""
         var selectedImageList: [Data] = []
@@ -79,12 +79,15 @@ final class ChatRoomStore: MVIProtocol {
 extension ChatRoomStore {
     private func onAppear() {
         Task {
-            let history = repository.fetchChatLogs(roomId: roomId)
-            state.chatList = history
+            let preChatLog = repository.fetchChatLogs(roomId: roomId)
+            let preChatList = preChatLog.toChatElements()
+            let newChatLog = await fetchChatLog(preChatLog.last?.createdAt)
+            let newChatList = newChatLog.toChatElements()
             
-            nextId = history.count < 50 ? "0" : history.first?.chatID
-            state.firstLog = history.first
-            await fetchChatLog(history.last?.createdAt)
+            nextId = preChatLog.count < 50 ? "0" : preChatLog.first?.chatID
+            state.firstLog = preChatLog.first
+            state.chatList = preChatList.merged(with: newChatList)
+            
             openSocket()
         }
     }
@@ -99,26 +102,27 @@ extension ChatRoomStore {
         }
     }
     
-    private func fetchChatLog(_ next: String? = nil) async {
+    private func fetchChatLog(_ next: String? = nil) async -> [ChatLogModel] {
         do {
             let response = try await NetworkService.shared.fetchChatLog(roomId: roomId, next: next)
             let updateList = response.data.map { $0.toModel() }
             
-            state.chatList.append(contentsOf: updateList)
             repository.addChatLogs(updateList.map { $0.toDB() })
+            return updateList
         } catch {
             print(error)
         }
+        return []
     }
     
     private func fetchChatLogFromRealm() {
         if let next = nextId,
            next != "0" {
-            let history = repository.fetchChatLogs(roomId: roomId, next: next)
-            let _ = state.chatList.removeFirst()
+            let preChatLog = repository.fetchChatLogs(roomId: roomId, next: next)
+            let preChatList = preChatLog.toChatElements()
             
-            state.chatList.insert(contentsOf: history, at: 0)
-            nextId = history.count < 50 ? "0" : history.first?.chatID
+            nextId = preChatLog.count < 50 ? "0" : preChatLog.first?.chatID
+            state.chatList = preChatList.merged(with: state.chatList)
         }
     }
     
@@ -180,8 +184,9 @@ extension ChatRoomStore {
     
     private func updateChatLog(_ item: ChatLogModel) {
         repository.addChatLog(item.toDB())
-        state.chatList.append(item)
-        state.firstLog = state.chatList.first
+        
+        let newItem = [item].toChatElements()
+        state.chatList = state.chatList.merged(with: newItem)
     }
 }
 

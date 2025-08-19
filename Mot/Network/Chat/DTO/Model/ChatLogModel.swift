@@ -14,6 +14,9 @@ struct ChatLogModel: Hashable {
     let createdTimeText: String // 채팅 전송 시간
     let sender: SenderModel
     let files: [String]
+    var bySelf: Bool {
+        return sender.userID == UserDefaultsManager.userID
+    }
 }
 
 struct SenderModel: Hashable {
