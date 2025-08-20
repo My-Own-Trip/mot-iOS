@@ -26,6 +26,7 @@ struct ActivityDetailModel {
     let isKeep: Bool
     let schedule: [Schedule]
     let reservationList: [ReservationDate]
+    var reviewRate: String = ""
 }
 
 extension ActivityDetailModel {    

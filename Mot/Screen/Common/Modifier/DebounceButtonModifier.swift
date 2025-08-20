@@ -10,7 +10,7 @@ import SwiftUI
 struct DebouncedButtonModifier: ViewModifier {
     @State private var isDisabled = false
     let action: () -> Void
-    let debounceTime: TimeInterval = 3.0
+    let debounceTime: TimeInterval = 0.5
     
     func body(content: Content) -> some View {
         content

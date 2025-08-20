@@ -12,10 +12,10 @@ struct ActivityDetailView: View {
     @EnvironmentObject var tabBarState: TabBarState
     
     init(activityId: String) {
-        self.store.state.activityId = activityId
+        _store = StateObject(wrappedValue: ActivityDetailViewStore(activityId: activityId))
     }
     
-    @ObservedObject private var store: ActivityDetailViewStore = ActivityDetailViewStore()
+    @StateObject private var store: ActivityDetailViewStore
     
     var body: some View {
         VStack(spacing: 0) {
@@ -57,16 +57,15 @@ struct ActivityDetailView: View {
             }
         })
         .navigationBar(leading: {}) {
-            Button {
-                store.send(.keepActivity)
-            } label: {
-                Image(store.state.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 32, height: 32)
-                    .padding()
-                    .foregroundStyle(.white)
-            }
+            Image(store.state.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 32, height: 32)
+                .padding()
+                .foregroundStyle(.white)
+                .debounce {
+                    store.send(.keepActivity)
+                }
         }
         .toolbarRole(.editor)
     }
@@ -181,7 +180,7 @@ extension ActivityDetailView {
                         .resizable()
                         .frame(width: 20, height: 20)
                         .foregroundStyle(.rosyPop)
-                    Text("4.8")
+                    Text("\(item.reviewRate)")
                         .foregroundStyle(.gray90)
                         .font(.boldBody1)
                 }

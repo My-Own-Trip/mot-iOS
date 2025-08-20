@@ -16,7 +16,7 @@ struct HomeView: View {
                 .ignoresSafeArea()
             
             ScrollView(showsIndicators: false) {
-                ZStack {
+                ZStack(alignment: .topLeading) {
                     VStack(spacing: 0) {
                         filteringView
                             .padding(.top, 16)
@@ -27,6 +27,11 @@ struct HomeView: View {
                             .padding(.top)
                         activityListView()
                             .padding(.bottom, 80)
+                    }
+                    
+                    // 나라 토글 버튼 누르면 나라 필터링뷰 보이게
+                    if store.state.isOpenCountryList {
+                        countryFilterView()
                     }
                 }
             }
@@ -131,7 +136,11 @@ extension HomeView {
                 
                 HStack(spacing: spacing) {
                     ForEach(Array(zip(store.state.newActivityList.indices, store.state.newActivityList)), id: \.0) { index, item in
-                        newActivityCardView(item, isCurrent: index == store.state.currentActivityIndex)
+                        NavigationLink {
+                            LazyView(ActivityDetailView(activityId: item.activityID))
+                        } label: {
+                            newActivityCardView(item, isCurrent: index == store.state.currentActivityIndex)
+                        }
                     }
                 }
                 .frame(width: totalWidth)
@@ -221,7 +230,6 @@ extension HomeView {
                 .fill(.gray30.opacity(0.5))
             
         }
-        
     }
     
     private func carouselDragGesture(_ centerCardSize: CGFloat) -> some Gesture {
@@ -290,6 +298,25 @@ extension HomeView {
                 .scaleEffect(1.5)
         }
     }
+    
+    // MARK: CountryFilterView
+    private func countryFilterView() -> some View {
+        VStack(spacing: 8) {
+            ForEach(Country.allCases, id: \.self) { item in
+                if item != .none {
+                    Text(item.rawValue)
+                        .asBorderd(store.state.currentCountry == item)
+                        .debounce {
+                            store.send(.selectedCountry(item))
+                            store.send(.countryToggleBtnTapped)
+                        }
+                }
+            }
+        }
+        .padding(.top, 56)
+        .padding(.leading)
+        .animation(.easeInOut, value: store.state.isOpenCountryList)
+    }
 }
 
 // MARK: ActivityCellView
@@ -317,7 +344,7 @@ struct ActivityCellView: View {
     // MARK: TapView
     private func tapView(_ item: ActivityModel) -> some View {
         NavigationLink {
-            ActivityDetailView(activityId: item.activityID)
+            LazyView(ActivityDetailView(activityId: item.activityID))
         } label: {
             VStack {
                 cellTitleView(item)
@@ -353,15 +380,14 @@ struct ActivityCellView: View {
             VStack(alignment: .leading) {
                 HStack {
                     // 좋아요 버튼
-                    Button {
-                        keepButtonAction()
-                    } label: {
-                        Image(item.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
-                            .renderingMode(.template)
-                            .resizable()
-                            .frame(width: 24, height: 24, alignment: .topLeading)
-                            .foregroundStyle(.white)
-                    }
+                    Image(item.isKeep ? ImgName.Button.heartFill.rawValue : ImgName.Button.heartEmpty.rawValue)
+                        .renderingMode(.template)
+                        .resizable()
+                        .frame(width: 24, height: 24, alignment: .topLeading)
+                        .foregroundStyle(.white)
+                        .debounce {
+                            keepButtonAction()
+                        }
                     
                     Spacer()
                     // 위치 정보

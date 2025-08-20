@@ -10,6 +10,10 @@ import Foundation
 final class ActivityDetailViewStore: MVIProtocol {
     @Published var state = State.init()
     
+    init(activityId: String) {
+        state.activityId = activityId
+    }
+    
     struct State {
         var item: ActivityDetailModel = .init(id: "", title: "", desc: "", country: "", thumbnails: [], longitude: 0, latitude: 0, originalPrice: 0, priceFinal: 0, pointReward: 0, totalOrderCnt: 0, minHeight: 0, minAge: 0, maxParticipants: 0, keepCount: 0, isKeep: false, schedule: [], reservationList: [])
         var dateList: [(original: String, formatted: String)] = [] // 예약 가능한 날짜 모음
@@ -27,6 +31,7 @@ final class ActivityDetailViewStore: MVIProtocol {
         var paymentItem = PaymentItem(merchantId: "", ProductName: "", amount: 0) // 결제할 때 사용하는 데이터
         var paymentViewAppear = false // 결제뷰 보이게 안 보이게
         var impUID = "" // 결제 후 받아오는 코드
+        var rating = "" // 별점
     }
     
     enum Intent {
@@ -56,6 +61,9 @@ final class ActivityDetailViewStore: MVIProtocol {
                     
                     state.thumbList = result.thumbnails.map { $0.thumbURL }
                     state.thumbExtList = result.thumbnails.map { $0.isVideo }
+                    
+                    let rateResult = try await NetworkService.shared.fetchReviewRate(activityId: state.activityId)
+                    state.item.reviewRate = rateResult.rateString
                 } catch {
                     print(error.localizedDescription)
                 }
