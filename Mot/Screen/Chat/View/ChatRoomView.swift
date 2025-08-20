@@ -49,7 +49,7 @@ extension ChatRoomView {
     private func chattingView() -> some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0) {
-                ForEach(Array(store.state.chatList.enumerated()), id: \.0) { idx, item in
+                ForEach(Array(store.state.chatList.reversed().enumerated()), id: \.0) { idx, item in
                     switch item {
                     case .date(let date):
                         dateView(date)
@@ -62,9 +62,9 @@ extension ChatRoomView {
                         }
                     }
                 }
+                .reverse()
             }
             .frame(maxWidth: .infinity)
-            .reverse()
         }
         .padding(.bottom, 8)
         .padding(.horizontal)
@@ -194,6 +194,11 @@ extension ChatRoomView {
                 }
             }
             .padding(.bottom, isLast ? 4 : 2)
+        }
+        .onAppear {
+            if store.state.firstLog == item {
+                store.send(.fetchHistory)
+            }
         }
     }
     

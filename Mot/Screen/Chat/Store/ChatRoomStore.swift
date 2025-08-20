@@ -116,6 +116,7 @@ extension ChatRoomStore {
     }
     
     private func fetchChatLogFromRealm() {
+        print(nextId)
         if let next = nextId,
            next != "0" {
             let preChatLog = repository.fetchChatLogs(roomId: roomId, next: next)
