@@ -165,23 +165,27 @@ extension CommunityView {
     private var postListView: some View {
         LazyVStack {
             ForEach(store.state.locationPostList, id: \.self) { item in
-                VStack {
-                    postHeaderView(item)
-                    
-                    postImageListView(item.files)
-                        .padding(.vertical, 12)
-                    
-                    postContentView(item)
-                        .padding(.bottom, 20)
-                    
-                    Divider()
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .onAppear {
-                    guard item == store.state.locationPostList.last else { return }
-                    
-                    store.send(.updatePostList)
+                NavigationLink {
+                    LazyView(CommunityDetailView())
+                } label: {
+                    VStack {
+                        postHeaderView(item)
+                        
+                        postImageListView(item.files)
+                            .padding(.vertical, 12)
+                        
+                        postContentView(item)
+                            .padding(.bottom, 20)
+                        
+                        Divider()
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .onAppear {
+                        guard item == store.state.locationPostList.last else { return }
+                        
+                        store.send(.updatePostList)
+                    }
                 }
             }
         }
