@@ -8,10 +8,10 @@
 import SwiftUI
 
 struct SearchBar: View {
-    private var searchType: SearchPlaeholder
+    private var searchType: SearchBarType
     @Binding var text: String
     
-    init(searchType: SearchPlaeholder, text: Binding<String>) {
+    init(searchType: SearchBarType, text: Binding<String>) {
         self.searchType = searchType
         self._text = text
     }
@@ -36,7 +36,7 @@ struct SearchBar: View {
                     .frame(width: 20, height: 20)
                 
                 TextField(text: $text) {
-                    Text(searchType.rawValue)
+                    Text(searchType.placeholder)
                         .font(.mediumBody2)
                         .foregroundStyle(.gray75)
                 }
@@ -46,6 +46,6 @@ struct SearchBar: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
-        .background(.white)
+        .background(searchType.bgColor)
     }
 }
