@@ -1,22 +1,20 @@
 //
-//  ReviewContentQuery.swift
+//  UpdateReviewQuery.swift
 //  Mot
 //
-//  Created by 김정윤 on 8/14/25.
+//  Created by 김정윤 on 8/18/25.
 //
 
 import Foundation
 
-struct ReviewContentQuery: Codable {
+struct UpdateReviewQuery: Codable {
     let content: String
     let rating: Int
-    let reviewImageURLs: [String]
-    let orderCode: String
-    
+    let reviewImageURLs: [String?]
+   
     enum CodingKeys: String, CodingKey {
         case content
         case rating
         case reviewImageURLs = "review_image_urls"
-        case orderCode = "order_code"
     }
 }

@@ -11,10 +11,13 @@ import Alamofire
 enum ProfileRouter {
     case getMyProfile
     case getMyOrders
-    case postReviewImage(query: ReviewQuery, data: Data)
-    case postReviewContent(activityId: String, query: ReviewContentQuery)
+    case postReviewImage(query: ReviewImageQuery, data: Data)
+    case postReviewContent(activityId: String, query: CreateReviewQuery)
     case postProfileImage(userId: String, data: Data)
     case putProfileEdit(query: ProfileEditQuery)
+    case getReviewDetail(query: ReviewDetailQuery)
+    case putReview(activityId: String, reviewId: String, query: UpdateReviewQuery)
+    case deleteReview(activityId: String, reviewId: String)
 }
 
 extension ProfileRouter: TargetType {
@@ -37,6 +40,15 @@ extension ProfileRouter: TargetType {
             
         case .putProfileEdit:
             return "/users/me/profile"
+            
+        case .getReviewDetail(let query):
+            return "/activities/\(query.activityId)/reviews/\(query.reviewId)"
+            
+        case .putReview(let activityId, let reviewId, _):
+            return "/activities/\(activityId)/reviews/\(reviewId)"
+            
+        case .deleteReview(let activityId, let reviewId):
+            return "/activities/\(activityId)/reviews/\(reviewId)"
         }
     }
     
@@ -58,6 +70,15 @@ extension ProfileRouter: TargetType {
             return Header.merge(.apiKey, .auth, .multipart)
             
         case .putProfileEdit:
+            return Header.merge(.apiKey, .auth, .content, .auth)
+            
+        case .getReviewDetail:
+            return Header.merge(.apiKey, .auth, .accept)
+            
+        case .putReview:
+            return Header.merge(.apiKey, .auth, .content, .auth)
+            
+        case .deleteReview:
             return Header.merge(.apiKey, .auth, .content, .auth)
         }
     }
@@ -81,6 +102,15 @@ extension ProfileRouter: TargetType {
             
         case .putProfileEdit:
             return .put
+            
+        case .getReviewDetail:
+            return .get
+            
+        case .putReview:
+            return .put
+            
+        case .deleteReview:
+            return .delete
         }
     }
     
@@ -103,6 +133,15 @@ extension ProfileRouter: TargetType {
             
         case .putProfileEdit:
             return nil
+            
+        case .getReviewDetail:
+            return nil
+            
+        case .putReview:
+            return nil
+            
+        case .deleteReview:
+            return nil
         }
     }
     
@@ -112,6 +151,9 @@ extension ProfileRouter: TargetType {
             return encoding(query)
             
         case .putProfileEdit(let query):
+            return encoding(query)
+            
+        case .putReview(_, _, let query):
             return encoding(query)
             
         default: return nil
