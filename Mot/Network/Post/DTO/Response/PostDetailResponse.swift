@@ -7,6 +7,25 @@
 
 import Foundation
 
+extension PostDetailResponse {
+    func toPostDetailModel() -> PostDetailModel {
+        return .init(postId: self.postID,
+                     title: self.title,
+                     content: self.content,
+                     category: Category(rawValue: self.category) ?? .none,
+                     country: Country(rawValue: self.country) ?? .none,
+                     activityId: self.activity.id,
+                     activityTitle: self.activity.title,
+                     isLike: self.isLike,
+                     longitude: self.geolocation.longitude,
+                     latitude: self.geolocation.latitude,
+                     files: self.files.map { $0.thumbURL },
+                     userID: self.creator.userID,
+                     nick: self.creator.nick,
+                     profileImage: self.creator.profileImage,
+                     createdAt: self.createdAt)
+    }
+}
 struct PostDetailResponse: Decodable {
     let postID: String
     let country: String
@@ -52,6 +71,18 @@ struct Comment: Decodable {
     }
 }
 
+extension Comment {
+    func toCommentModel() -> CommentModel {
+        return .init(commentId: self.commentID,
+                     content: self.content,
+                     createdAt: self.createdAt,
+                     userId: self.creator.userID,
+                     nick: self.creator.nick,
+                     profileImage: self.creator.profileImage?.thumbURL,
+                     replies: self.replies.map { $0.toReplyModel() })
+    }
+}
+
 struct Reply: Decodable {
     let commentID: String
     let content: String
@@ -61,6 +92,17 @@ struct Reply: Decodable {
     enum CodingKeys: String, CodingKey {
         case commentID = "comment_id"
         case content, createdAt, creator
+    }
+}
+
+extension Reply {
+    func toReplyModel() -> ReplyModel {
+        return .init(commentId: self.commentID,
+                     content: self.content,
+                     createdAt: self.createdAt,
+                     userId: self.creator.userID,
+                     nick: self.creator.nick,
+                     profileImage: self.creator.profileImage?.thumbURL)
     }
 }
 
