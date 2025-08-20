@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CommunityView: View {
-    @ObservedObject private var store = CommunityStore()
+    @StateObject private var store = CommunityStore()
     
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -166,7 +166,7 @@ extension CommunityView {
         LazyVStack {
             ForEach(store.state.locationPostList, id: \.self) { item in
                 NavigationLink {
-                    LazyView(CommunityDetailView())
+                    LazyView(CommunityDetailView(postId: item.postId))
                 } label: {
                     VStack {
                         postHeaderView(item)
@@ -297,36 +297,11 @@ extension CommunityView {
                 .foregroundStyle(.gray60)
             
             HStack(spacing: 10) {
-                postTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
-                postTagView(item.activityTitle)
+                PostTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
+                PostTagView(item.activityTitle)
                 Spacer()
             }
             
-        }
-    }
-    
-    private func postTagView(_ title: String, _ image: String? = nil) -> some View {
-        HStack(spacing: 4) {
-            if let image {
-                Image(image)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 12, height: 12)
-                    .foregroundStyle(.rosyPink)
-            }
-            
-            Text(title)
-                .font(.semiboldCaption1)
-                .foregroundStyle(.rosyPink)
-                .lineLimit(1)
-        }
-        .padding(.vertical, 2)
-        .padding(.horizontal, 7)
-        .background(.gray15)
-        .frame(height: 20)
-        .overlay {
-            RoundedRectangle(cornerRadius: 4)
-                .stroke(Color.lightRosy, lineWidth: 1)
         }
     }
 }
