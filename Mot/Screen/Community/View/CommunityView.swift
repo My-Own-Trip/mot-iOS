@@ -169,7 +169,11 @@ extension CommunityView {
                     LazyView(CommunityDetailView(postId: item.postId))
                 } label: {
                     VStack {
-                        postHeaderView(item)
+                        UserContentView(profileImageURL: item.profileImage?.thumbURL,
+                                        nickname: item.nick, createdAt: item.createdAt,
+                                        isLike: item.isLike, buttonType: .postMain) {
+                            store.send(.postScrapBtnTapped(item))
+                        }
                         
                         postImageListView(item.files)
                             .padding(.vertical, 12)
@@ -189,45 +193,6 @@ extension CommunityView {
                 }
             }
         }
-    }
-    
-    private func postHeaderView(_ item: LocationPostModel) -> some View {
-        HStack(alignment: .center, spacing: 1) {
-            if let profileImgString = item.profileImage {
-                CustomKFImage(url: profileImgString.thumbURL)
-                    .frame(width: 32, height: 32)
-                    .clipShape(Circle())
-            } else {
-                Circle()
-                    .fill(.gray30)
-                    .frame(width: 32, height: 32)
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.nick)
-                    .font(.semiboldCaption1)
-                    .foregroundStyle(.gray90)
-                
-                Text(item.createdAt)
-                    .font(.mediumCaption2)
-                    .foregroundStyle(.gray60)
-            }
-            .padding(.vertical, 1)
-            .padding(.leading, 8)
-            
-            Spacer()
-            
-            Button {
-                store.send(.postScrapBtnTapped(item))
-            } label: {
-                Image((item.isLike ? ImgName.Button.scrapFill : ImgName.Button.scrapEmpty).rawValue)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 20, height: 20)
-                    .foregroundStyle(item.isLike ? .yellowGold : .gray60)
-            }
-        }
-        .padding(.leading, 2)
     }
     
     private func postImageListView(_ files: [String]) -> some View {
