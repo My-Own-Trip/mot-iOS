@@ -248,46 +248,12 @@ extension ProfileView {
                       button: TitleButton.sortOrder(store.state.orderSortType)) {
                 store.send(.sortOrder)
             }
-            searchBarView()
-        }
-    }
-    
-    // MARK: SearchBarView
-    private func searchBarView() -> some View {
-        ZStack {
-            Capsule()
-                .fill(.white)
-                .frame(height: 44)
-                .overlay {
-                    Capsule()
-                        .stroke(lineWidth: 1)
-                        .foregroundStyle(.rosyPink)
+
+            SearchBar(searchType: .profile, text: $store.state.searchKeyword)
+                .onChange(of: store.state.searchKeyword) { newValue in
+                    store.send(.search(newValue))
                 }
-                .clipShape(Capsule())
-            
-            HStack {
-                Image(ImgName.NavigationBar.search.rawValue)
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(.deepRosy)
-                    .frame(width: 20, height: 20)
-                
-                TextField(text: Binding(get: { store.state.searchKeyword },
-                                        set: { store.send(.typing($0)) })) {
-                    Text("내 액티빅티를 검색해보세요")
-                        .font(.mediumBody2)
-                        .foregroundStyle(.gray75)
-                }
-                                        .font(.mediumBody2)
-                                        .onChange(of: store.state.searchKeyword) { newValue in
-                                            store.send(.search(newValue))
-                                        }
-            }
-            .padding(.horizontal)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
-        .background(.white)
     }
     
     // MARK: MyActivityCellView
