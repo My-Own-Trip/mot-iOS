@@ -50,19 +50,18 @@ extension CommunityRouter: TargetType {
         case .postList:
             return nil
         case .updatePostLike(_, let request):
-            do {
-                let encoder = JSONEncoder()
-                let bodyData = try encoder.encode(request)
-                return bodyData
-            } catch {
-                return nil
-            }
+            return encoding(request)
         case .postDetail:
             return nil
         }
     }
     
     var header: [String: String] {
-        return Header.merge(.apiKey, .auth, .accept)
+        switch self {
+        case .updatePostLike:
+            return Header.merge(.apiKey, .auth, .accept, .content)
+        default:
+            return Header.merge(.apiKey, .auth, .accept)
+        }
     }
 }
