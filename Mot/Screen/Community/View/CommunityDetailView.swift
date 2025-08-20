@@ -9,18 +9,22 @@ import SwiftUI
 
 struct CommunityDetailView: View {
     @EnvironmentObject var tabBarState: TabBarState
-    @State private var selectIdx = 0
-    @State private var comment = ""
     @FocusState private var isFocused: Bool
+    @StateObject private var store: CommunityDetailStore
+    
+    init(postId: String) {
+        _store = StateObject(wrappedValue: CommunityDetailStore(postId: postId))
+    }
     
     var body: some View {
         ZStack(alignment: .bottom) {
             communityContentView()
             commentView()
-            
-                    }
+        }
         .background(.gray15)
-        .navigationBar(leading: {}) {
+        .toolbarRole(.editor)
+        .navigationTitle("게시물")
+        .navigationBar(leading: { }, trailing: {
             Image(ImgName.Button.scrapEmpty.rawValue)
                 .renderingMode(.template)
                 .resizable()
@@ -29,11 +33,10 @@ struct CommunityDetailView: View {
                 .debounce {
                     print("scrap")
                 }
-        }
-        .toolbarRole(.editor)
-        .navigationTitle("게시물")
+        })
         .onAppear {
             tabBarState.isHidden = true
+            store.send(.viewOnAppear)
         }
         .onDisappear {
             tabBarState.isHidden = false
@@ -44,34 +47,63 @@ struct CommunityDetailView: View {
 extension CommunityDetailView {
     // MARK: CommunityContentView
     private func communityContentView() -> some View {
-        ScrollView {
+        let item = store.state.postDetail
+        
+        return ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                textView("제목입니둥", isTitle: true)
+                UserContentView(profileImageURL: item.profileImage?.thumbURL,
+                                nickname: item.nick, createdAt: item.createdAt, buttonType: .postDetail)
+                .padding(.horizontal, 20)
                 
-                TabView(selection: $selectIdx) {
-                    ForEach(0..<3) { idx in
-                        Image(systemName: "star.fill")
-                            .resizable()
-                            .background(.rosyPink)
-                    }
-                }
-                .frame(height: UIScreen.main.bounds.width)
-                .tabViewStyle(.page)
+                textView(store.state.postDetail.title, isTitle: true)
                 
-                textView("fdmfaldmfaklfmalkdmfaklmflklkfalkfmaklfmdlakmfdlakmfalkmdflkamdfkladklfamdklfmalkdsmfakldmfkl", isTitle: false)
+                postImageView()
+                
+                textView(store.state.postDetail.content, isTitle: false)
+                
+                tagView()
                 
                 commentTitleView()
+                commentListView()
             }
         }
-        .padding(.vertical, 20)
         .scrollDismissesKeyboard(.immediately)
     }
     
+    // MARK: PostImageView
+    private func postImageView() -> some View {
+        TabView(selection: $store.state.selectedTabIdx) {
+            ForEach(Array(store.state.postDetail.files.enumerated()), id: \.offset) { idx, item in
+                if store.state.thumbExtList[idx].isVideo {
+                    CustomVideoView(videoURL: item,
+                                    isPlaying: Binding(get: { store.state.isPlaying },
+                                                       set: { store.send(.toggleVideo($0)) }))
+                        .overlay {
+                            if !store.state.isPlaying {
+                                Button {
+                                    store.send(.playVideo)
+                                } label: {
+                                    Image(ImgName.Button.playButton.rawValue)
+                                        .resizable()
+                                        .frame(width: 48, height: 48)
+                                }
+                            }
+                        }
+                } else {
+                    CustomKFImage(url: item)
+                }
+            }
+        }
+        .frame(height: UIScreen.main.bounds.width)
+        .tabViewStyle(.page)
+    }
+
+    // MARK: CommentTitleView
     private func commentTitleView() -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Divider()
                 .foregroundStyle(.gray60)
-            Text("댓글")
+            Text(store.state.commentCntString)
                 .font(.boldBody2)
                 .foregroundStyle(.gray90)
                 .padding(.horizontal, 20)
@@ -81,7 +113,7 @@ extension CommunityDetailView {
     // MARK: TextView
     private func textView(_ text: String, isTitle: Bool) -> some View {
         Text(text)
-            .font(isTitle ? .boldBody1 : .mediumBody1)
+            .font(isTitle ? .boldBody1 : .mediumBody2)
             .foregroundStyle(isTitle ? .black : .gray90)
             .lineLimit(nil)
             .lineSpacing(5)
@@ -89,26 +121,107 @@ extension CommunityDetailView {
             .padding(.horizontal, 20)
     }
     
+    // MARK: TagView
+    private func tagView() -> some View {
+        HStack {
+            if !store.state.postDetail.country.rawValue.isEmpty {
+                PostTagView(store.state.postDetail.country.rawValue, ImgName.Icon.location.rawValue)
+            }
+            PostTagView(store.state.postDetail.activityTitle)
+        }
+        .padding(.horizontal, 20)
+    }
+    
     // MARK: CommentView
     private func commentView() -> some View {
-         HStack(alignment: .bottom, spacing: 8) {
-                 ZStack {
-                     GrowingTextField(placeholder: "댓글을 입력해보세요 :D", text: $comment)
-                 }
-                 
-                 Button {
-                     print("tapped")
-                 } label: {
-                     Image(systemName: "paperplane.fill")
-                         .renderingMode(.template)
-                         .resizable()
-                         .frame(width: 24, height: 24)
-                         .foregroundStyle(.rosyPink)
-                 }
-                 .offset(y: -8)
-         }
-         .padding(.horizontal)
-         .padding(.vertical, 8)
-         .background(.white)
+        TextInputView(placeholder: "댓글을 입력해보세요 :D",
+                      text: $store.state.comment,
+                      isEnable: store.state.isEnable) {
+            print("tapped")
+        }
+        .background(.white)
+    }
+    
+    // MARK: CommentListView
+    private func commentListView() -> some View {
+        let item = store.state.postDetail
+        
+        return VStack(alignment: .leading, spacing: 16) {
+            ForEach(item.comments, id: \.self) { item in
+                commentCellView(item)
+                if !item.replies.isEmpty {
+                    replyListView(item.replies)
+                }
+            }
+        }
+        .padding(.bottom, 80)
+    }
+    
+    // MARK: commentCellView
+    private func commentCellView(_ item: CommentModel) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            PostUserProfileImageView(item.profileImage)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    Text(item.nick)
+                        .font(.semiboldCaption1)
+                        .foregroundStyle(.gray90)
+                    
+                    Text(item.createdAt)
+                        .font(.mediumCaption2)
+                        .foregroundStyle(.gray60)
+                }
+                
+                Text(item.content)
+                    .font(.mediumCaption1)
+                    .foregroundStyle(.gray90)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                
+                Button {
+                    print("답글 달기", store.state.postDetail.postId, item.commentId)
+                } label: {
+                    Text("답글 달기")
+                        .font(.mediumCaption2)
+                        .foregroundStyle(.gray60)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+    
+    // MARK: ReplyListView
+    private func replyListView(_ list: [ReplyModel]) -> some View {
+        ForEach(list, id: \.self) { item in
+            replyCellView(item)
+        }
+    }
+    
+    // MARK: ReplyCellView
+    private func replyCellView(_ item: ReplyModel) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            PostUserProfileImageView(item.profileImage)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 4) {
+                    Text(item.nick)
+                        .font(.semiboldCaption1)
+                        .foregroundStyle(.gray90)
+                    
+                    Text(item.createdAt)
+                        .font(.mediumCaption2)
+                        .foregroundStyle(.gray60)
+                }
+                
+                Text(item.content)
+                    .font(.mediumCaption1)
+                    .foregroundStyle(.gray90)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.leading, 56)
+        .padding(.trailing, 20)
     }
 }
