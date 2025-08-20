@@ -155,21 +155,18 @@ extension ChatRoomStore {
     private func resendMessage(_ data: FailedSendData) {
         Task {
             do {
-                let response: ChatMessageResponse
-                
                 switch data {
                 case .upload(_, let dataFiles):
                     let uploadResponse = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: dataFiles)
                     let request = ChatMessageRequest(content: nil, files: uploadResponse.files)
-                    response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
+                    let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                     
                 case .send(let message, let files):
                     let request = ChatMessageRequest(content: message, files: files)
-                    response = try await NetworkService.shared.sendMessage(roomId: roomId, request)
+                    let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                 }
                 
                 state.pendingMessage = state.pendingMessage.filter { $0 != data }
-                updateChatLog(response.toModel())
             } catch {
                 state.pendingMessage = state.pendingMessage.filter { $0 != data }
                 state.pendingMessage.append(data)
@@ -192,7 +189,7 @@ extension ChatRoomStore {
 }
 
 extension ChatRoomStore {
-    enum FailedSendData: Equatable {
+    enum FailedSendData: Hashable {
         case upload(String, [Data])
         case send(String, [String])
     }

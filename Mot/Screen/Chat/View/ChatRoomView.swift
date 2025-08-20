@@ -49,6 +49,9 @@ extension ChatRoomView {
     private func chattingView() -> some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0) {
+                faliureMessageView()
+                    .reverse()
+                
                 ForEach(Array(store.state.chatList.reversed().enumerated()), id: \.0) { idx, item in
                     switch item {
                     case .date(let date):
@@ -140,7 +143,7 @@ extension ChatRoomView {
                         .foregroundStyle(.gray75)
                 }
                 
-                bubbleView(item, isMine: false, isLast: isLast)
+                logView(item, isMine: false, isLast: isLast)
             }
             
             Spacer()
@@ -151,43 +154,23 @@ extension ChatRoomView {
     private func myLogView(idx: Int, _ item: ChatLogModel) -> some View {
         HStack {
             Spacer()
-            bubbleView(item, isMine: true, isLast: isLast(curIndex: idx, curItem: item))
+            logView(item, isMine: true, isLast: isLast(curIndex: idx, curItem: item))
         }
     }
     
-    private func profileImgView(_ imgUrlString: String?) -> some View {
-        Group {
-            if let imgUrlString {
-                CustomKFImage(url: imgUrlString.thumbURL)
-            } else {
-                Rectangle()
-                    .fill(.gray30)
-            }
-        }
-        .frame(width: 32, height: 32)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-    
-    private func bubbleView(_ item: ChatLogModel, isMine: Bool, isLast: Bool) -> some View {
+    private func logView(_ item: ChatLogModel, isMine: Bool, isLast: Bool) -> some  View {
         VStack(alignment: isMine ? .trailing : .leading, spacing: 2) {
-            imageView(item.files)
-                .padding(.vertical, item.files.isEmpty ? 0 : 2)
+            imageView(item.files) { urlString in
+                AnyView(CustomKFImage(url: urlString.thumbURL))
+            }
+            .padding(.vertical, item.files.isEmpty ? 0 : 2)
             
             HStack(alignment: .bottom, spacing: 4) {
                 if isMine && isLast {
                     sendTimeView(item.createdTimeText)
                 }
                 
-                Text(item.content)
-                    .id(item.chatID)
-                    .font(.mediumBody3)
-                    .foregroundStyle(.gray90)
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 12)
-                    .background {
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(isMine ? .lightRosy : .gray15)
-                    }
+                bubbleView(item.content, isMine: isMine)
                 
                 if !isMine && isLast {
                     sendTimeView(item.createdTimeText)
@@ -202,51 +185,16 @@ extension ChatRoomView {
         }
     }
     
-    private func imageView(_ files: [String]) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            switch files.count {
-            case 0: EmptyView()
-            case 1: singleImageView(files.first ?? "")
-            default: multipleImageView(files)
+    private func bubbleView(_ message: String, isMine: Bool, isFailed: Bool = false) -> some View {
+        Text(message)
+            .font(.mediumBody3)
+            .foregroundStyle(isFailed ? .gray75 : .gray90)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .background {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isMine ? .lightRosy : .gray15)
             }
-        }
-        .frame(maxWidth: UIScreen.main.bounds.width * 0.7)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(radius: 0.2)
-    }
-    
-    private func singleImageView(_ imgUrlString: String) -> some View {
-        return CustomKFImage(url: imgUrlString.thumbURL)
-            .scaledToFit()
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-    
-    private func multipleImageView(_ files: [String]) -> some View {
-        let maxWidth = UIScreen.main.bounds.width * 0.7
-        let firstRowCount = files.count > 3 ? 2 : files.count
-        let secondRowCount = max(0, files.count - firstRowCount)
-        let firstRowWidth = maxWidth / CGFloat(firstRowCount) - 2
-        let secondRowWidth = secondRowCount > 0 ? maxWidth / CGFloat(secondRowCount) - 2 : 0
-        
-        return Group {
-            HStack(spacing: 2) {
-                ForEach(Array(files.prefix(firstRowCount)), id: \.self) { image in
-                    CustomKFImage(url: image.thumbURL)
-                        .scaledToFill()
-                        .frame(width: firstRowWidth, height: 80)
-                        .clipShape(RoundedRectangle(cornerRadius: 2))
-                }
-            }
-            
-            HStack(spacing: 2) {
-                ForEach(Array(files.dropFirst(firstRowCount)), id: \.self) { image in
-                    CustomKFImage(url: image.thumbURL)
-                        .scaledToFill()
-                        .frame(width: secondRowWidth, height: 80)
-                        .clipShape(RoundedRectangle(cornerRadius: 2))
-                }
-            }
-        }
     }
     
     private func sendTimeView(_ time: String) -> some View {
@@ -367,6 +315,110 @@ extension ChatRoomView {
                 }
                 
                 store.send(.addImage(newImgDataList))
+            }
+        }
+    }
+    
+    private func faliureMessageView() -> some View {
+        VStack(spacing: 2) {
+            ForEach(store.state.pendingMessage, id: \.self) { item in
+                Button {
+                    store.send(.resendMessage(item))
+                } label: {
+                    switch item {
+                    case .send(let message, let stringFiles):
+                        imageView(stringFiles) { urlString in
+                            AnyView(CustomKFImage(url: urlString.thumbURL))
+                        }
+                        pendingMessageTextView(message)
+                    case .upload(let message, let dataFiles):
+                        imageView(dataFiles) { imgData in
+                            AnyView(Image(imgData))
+                        }
+                        pendingMessageTextView(message)
+                    }
+                }
+            }
+        }
+    }
+    
+    private func pendingMessageTextView(_ message: String) -> some View {
+        HStack {
+            Spacer()
+            
+            Image(systemName: "arrow.clockwise")
+                .resizable()
+                .scaledToFill()
+                .frame(width: 12, height: 12)
+                .foregroundStyle(.gray60)
+            
+            bubbleView(message, isMine: true, isFailed: true)
+        }
+    }
+}
+
+// MARK: Image View
+extension ChatRoomView {
+    private func profileImgView(_ imgUrlString: String?) -> some View {
+        Group {
+            if let imgUrlString {
+                CustomKFImage(url: imgUrlString.thumbURL)
+            } else {
+                Rectangle()
+                    .fill(.gray30)
+            }
+        }
+        .frame(width: 32, height: 32)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    
+    private func imageView<T: Hashable>(_ files: [T], content: @escaping (T) -> AnyView) -> some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            switch files.count {
+            case 0:
+                EmptyView()
+            case 1:
+                content(files.first!)
+                    .scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+            default:
+                multipleImageView(files, content: content)
+            }
+        }
+        .frame(maxWidth: UIScreen.main.bounds.width * 0.7)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .shadow(radius: 0.2)
+    }
+
+    private func singleImageView<T>(_ item: T, content: @escaping (T) -> AnyView) -> some View {
+        content(item)
+            .scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+    
+    private func multipleImageView<T: Hashable>(_ files: [T], content: @escaping (T) -> AnyView) -> some View {
+        let maxWidth = UIScreen.main.bounds.width * 0.7
+        let firstRowCount = files.count > 3 ? 2 : files.count
+        let secondRowCount = max(0, files.count - firstRowCount)
+        let firstRowWidth = maxWidth / CGFloat(firstRowCount) - 2
+        let secondRowWidth = secondRowCount > 0 ? maxWidth / CGFloat(secondRowCount) - 2 : 0
+
+        return Group {
+            HStack(spacing: 2) {
+                ForEach(Array(files.prefix(firstRowCount)), id: \.self) { item in
+                    content(item)
+                        .scaledToFill()
+                        .frame(width: firstRowWidth, height: 80)
+                        .clipShape(RoundedRectangle(cornerRadius: 2))
+                }
+            }
+            HStack(spacing: 2) {
+                ForEach(Array(files.dropFirst(firstRowCount)), id: \.self) { item in
+                    content(item)
+                        .scaledToFill()
+                        .frame(width: secondRowWidth, height: 80)
+                        .clipShape(RoundedRectangle(cornerRadius: 2))
+                }
             }
         }
     }
