@@ -15,6 +15,7 @@ struct PostDetailModel {
     let country: Country
     let activityId: String
     let activityTitle: String
+    let comments: [CommentModel]
     var isLike: Bool
     let longitude, latitude: Double
     let files: [URL?]

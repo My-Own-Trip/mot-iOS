@@ -16,6 +16,7 @@ extension PostDetailResponse {
                      country: Country(rawValue: self.country) ?? .none,
                      activityId: self.activity.id,
                      activityTitle: self.activity.title,
+                     comments: self.comments.map { $0.toCommentModel() },
                      isLike: self.isLike,
                      longitude: self.geolocation.longitude,
                      latitude: self.geolocation.latitude,
