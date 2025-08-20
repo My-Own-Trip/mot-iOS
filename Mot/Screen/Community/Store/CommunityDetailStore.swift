@@ -31,6 +31,7 @@ final class CommunityDetailStore: MVIProtocol {
         case viewOnAppear
         case playVideo
         case toggleVideo(Bool)
+        case likePost
     }
     
     func send(_ intent: Intent) {
@@ -54,6 +55,20 @@ final class CommunityDetailStore: MVIProtocol {
             
         case .toggleVideo(let status):
             state.isPlaying = status
+            
+        case .likePost:
+            let id = state.postDetail.postId
+            let likeStatus = !state.postDetail.isLike
+            
+            Task {
+                do {
+                    let query = UpdatePostLikeRequest(likeStatus: likeStatus)
+                    let result = try await NetworkService.shared.updatePostLike(id: id, request: query).likeStatus
+                    state.postDetail.isLike = result
+                } catch {
+                    print(error)
+                }
+            }
         }
     }
 }

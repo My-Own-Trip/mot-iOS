@@ -25,13 +25,14 @@ struct CommunityDetailView: View {
         .toolbarRole(.editor)
         .navigationTitle("게시물")
         .navigationBar(leading: { }, trailing: {
-            Image(ImgName.Button.scrapEmpty.rawValue)
+            let isLike = store.state.postDetail.isLike
+            Image(isLike ? ImgName.Button.scrapFill.rawValue : ImgName.Button.scrapEmpty.rawValue)
                 .renderingMode(.template)
                 .resizable()
                 .frame(width: 24, height: 24)
-                .foregroundStyle(.gray60)
+                .foregroundStyle(isLike ? .yellowGold : .gray60)
                 .debounce {
-                    print("scrap")
+                    store.send(.likePost)
                 }
         })
         .onAppear {
