@@ -78,7 +78,8 @@ extension ChatRoomView {
     }
     
     private func isFirst(curIndex: Int, curItem: ChatLogModel) -> Bool {
-        let pre = curIndex > 0 ? store.state.chatList[curIndex - 1] : nil
+        let revIdx = store.state.chatList.count - 1 - curIndex
+        let pre = revIdx > 0 ? store.state.chatList[revIdx - 1] : nil
         
         let isFirst: Bool = {
             guard let pre = pre else { return true }
@@ -95,7 +96,8 @@ extension ChatRoomView {
     }
     
     private func isLast(curIndex: Int, curItem: ChatLogModel) -> Bool {
-        let next = curIndex < store.state.chatList.count - 1 ? store.state.chatList[curIndex + 1] : nil
+        let revIdx = store.state.chatList.count - 1 - curIndex
+        let next = revIdx < store.state.chatList.count - 1 ? store.state.chatList[revIdx + 1] : nil
         
         let isLast: Bool = {
             guard let next = next else { return true }
