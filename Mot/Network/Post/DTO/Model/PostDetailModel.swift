@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct PostDetailModel {
+struct PostDetailModel: Hashable {
     let postId: String
     let title: String
     let content: String
@@ -24,7 +24,7 @@ struct PostDetailModel {
     let createdAt: String
 }
 
-struct CommentModel {
+struct CommentModel: Hashable {
     let commentId: String
     let content: String
     let createdAt: String
@@ -34,7 +34,7 @@ struct CommentModel {
     let replies: [ReplyModel]
 }
 
-struct ReplyModel {
+struct ReplyModel: Hashable {
     let commentId: String
     let content: String
     let createdAt: String
