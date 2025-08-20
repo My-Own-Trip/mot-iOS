@@ -26,9 +26,10 @@ struct TextInputView<Leading: View>: View {
     }
     
     var body: some View {
-        HStack {
+        HStack(alignment: .bottom) {
             if let leadingView {
                 leadingView
+                    .offset(y: -6)
             } else {
                 Spacer()
             }
@@ -60,6 +61,7 @@ struct TextInputView<Leading: View>: View {
                     .foregroundStyle(isEnable ? .rosyPink : .gray60)
             }
             .disabled(!isEnable)
+            .offset(y: -6)
         }
         .padding(.vertical, 8)
         .padding(.horizontal)
