@@ -15,7 +15,7 @@ struct UserContentView: View {
     private var buttonType: UserContentType
     private var isLike: Bool?
     
-    init(profileImageURL: URL?, nickname: String, createdAt: String,  isLike: Bool? = nil, buttonType: UserContentType, action: ( () -> Void)?) {
+    init(profileImageURL: URL?, nickname: String, createdAt: String,  isLike: Bool? = nil, buttonType: UserContentType, action: ( () -> Void)? = nil) {
         self.profileImageURL = profileImageURL
         self.nickname = nickname
         self.createdAt = createdAt
@@ -26,22 +26,7 @@ struct UserContentView: View {
     
     var body: some View {
         HStack(alignment: .center, spacing: 1) {
-            if let profileImageURL {
-                CustomKFImage(url: profileImageURL)
-                    .frame(width: 32, height: 32)
-                    .clipShape(Circle())
-            } else {
-                Circle()
-                    .fill(.rosyPink)
-                    .frame(width: 32, height: 32)
-                    .overlay {
-                        Image(ImgName.TabBar.profileFill.rawValue)
-                            .resizable()
-                            .renderingMode(.template)
-                            .foregroundStyle(.white)
-                            .frame(width: 20, height: 20)
-                    }
-            }
+            PostUserProfileImageView(profileImageURL)
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(nickname)
@@ -67,14 +52,14 @@ struct UserContentView: View {
                         action?()
                     }
             } else {
-                Image(buttonType.buttonEmptyImage)
-                    .resizable()
-                    .frame(width: 20, height: 20)
+                // 글쓴이가 나라면 보이게
+                Image(systemName: buttonType.buttonEmptyImage)
                     .rotationEffect(.degrees(90))
                     .foregroundStyle(.gray60)
                     .debounce {
                         action?()
                     }
+                    
             }
         }
         .padding(.leading, 2)
