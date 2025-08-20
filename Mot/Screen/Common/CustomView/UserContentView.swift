@@ -55,11 +55,11 @@ struct UserContentView: View {
                 // 글쓴이가 나라면 보이게
                 Image(systemName: buttonType.buttonEmptyImage)
                     .rotationEffect(.degrees(90))
-                    .foregroundStyle(.gray60)
+                    .foregroundStyle(.gray75)
                     .debounce {
                         action?()
                     }
-                    
+                    .hidden()
             }
         }
         .padding(.leading, 2)
