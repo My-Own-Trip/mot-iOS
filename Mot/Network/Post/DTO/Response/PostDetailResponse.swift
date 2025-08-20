@@ -7,26 +7,6 @@
 
 import Foundation
 
-extension PostDetailResponse {
-    func toPostDetailModel() -> PostDetailModel {
-        return .init(postId: self.postID,
-                     title: self.title,
-                     content: self.content,
-                     category: Category(rawValue: self.category) ?? .none,
-                     country: Country(rawValue: self.country) ?? .none,
-                     activityId: self.activity.id,
-                     activityTitle: self.activity.title,
-                     comments: self.comments.map { $0.toCommentModel() },
-                     isLike: self.isLike,
-                     longitude: self.geolocation.longitude,
-                     latitude: self.geolocation.latitude,
-                     files: self.files.map { $0.thumbURL },
-                     userID: self.creator.userID,
-                     nick: self.creator.nick,
-                     profileImage: self.creator.profileImage,
-                     createdAt: self.createdAt)
-    }
-}
 struct PostDetailResponse: Decodable {
     let postID: String
     let country: String
@@ -59,6 +39,27 @@ struct PostDetailResponse: Decodable {
     }
 }
 
+extension PostDetailResponse {
+    func toPostDetailModel() -> PostDetailModel {
+        return .init(postId: self.postID,
+                     title: self.title,
+                     content: self.content,
+                     category: Category(rawValue: self.category) ?? .none,
+                     country: Country(rawValue: self.country) ?? .none,
+                     activityId: self.activity.id,
+                     activityTitle: self.activity.title,
+                     comments: self.comments.map { $0.toCommentModel() },
+                     isLike: self.isLike,
+                     longitude: self.geolocation.longitude,
+                     latitude: self.geolocation.latitude,
+                     files: self.files.map { $0.thumbURL },
+                     userID: self.creator.userID,
+                     nick: self.creator.nick,
+                     profileImage: self.creator.profileImage,
+                     createdAt: createdAt.convertedCreatedAt)
+    }
+}
+
 struct Comment: Decodable {
     let commentID: String
     let content: String
@@ -76,7 +77,7 @@ extension Comment {
     func toCommentModel() -> CommentModel {
         return .init(commentId: self.commentID,
                      content: self.content,
-                     createdAt: self.createdAt,
+                     createdAt: self.createdAt.convertedCreatedAt,
                      userId: self.creator.userID,
                      nick: self.creator.nick,
                      profileImage: self.creator.profileImage?.thumbURL,
@@ -100,7 +101,7 @@ extension Reply {
     func toReplyModel() -> ReplyModel {
         return .init(commentId: self.commentID,
                      content: self.content,
-                     createdAt: self.createdAt,
+                     createdAt: self.createdAt.convertedCreatedAt,
                      userId: self.creator.userID,
                      nick: self.creator.nick,
                      profileImage: self.creator.profileImage?.thumbURL)
