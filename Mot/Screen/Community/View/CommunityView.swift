@@ -262,7 +262,9 @@ extension CommunityView {
                 .foregroundStyle(.gray60)
             
             HStack(spacing: 10) {
-                PostTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
+                if !item.country.rawValue.isEmpty {
+                    PostTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
+                }
                 PostTagView(item.activityTitle)
                 Spacer()
             }
