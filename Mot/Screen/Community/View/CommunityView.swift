@@ -32,7 +32,7 @@ struct CommunityView: View {
 // MARK: Navigation View
 extension CommunityView {
     private var logoView: some View {
-        Text("mot.")
+        Text("커뮤니티")
             .font(.title2)
             .foregroundStyle(.rosyPink)
     }
