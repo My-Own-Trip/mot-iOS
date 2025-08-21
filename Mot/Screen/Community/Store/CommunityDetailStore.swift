@@ -15,15 +15,17 @@ final class CommunityDetailStore: MVIProtocol {
     }
     
     struct State {
-        var postId: String = ""
-        var postDetail: PostDetailModel = .init(postId: "", title: "", content: "", category: .none, country: .none, activityId: "", activityTitle: "", comments: [], isLike: false, longitude: 0, latitude: 0, files: [], userID: "", nick: "", profileImage: "", createdAt: "")
-        var thumbExtList: [String] = []
-        var selectedTabIdx = 0
-        var comment = ""
-        var commentCntString = ""
-        var isPlaying = false
-        var isEnable: Bool {
-            return !comment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        var postId: String = "" // 상세정보 보고있는 게시물 아이디
+        var postDetail: PostDetailModel = .init(postId: "", title: "", content: "", category: .none, country: .none, activityId: "", activityTitle: "", comments: [], isLike: false, longitude: 0, latitude: 0, files: [], userID: "", nick: "", profileImage: "", createdAt: "") // 게시물 상세정보
+        var thumbExtList: [String] = [] // 이미지들 파일명 리스트
+        var selectedTabIdx = 0 // 선택한 이미지 idx
+        var comment = "" // 댓글
+        var commentCntString = "" // 댓글 개수
+        var isPlaying = false // 영상 재생 여부
+        var selectedCommentForReply: CommentModel? = nil // 답글달기 위한 댓글
+        var replyTargetNick = "" // 답글달려고하는 유저의 "@닉네임 "
+        var isEnable: Bool { // 댓글, 답글 달 수 있는지 여부
+            return !comment.replacingOccurrences(of: replyTargetNick, with: "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
     }
     
@@ -32,6 +34,9 @@ final class CommunityDetailStore: MVIProtocol {
         case playVideo
         case toggleVideo(Bool)
         case likePost
+        case selectCommentToReply(CommentModel)
+        case cancelReply
+        case blockDeleteReplyTargetNick(String)
     }
     
     func send(_ intent: Intent) {
@@ -68,6 +73,23 @@ final class CommunityDetailStore: MVIProtocol {
                 } catch {
                     print(error)
                 }
+            }
+            
+        case .selectCommentToReply(let comment):
+            state.selectedCommentForReply = comment
+            state.replyTargetNick = "@" + comment.nick + " "
+            state.comment = state.replyTargetNick
+            
+        case .cancelReply:
+            state.selectedCommentForReply = nil
+            state.replyTargetNick = ""
+            state.comment = ""
+            
+        case .blockDeleteReplyTargetNick(let comment):
+            if !comment.hasPrefix(state.replyTargetNick) {
+                state.comment = state.replyTargetNick
+            } else {
+                state.comment = comment
             }
         }
     }

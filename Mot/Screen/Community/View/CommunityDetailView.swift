@@ -135,12 +135,46 @@ extension CommunityDetailView {
     
     // MARK: CommentView
     private func commentView() -> some View {
-        TextInputView(placeholder: "댓글을 입력해보세요 :D",
-                      text: $store.state.comment,
-                      isEnable: store.state.isEnable) {
-            print("tapped")
+        VStack(alignment: .leading, spacing: 0) {
+            replyView()
+            
+            TextInputView(placeholder: "댓글을 입력해보세요 :D",
+                          text: $store.state.comment,
+                          isFocused: $isFocused,
+                          isEnable: store.state.isEnable) {
+                print("tapped")
+            }
+                          .onChange(of: store.state.comment) { newValue in
+                              store.send(.blockDeleteReplyTargetNick(newValue)) // "@닉네임 " 못 지우도록 방지
+                          }
         }
         .background(.white)
+    }
+    
+    // MARK: ReplyView
+    @ViewBuilder // -> else일 때, 자동으로 EmptyView()
+    private func replyView() -> some View {
+        if let commentForReply = store.state.selectedCommentForReply {
+            HStack {
+                Text(commentForReply.nick + "님에게 답글 남기는 중..")
+                    .font(.mediumCaption1)
+                    .foregroundStyle(.gray75)
+                
+                Spacer()
+                
+                Button {
+                    store.send(.cancelReply)
+                    isFocused = false
+                } label: {
+                    Image(systemName: "xmark")
+                        .resizable()
+                        .frame(width: 8, height: 8)
+                        .foregroundStyle(.gray75)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+        }
     }
     
     // MARK: CommentListView
@@ -181,7 +215,9 @@ extension CommunityDetailView {
                     .fixedSize(horizontal: false, vertical: true)
                 
                 Button {
-                    print("답글 달기", store.state.postDetail.postId, item.commentId)
+                    print("답글 달기")
+                    store.send(.selectCommentToReply(item))
+                    isFocused = true // 답글달려고 하면 키보드 올려주기 위해
                 } label: {
                     Text("답글 달기")
                         .font(.mediumCaption2)

@@ -13,17 +13,19 @@ struct TextInputView<Leading: View>: View {
     private let action: () -> Void
     private let leadingView: Leading?
     @Binding var text: String
-    @FocusState private var isFocused: Bool
+    @FocusState.Binding var isFocused: Bool
     @State private var height: CGFloat = 44
     
-    init(placeholder: String = "", text: Binding<String>,
-         isEnable: Bool, action: @escaping () -> Void, @ViewBuilder leadingView: () -> Leading? = {  EmptyView() }) {
-        self.placeholder = placeholder
-        self.isEnable = isEnable
-        self.action = action
-        self._text = text
-        self.leadingView = leadingView()
-    }
+    init(placeholder: String = "", text: Binding<String>, isFocused: FocusState<Bool>.Binding, // 추가
+          isEnable: Bool, action: @escaping () -> Void, @ViewBuilder leadingView: () -> Leading? = { EmptyView() }) {
+          self.placeholder = placeholder
+          self._text = text
+          self._isFocused = isFocused 
+          self.isEnable = isEnable
+          self.action = action
+          self.leadingView = leadingView()
+      }
+      
     
     var body: some View {
         HStack(alignment: .bottom) {
