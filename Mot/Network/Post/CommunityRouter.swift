@@ -12,6 +12,7 @@ enum CommunityRouter {
     case postList(query: LocationPostQuery)
     case updatePostLike(_ id: String, request: UpdatePostLikeRequest)
     case postDetail(postId: String)
+    case postCommentOrReply(postId: String, query: CommentQuery)
 }
 
 extension CommunityRouter: TargetType {
@@ -23,6 +24,8 @@ extension CommunityRouter: TargetType {
             "/posts/\(id)/like"
         case .postDetail(let postId):
             "/posts/\(postId)"
+        case .postCommentOrReply(let postId, _):
+            "/posts/\(postId)/comments"
         }
     }
     
@@ -31,6 +34,7 @@ extension CommunityRouter: TargetType {
         case .postList: .get
         case .updatePostLike: .post
         case .postDetail: .get
+        case .postCommentOrReply: .post
         }
     }
     
@@ -41,6 +45,8 @@ extension CommunityRouter: TargetType {
         case .updatePostLike:
             return nil
         case .postDetail:
+            return nil
+        case .postCommentOrReply:
             return nil
         }
     }
@@ -53,12 +59,16 @@ extension CommunityRouter: TargetType {
             return encoding(request)
         case .postDetail:
             return nil
+        case .postCommentOrReply(_, let query):
+            return encoding(query)
         }
     }
     
     var header: [String: String] {
         switch self {
         case .updatePostLike:
+            return Header.merge(.apiKey, .auth, .accept, .content)
+        case .postCommentOrReply:
             return Header.merge(.apiKey, .auth, .accept, .content)
         default:
             return Header.merge(.apiKey, .auth, .accept)
