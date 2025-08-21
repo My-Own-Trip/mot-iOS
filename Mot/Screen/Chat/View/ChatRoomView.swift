@@ -181,7 +181,7 @@ extension ChatRoomView {
             .padding(.bottom, isLast ? 4 : 2)
         }
         .onAppear {
-            if store.state.firstLog == item {
+            if store.state.firstLogId == item.chatID {
                 store.send(.fetchHistory)
             }
         }

@@ -12,7 +12,6 @@ final class ChatRoomStore: MVIProtocol {
     @Published var state = State()
     private let repository = ChatRepository.shared
     private let roomId: String
-    private var nextId: String?
     
     init(roomId: String) {
         self.roomId = roomId
@@ -20,7 +19,7 @@ final class ChatRoomStore: MVIProtocol {
     }
     
     struct State {
-        var firstLog: ChatLogModel?
+        var firstLogId: String?
         var chatList: [ChatElement] = []
         var pendingMessage: [FailedSendData] = []
         var currentInput = ""
@@ -84,9 +83,8 @@ extension ChatRoomStore {
             let newChatLog = await fetchChatLog(preChatLog.last?.createdAt)
             let newChatList = newChatLog.toChatElements()
             
-            nextId = preChatLog.count < 50 ? "0" : preChatLog.first?.chatID
-            state.firstLog = preChatLog.first
             state.chatList = preChatList.merged(with: newChatList)
+            state.firstLogId = preChatLog.isEmpty ? newChatLog.first?.chatID : preChatLog.count < 50 ? "0" : preChatLog.first?.chatID
             
             openSocket()
         }
@@ -116,13 +114,12 @@ extension ChatRoomStore {
     }
     
     private func fetchChatLogFromRealm() {
-        print(nextId)
-        if let next = nextId,
+        if let next = state.firstLogId,
            next != "0" {
             let preChatLog = repository.fetchChatLogs(roomId: roomId, next: next)
             let preChatList = preChatLog.toChatElements()
             
-            nextId = preChatLog.count < 50 ? "0" : preChatLog.first?.chatID
+            state.firstLogId = preChatLog.count < 50 ? "0" : preChatLog.first?.chatID
             state.chatList = preChatList.merged(with: state.chatList)
         }
     }
