@@ -37,6 +37,7 @@ final class CommunityDetailStore: MVIProtocol {
         case selectCommentToReply(CommentModel)
         case cancelReply
         case blockDeleteReplyTargetNick(String)
+        case sendComment
     }
     
     func send(_ intent: Intent) {
@@ -90,6 +91,30 @@ final class CommunityDetailStore: MVIProtocol {
                 state.comment = state.replyTargetNick
             } else {
                 state.comment = comment
+            }
+            
+        case .sendComment:
+            Task {
+                do {
+                    let postId = state.postId
+                    var query = CommentQuery(parentCommentId: nil, content: "")
+                    
+                    if let parentComment = state.selectedCommentForReply {
+                        query.parentCommentId = parentComment.commentId
+                        // 답글이 있는 경우, "@닉네임 " 제거해서 서버로 답글 전송 
+                        query.content = state.comment.replacingOccurrences(of: state.replyTargetNick, with: "")
+                    } else {
+                        query.content = state.comment
+                    }
+                  
+                    let _ = try await NetworkService.shared.postCommentOrReply(postId: postId, query: query).toCommentModel()
+                    
+                    send(.cancelReply)
+                    send(.viewOnAppear)
+                } catch {
+                    // 댓글다는거 실패할 경우, 재시도 / 임시저장 / 취소 구성해주기
+                    print(error)
+                }
             }
         }
     }

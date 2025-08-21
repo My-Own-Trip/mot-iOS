@@ -142,7 +142,8 @@ extension CommunityDetailView {
                           text: $store.state.comment,
                           isFocused: $isFocused,
                           isEnable: store.state.isEnable) {
-                print("tapped")
+                store.send(.sendComment)
+                isFocused = false
             }
                           .onChange(of: store.state.comment) { newValue in
                               store.send(.blockDeleteReplyTargetNick(newValue)) // "@닉네임 " 못 지우도록 방지

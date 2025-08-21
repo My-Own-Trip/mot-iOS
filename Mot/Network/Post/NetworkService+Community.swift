@@ -31,4 +31,11 @@ extension NetworkService {
         let response = await AF.request(request).serializingDecodable(PostDetailResponse.self).response
         return try handleResponse(response, domain: .community)
     }
+    
+    // MARK: PostCommentOrReply
+    func postCommentOrReply(postId: String, query: CommentQuery) async throws -> CommentResultResponse {
+        let request = try CommunityRouter.postCommentOrReply(postId: postId, query: query).asURLRequest()
+        let response = await AF.request(request).serializingDecodable(CommentResultResponse.self).response
+        return try handleResponse(response, domain: .community)
+    }
 }
