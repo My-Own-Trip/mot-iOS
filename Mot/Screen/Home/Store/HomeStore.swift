@@ -37,7 +37,6 @@ final class HomeStore: MVIProtocol {
         case countryToggleBtnTapped
         case selectedCountry(Country)
         case selectedCategory(Category)
-        case searchBtnTapped
         case dragActivity(CGFloat)
         case updateActivityIndex(Int)
         case keep(_ item: ActivityModel, idx: Int)
@@ -65,10 +64,6 @@ final class HomeStore: MVIProtocol {
             state.activityList.removeAll()
             state.currentCategory = state.currentCategory == category ? .none : category
             fetchAllActivityItems(.filter)
-            
-        case .searchBtnTapped:
-            // TODO: 서치 화면 따로 만들지? 고민
-            break
             
         case .dragActivity(let value):
             state.dragOffset = value

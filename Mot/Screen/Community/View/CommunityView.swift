@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CommunityView: View {
-    @ObservedObject private var store = CommunityStore()
+    @StateObject private var store = CommunityStore()
     
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -32,7 +32,7 @@ struct CommunityView: View {
 // MARK: Navigation View
 extension CommunityView {
     private var logoView: some View {
-        Text("mot.")
+        Text("커뮤니티")
             .font(.title2)
             .foregroundStyle(.rosyPink)
     }
@@ -165,65 +165,34 @@ extension CommunityView {
     private var postListView: some View {
         LazyVStack {
             ForEach(store.state.locationPostList, id: \.self) { item in
-                VStack {
-                    postHeaderView(item)
-                    
-                    postImageListView(item.files)
-                        .padding(.vertical, 12)
-                    
-                    postContentView(item)
-                        .padding(.bottom, 20)
-                    
-                    Divider()
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .onAppear {
-                    guard item == store.state.locationPostList.last else { return }
-                    
-                    store.send(.updatePostList)
+                NavigationLink {
+                    LazyView(CommunityDetailView(postId: item.postId))
+                } label: {
+                    VStack {
+                        UserContentView(profileImageURL: item.profileImage?.thumbURL,
+                                        nickname: item.nick, createdAt: item.createdAt,
+                                        isLike: item.isLike, buttonType: .postMain) {
+                            store.send(.postScrapBtnTapped(item))
+                        }
+                        
+                        postImageListView(item.files)
+                            .padding(.vertical, 12)
+                        
+                        postContentView(item)
+                            .padding(.bottom, 20)
+                        
+                        Divider()
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .onAppear {
+                        guard item == store.state.locationPostList.last else { return }
+                        
+                        store.send(.updatePostList)
+                    }
                 }
             }
         }
-    }
-    
-    private func postHeaderView(_ item: LocationPostModel) -> some View {
-        HStack(alignment: .center, spacing: 1) {
-            if let profileImgString = item.profileImage {
-                CustomKFImage(url: profileImgString.thumbURL)
-                    .frame(width: 32, height: 32)
-                    .clipShape(Circle())
-            } else {
-                Circle()
-                    .fill(.gray30)
-                    .frame(width: 32, height: 32)
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.nick)
-                    .font(.semiboldCaption1)
-                    .foregroundStyle(.gray90)
-                
-                Text(item.createdAt)
-                    .font(.mediumCaption2)
-                    .foregroundStyle(.gray60)
-            }
-            .padding(.vertical, 1)
-            .padding(.leading, 8)
-            
-            Spacer()
-            
-            Button {
-                store.send(.postScrapBtnTapped(item))
-            } label: {
-                Image((item.isLike ? ImgName.Button.scrapFill : ImgName.Button.scrapEmpty).rawValue)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 20, height: 20)
-                    .foregroundStyle(item.isLike ? .yellowGold : .gray60)
-            }
-        }
-        .padding(.leading, 2)
     }
     
     private func postImageListView(_ files: [String]) -> some View {
@@ -290,39 +259,19 @@ extension CommunityView {
             
             Text(item.content)
                 .font(.regularCaption1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.gray60)
+                .multilineTextAlignment(.leading)
             
             HStack(spacing: 10) {
-                postTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
-                postTagView(item.activityTitle)
+                if !item.country.rawValue.isEmpty {
+                    PostTagView(item.country.rawValue, ImgName.Icon.location.rawValue)
+                }
+                PostTagView(item.activityTitle)
                 Spacer()
             }
-            
         }
-    }
-    
-    private func postTagView(_ title: String, _ image: String? = nil) -> some View {
-        HStack(spacing: 4) {
-            if let image {
-                Image(image)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 12, height: 12)
-                    .foregroundStyle(.rosyPink)
-            }
-            
-            Text(title)
-                .font(.semiboldCaption1)
-                .foregroundStyle(.rosyPink)
-                .lineLimit(1)
-        }
-        .padding(.vertical, 2)
-        .padding(.horizontal, 7)
-        .background(.gray15)
-        .frame(height: 20)
-        .overlay {
-            RoundedRectangle(cornerRadius: 4)
-                .stroke(Color.lightRosy, lineWidth: 1)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

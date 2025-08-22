@@ -39,7 +39,7 @@ struct HomeView: View {
             
             // 뷰 불러오는동안 로딩 화면
             if store.state.isLoading {
-                loadingView()
+                LoadingView()
             }
         }
         .navigationBarItems(leading: logoView)
@@ -68,8 +68,8 @@ extension HomeView {
                     .frame(width: 28, height: 28)
             }
 
-            Button {
-                store.send(.searchBtnTapped)
+            NavigationLink {
+                LazyView(ActivitySearchView())
             } label: {
                 Image(ImgName.NavigationBar.search.rawValue)
                     .frame(width: 28, height: 28)
@@ -288,17 +288,6 @@ extension HomeView {
 
 // MARK: LoadingView
 extension HomeView {
-    // MARK: loadingView
-    private func loadingView() -> some View {
-        ZStack {
-            Color.white
-            Color.black.opacity(0.1)
-                .ignoresSafeArea()
-            ProgressView()
-                .scaleEffect(1.5)
-        }
-    }
-    
     // MARK: CountryFilterView
     private func countryFilterView() -> some View {
         VStack(spacing: 8) {
