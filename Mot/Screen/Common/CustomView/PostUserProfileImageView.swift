@@ -16,11 +16,9 @@ struct PostUserProfileImageView: View {
     
     var body: some View {
         if let url {
-            ZStack {
-                CustomKFImage(url: url)
-                    .frame(width: 32, height: 32)
-                    .clipShape(Circle())
-            }
+            CustomKFImage(url: url)
+                .frame(width: 32, height: 32)
+                .clipShape(Circle())
         } else {
             Circle()
                 .fill(.rosyPink)

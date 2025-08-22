@@ -259,7 +259,10 @@ extension CommunityView {
             
             Text(item.content)
                 .font(.regularCaption1)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.gray60)
+                .multilineTextAlignment(.leading)
             
             HStack(spacing: 10) {
                 if !item.country.rawValue.isEmpty {
@@ -268,7 +271,7 @@ extension CommunityView {
                 PostTagView(item.activityTitle)
                 Spacer()
             }
-            
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
