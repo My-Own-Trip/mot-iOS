@@ -5,6 +5,7 @@
 //  Created by 아라 on 8/16/25.
 //
 
+import UIKit
 import Firebase
 import FirebaseCore
 import FirebaseMessaging
