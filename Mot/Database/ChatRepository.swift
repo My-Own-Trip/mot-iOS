@@ -19,7 +19,7 @@ final class ChatRepository {
         guard let realm else { return [] }
         
         let chatlogs = realm.objects(ChatRoomDB.self)
-            .where { $0.roomId == roomId }
+            .where { $0.roomId == roomId && $0.chatId != "" }
             .sorted(byKeyPath: "createdAt", ascending: true)
         
         // nextId가 없으면 최신 50개
@@ -37,6 +37,16 @@ final class ChatRepository {
             let sender = fetchUser(log.senderId)
             return log.toModel(sender)
         }
+    }
+    
+    func fetchPendingChatLogs(roomId: String) -> [PendingChatModel] {
+        guard let realm else { return [] }
+        
+        let chatlogs = realm.objects(PendingChat.self)
+            .where { $0.roomId == roomId }
+            .sorted(byKeyPath: "createdAt", ascending: true)
+        
+        return chatlogs.map { $0.toModel() }
     }
     
     func fetchUser(_ userId: String) -> SenderModel {
@@ -90,6 +100,18 @@ final class ChatRepository {
         }
     }
     
+    func addPendingChatLog(_ item: PendingChat) {
+        do {
+            guard let realm else { return }
+            try realm.write {
+                realm.add(item, update: .modified)
+                print("Realm 저장")
+            }
+        } catch {
+            print("Realm 저장 실패")
+        }
+    }
+    
     func removeAll() {
         do {
             guard let realm else { return }
@@ -98,6 +120,22 @@ final class ChatRepository {
             }
         } catch {
             print("delete error")
+        }
+    }
+    
+    func deletePendingChat(_ item: PendingChatModel) {
+        do {
+            guard let realm else { return }
+            try realm.write {
+                if let chatToDelete = realm.object(ofType: PendingChat.self, forPrimaryKey: item.id) {
+                    realm.delete(chatToDelete)
+                    print("Realm 전송 실패 데이터 삭제 (재전송 성공)")
+                } else {
+                    print("삭제할 PendingChat 없음: \(item.id)")
+                }
+            }
+        } catch {
+            print("Realm 저장 실패")
         }
     }
     

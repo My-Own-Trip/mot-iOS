@@ -327,17 +327,16 @@ extension ChatRoomView {
                 Button {
                     store.send(.resendMessage(item))
                 } label: {
-                    switch item {
-                    case .send(let message, let stringFiles):
-                        imageView(stringFiles) { urlString in
+                    if item.failedFiles.isEmpty {
+                        imageView(item.successFiles) { urlString in
                             AnyView(CustomKFImage(url: urlString.thumbURL))
                         }
-                        pendingMessageTextView(message)
-                    case .upload(let message, let dataFiles):
-                        imageView(dataFiles) { imgData in
+                        pendingMessageTextView(item.content)
+                    } else {
+                        imageView(item.failedFiles) { imgData in
                             AnyView(Image(imgData))
                         }
-                        pendingMessageTextView(message)
+                        pendingMessageTextView(item.content)
                     }
                 }
             }

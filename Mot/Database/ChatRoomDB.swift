@@ -40,6 +40,25 @@ final class UserDB: Object {
     }
 }
 
+final class PendingChat: Object {
+    @Persisted(primaryKey: true) var id: UUID
+    @Persisted var roomId: String
+    @Persisted var content: String
+    @Persisted var successFiles: List<String>
+    @Persisted var failedFiles: List<Data>
+    @Persisted var createdAt: Date
+    
+    convenience init(id: UUID, roomId: String, content: String, successFiles: List<String> = List<String>(), failedFiles: List<Data> = List<Data>(), createdAt: Date = Date()) {
+        self.init()
+        self.id = id
+        self.roomId = roomId
+        self.content = content
+        self.successFiles = successFiles
+        self.failedFiles = failedFiles
+        self.createdAt = createdAt
+    }
+}
+
 extension ChatLogModel {
     func toDB() -> ChatRoomDB {
         return .init(
@@ -78,13 +97,24 @@ extension ChatRoomDB {
     }
 }
 
-
 extension UserDB {
     func toModel() -> SenderModel {
         return .init(
             userID: userId,
             nick: nick,
             profileImage: profileImage
+        )
+    }
+}
+
+extension PendingChat {
+    func toModel() -> PendingChatModel {
+        return .init(
+            id: id,
+            roomId: roomId,
+            content: content,
+            successFiles: Array(successFiles),
+            failedFiles: Array(failedFiles)
         )
     }
 }

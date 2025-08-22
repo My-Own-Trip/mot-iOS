@@ -21,7 +21,7 @@ final class ChatRoomStore: MVIProtocol {
     struct State {
         var firstLogId: String?
         var chatList: [ChatElement] = []
-        var pendingMessage: [FailedSendData] = []
+        var pendingMessage: [PendingChatModel] = []
         var currentInput = ""
         var selectedImageList: [Data] = []
         var isEnableSendButton = false
@@ -34,8 +34,8 @@ final class ChatRoomStore: MVIProtocol {
         case addImage([Data])
         case deleteImage(Data)
         case sendMessage
-        case resendMessage(FailedSendData)
-        case failedSend(FailedSendData)
+        case resendMessage(PendingChatModel)
+        case failedSend(PendingChatModel)
         case fetchHistory
         case onDisappear
     }
@@ -58,7 +58,15 @@ final class ChatRoomStore: MVIProtocol {
             state.isEnableSendButton = isEnableSendButton()
             
         case .sendMessage:
-            sendMessage()
+            if NetworkMoniteringService.shared.isConnected {
+                sendMessage()
+            } else {
+                let item = PendingChatModel(roomId: roomId, content: state.currentInput, successFiles: [], failedFiles: state.selectedImageList)
+                send(.failedSend(item))
+                repository.addPendingChatLog(item.toDB())
+            }
+            state.currentInput = ""
+            state.selectedImageList = []
             
         case .resendMessage(let data):
             resendMessage(data)
@@ -82,6 +90,7 @@ extension ChatRoomStore {
             let preChatList = preChatLog.toChatElements()
             let newChatLog = await fetchChatLog(preChatLog.last?.createdAt)
             let newChatList = newChatLog.toChatElements()
+            fetchFailedChatLogFromRealm()
             
             state.chatList = preChatList.merged(with: newChatList)
             state.firstLogId = preChatLog.isEmpty ? newChatLog.first?.chatID : preChatLog.count < 50 ? "0" : preChatLog.first?.chatID
@@ -124,6 +133,12 @@ extension ChatRoomStore {
         }
     }
     
+    private func fetchFailedChatLogFromRealm() {
+        let failedLog = repository.fetchPendingChatLogs(roomId: roomId)
+        
+        state.pendingMessage = failedLog
+    }
+    
     private func sendMessage() {
         Task {
             let message = state.currentInput
@@ -138,35 +153,35 @@ extension ChatRoomStore {
                 let request = ChatMessageRequest(content: message, files: uploadedFiles)
                 let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                 
-                state.currentInput = ""
-            } catch let error as UploadError {
+            } catch let error {
                 print(error)
-                send(.failedSend(.upload(message, files)))
-            } catch let error as ChatError {
-                print(error)
-                send(.failedSend(.send(message, uploadedFiles)))
+                let item = PendingChatModel(roomId: roomId, content: message, successFiles: uploadedFiles, failedFiles: files)
+                send(.failedSend(item))
+                repository.addPendingChatLog(item.toDB())
             }
         }
     }
     
-    private func resendMessage(_ data: FailedSendData) {
+    private func resendMessage(_ data: PendingChatModel) {
         Task {
             do {
-                switch data {
-                case .upload(_, let dataFiles):
-                    let uploadResponse = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: dataFiles)
+                if !data.failedFiles.isEmpty {
+                    let uploadResponse = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: data.failedFiles)
                     let request = ChatMessageRequest(content: nil, files: uploadResponse.files)
                     let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
-                    
-                case .send(let message, let files):
-                    let request = ChatMessageRequest(content: message, files: files)
+                } else {
+                    let request = ChatMessageRequest(content: data.content, files: data.successFiles)
                     let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                 }
                 
-                state.pendingMessage = state.pendingMessage.filter { $0 != data }
+                repository.deletePendingChat(data)
+                print("🍎", repository.fetchPendingChatLogs(roomId: roomId))
+                state.pendingMessage = repository.fetchPendingChatLogs(roomId: roomId)
+                print("🍏", repository.fetchPendingChatLogs(roomId: roomId))
             } catch {
-                state.pendingMessage = state.pendingMessage.filter { $0 != data }
-                state.pendingMessage.append(data)
+                repository.deletePendingChat(data)
+                repository.addPendingChatLog(data.toDB())
+                state.pendingMessage = repository.fetchPendingChatLogs(roomId: roomId)
             }
         }
     }
@@ -182,12 +197,5 @@ extension ChatRoomStore {
         
         let newItem = [item].toChatElements()
         state.chatList = state.chatList.merged(with: newItem)
-    }
-}
-
-extension ChatRoomStore {
-    enum FailedSendData: Hashable {
-        case upload(String, [Data])
-        case send(String, [String])
     }
 }
