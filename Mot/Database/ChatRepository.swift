@@ -15,6 +15,38 @@ final class ChatRepository {
     
     private init() { }
     
+    func fetchChatList() -> [ChatRoomModel]{
+        guard let realm else { return [] }
+        
+        let allLog = realm.objects(ChatRoomDB.self)
+            .sorted(byKeyPath: "createdAt", ascending: false)
+        
+        var lastMessages: [ChatRoomModel] = []
+        var roomIds: [String] = []
+        var participant: ParticipantModel?
+        var lastMessage: LastChatModel?
+        
+        for log in allLog {
+            if !roomIds.contains(log.roomId) {
+                roomIds.append(log.roomId)
+                lastMessage = LastChatModel(chatID: log.chatId, roomID: log.roomId, content: log.content, updatedAt: (log.createdAt.toDate(.original) ?? Date()).relativeString(), files: Array(log.files))
+                participant = log.senderId == UserDefaultsManager.userID ? nil : fetchParticipant(log.senderId)
+            } else if participant == nil {
+                participant = log.senderId == UserDefaultsManager.userID ? nil : fetchParticipant(log.senderId)
+            }
+            
+            if let partner = participant,
+               let last = lastMessage {
+                lastMessages.append(ChatRoomModel(roomID: log.roomId, createdAt: log.createdAt, partner: partner, lastChat: last))
+                
+                participant = nil
+                lastMessage = nil
+            }
+        }
+        print("🧀", allLog)
+        return lastMessages.sorted { $0.createdAt > $1.createdAt }
+    }
+    
     func fetchChatLogs(roomId: String, next target: String? = nil) -> [ChatLogModel] {
         guard let realm else { return [] }
         
@@ -26,7 +58,7 @@ final class ChatRepository {
         guard let nextId = target,
               let nextCreatedAt = chatlogs.first(where: { $0.chatId == nextId })?.createdAt else {
             return chatlogs.suffix(50).map { log in
-                let sender = fetchUser(log.senderId)
+                let sender = fetchSender(log.senderId)
                 return log.toModel(sender)
             }
         }
@@ -34,7 +66,7 @@ final class ChatRepository {
         // nextCreatedAt보다 이전 날짜 중 50개
         let nextLogs = chatlogs.filter { $0.createdAt < nextCreatedAt }
         return Array(nextLogs.suffix(50)).map { log in
-            let sender = fetchUser(log.senderId)
+            let sender = fetchSender(log.senderId)
             return log.toModel(sender)
         }
     }
@@ -49,7 +81,7 @@ final class ChatRepository {
         return chatlogs.map { $0.toModel() }
     }
     
-    func fetchUser(_ userId: String) -> SenderModel {
+    func fetchSender(_ userId: String) -> SenderModel {
         guard let realm else {
             return SenderModel(userID: "", nick: "알수없음", profileImage: nil)
         }
@@ -62,6 +94,21 @@ final class ChatRepository {
         }
         
         return first.toModel()
+    }
+    
+    func fetchParticipant(_ userId: String) -> ParticipantModel {
+        guard let realm else {
+            return ParticipantModel(userID: "", nick: "알수없음", profileImage: nil)
+        }
+        
+        let user = realm.objects(UserDB.self)
+            .where { $0.userId == userId }
+        
+        guard let first = user.first else {
+            return ParticipantModel(userID: "", nick: "알수없음", profileImage: nil)
+        }
+        
+        return first.toParticipant()
     }
     
     func addChatLog(_ item: ChatRoomDB) {

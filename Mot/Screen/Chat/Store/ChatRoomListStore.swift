@@ -28,7 +28,12 @@ final class ChatRoomListStore: MVIProtocol {
         switch intent {
         case .onAppear:
             fetchBannerList()
-            fetchChatList()
+            if NetworkMoniteringService.shared.isConnected {
+                fetchChatList()
+            } else {
+                state.chatRoomList = repository.fetchChatList()
+            }
+            print("🍎", repository.fetchChatList())
             
         case .bannerTapped:
             state.isOpenedWebView.toggle()
@@ -64,6 +69,10 @@ extension ChatRoomListStore {
                 print(error)
             }
         }
+    }
+    
+    func fetchChatListFromRealm() {
+        
     }
     
     // TODO: 추후 이 과정은 채팅창이 생성될 때만 수행하도록 이동 예정

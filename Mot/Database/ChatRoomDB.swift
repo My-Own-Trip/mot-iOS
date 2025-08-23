@@ -105,6 +105,14 @@ extension UserDB {
             profileImage: profileImage
         )
     }
+    
+    func toParticipant() -> ParticipantModel {
+        return .init(
+            userID: userId,
+            nick: nick,
+            profileImage: profileImage
+        )
+    }
 }
 
 extension PendingChat {
