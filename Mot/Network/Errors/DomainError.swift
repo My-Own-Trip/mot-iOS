@@ -13,6 +13,7 @@ enum DomainError {
     case community
     case chat
     case profile
+    case login
 }
 
 // MARK: 액티비티 내 에러
@@ -40,4 +41,10 @@ enum ChatError: Int, Error {
 enum ProfileError: Int, Error {
     case wrongRequest = 400
     case notFound = 404
+}
+
+// MARK: 로그인 내 에러
+enum LoginError: Int, Error {
+    case invalidValue = 400
+    case wrongAccount = 401
 }

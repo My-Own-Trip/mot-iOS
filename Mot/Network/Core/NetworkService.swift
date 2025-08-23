@@ -32,6 +32,8 @@ final class NetworkService {
                 throw ActivityError(rawValue: statusCode) ?? CommonError.unknownError
             case .community:
                 throw communityError(rawValue: statusCode) ?? CommonError.unknownError
+            case .login:
+                throw LoginError(rawValue: statusCode) ?? CommonError.unknownError
             default:
                 throw CommonError.unknownError
             }
