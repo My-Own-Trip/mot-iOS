@@ -65,8 +65,6 @@ final class ChatRoomStore: MVIProtocol {
                 send(.failedSend(item))
                 repository.addPendingChatLog(item.toDB())
             }
-            state.currentInput = ""
-            state.selectedImageList = []
             
         case .resendMessage(let data):
             resendMessage(data)
@@ -153,11 +151,17 @@ extension ChatRoomStore {
                 let request = ChatMessageRequest(content: message, files: uploadedFiles)
                 let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                 
+                state.currentInput = ""
+                state.selectedImageList = []
+                
             } catch let error {
                 print(error)
                 let item = PendingChatModel(roomId: roomId, content: message, successFiles: uploadedFiles, failedFiles: files)
                 send(.failedSend(item))
                 repository.addPendingChatLog(item.toDB())
+                
+                state.currentInput = ""
+                state.selectedImageList = []
             }
         }
     }
@@ -167,7 +171,7 @@ extension ChatRoomStore {
             do {
                 if !data.failedFiles.isEmpty {
                     let uploadResponse = try await NetworkService.shared.uploadChatImage(roomId: roomId, files: data.failedFiles)
-                    let request = ChatMessageRequest(content: nil, files: uploadResponse.files)
+                    let request = ChatMessageRequest(content: data.content, files: uploadResponse.files)
                     let _ = try await NetworkService.shared.sendMessage(roomId: roomId, request)
                 } else {
                     let request = ChatMessageRequest(content: data.content, files: data.successFiles)
@@ -179,6 +183,7 @@ extension ChatRoomStore {
                 state.pendingMessage = repository.fetchPendingChatLogs(roomId: roomId)
                 print("🍏", repository.fetchPendingChatLogs(roomId: roomId))
             } catch {
+                print("🧤", error)
                 repository.deletePendingChat(data)
                 repository.addPendingChatLog(data.toDB())
                 state.pendingMessage = repository.fetchPendingChatLogs(roomId: roomId)
