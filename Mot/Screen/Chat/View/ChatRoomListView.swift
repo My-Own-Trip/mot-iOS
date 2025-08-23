@@ -13,7 +13,9 @@ struct ChatRoomListView: View {
     var body: some View {
         ScrollView {
             VStack {
-                bannerView()
+                if !store.state.bannerList.isEmpty {
+                    bannerView()
+                }
                 listView
             }
         }
