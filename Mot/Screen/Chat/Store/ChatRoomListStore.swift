@@ -66,12 +66,9 @@ extension ChatRoomListStore {
                 addUserToRealm(participants)
             } catch {
                 print(error)
+                state.chatRoomList = repository.fetchChatList()
             }
         }
-    }
-    
-    func fetchChatListFromRealm() {
-        
     }
     
     // TODO: 추후 이 과정은 채팅창이 생성될 때만 수행하도록 이동 예정
