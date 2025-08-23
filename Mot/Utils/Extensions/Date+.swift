@@ -10,6 +10,8 @@ import Foundation
 extension Date {
     func toString(_ format: _DateFormatter) -> String {
         _DateFormatter.standard.dateFormat = format.rawValue
+        _DateFormatter.standard.locale = Locale(identifier: "ko_KR")
+        _DateFormatter.standard.timeZone = TimeZone.current
         return _DateFormatter.standard.string(from: self)
     }
     
@@ -20,6 +22,7 @@ extension Date {
         if abs(diff) < 60 * 60 * 24 { // 하루
             let formatter = RelativeDateTimeFormatter()
             formatter.locale = Locale(identifier: "ko_KR")
+            formatter.calendar.timeZone = TimeZone.current
             formatter.unitsStyle = .full
             return formatter.localizedString(for: self, relativeTo: now)
         } else if abs(diff) < 60 * 60 * 24 * 365 {
