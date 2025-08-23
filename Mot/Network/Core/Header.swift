@@ -16,10 +16,11 @@ enum Header {
     
     @BundleWrapper(BundleData.auth) private static var accessToken
     @BundleWrapper(BundleData.apiKey) private static var apiKeyValue
+   
     
     private var dictionary: [String : String] {
         switch self {
-        case .auth: [Key.auth.rawValue : Header.accessToken]
+        case .auth: [Key.auth.rawValue : AppStorageManager.shared.accessToken]
         case .apiKey: [Key.apiKey.rawValue : Header.apiKeyValue]
         case .content: ["Content-Type" : "application/json"]
         case .accept: ["accept" : "application/json"]
