@@ -43,7 +43,7 @@ final class ChatRepository {
                 lastMessage = nil
             }
         }
-        print("🧀", allLog)
+        
         return lastMessages.sorted { $0.createdAt > $1.createdAt }
     }
     

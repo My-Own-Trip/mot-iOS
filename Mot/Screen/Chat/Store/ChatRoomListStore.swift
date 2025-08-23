@@ -33,7 +33,6 @@ final class ChatRoomListStore: MVIProtocol {
             } else {
                 state.chatRoomList = repository.fetchChatList()
             }
-            print("🍎", repository.fetchChatList())
             
         case .bannerTapped:
             state.isOpenedWebView.toggle()
