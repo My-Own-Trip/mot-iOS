@@ -322,20 +322,27 @@ extension ChatRoomView {
     }
     
     private func faliureMessageView() -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 6) {
             ForEach(store.state.pendingMessage, id: \.self) { item in
                 Button {
                     store.send(.resendMessage(item))
                 } label: {
-                    if item.failedFiles.isEmpty {
-                        imageView(item.successFiles) { urlString in
-                            AnyView(CustomKFImage(url: urlString.thumbURL))
+                    VStack(alignment: .trailing, spacing: 2) {
+                        if item.failedFiles.isEmpty {
+                            imageView(item.successFiles, isFailed: true) { urlString in
+                                AnyView(CustomKFImage(url: urlString.thumbURL))
+                            }
+                        } else {
+                            imageView(item.failedFiles, isFailed: true) { imgData in
+                                AnyView(
+                                    (Image(imgData) ?? Image(systemName: "xmark.circle"))
+                                        .resizable()
+                                        .scaledToFill()
+                                        .clipped()
+                                )
+                            }
                         }
-                        pendingMessageTextView(item.content)
-                    } else {
-                        imageView(item.failedFiles) { imgData in
-                            AnyView(Image(imgData))
-                        }
+                        
                         pendingMessageTextView(item.content)
                     }
                 }
@@ -344,9 +351,8 @@ extension ChatRoomView {
     }
     
     private func pendingMessageTextView(_ message: String) -> some View {
-        HStack {
+        HStack(spacing: 4) {
             Spacer()
-            
             Image(systemName: "arrow.clockwise")
                 .resizable()
                 .scaledToFill()
@@ -373,28 +379,38 @@ extension ChatRoomView {
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
     
-    private func imageView<T: Hashable>(_ files: [T], content: @escaping (T) -> AnyView) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
+    private func imageView<T: Hashable>(_ files: [T], isFailed: Bool = false, content: @escaping (T) -> AnyView) -> some View {
+        VStack {
             switch files.count {
             case 0:
                 EmptyView()
             case 1:
-                content(files.first!)
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                singleImageView(files.first!, content: content)
             default:
                 multipleImageView(files, content: content)
             }
         }
-        .frame(maxWidth: UIScreen.main.bounds.width * 0.7)
+        .frame(width: UIScreen.main.bounds.width * 0.7)
+        .overlay {
+            if isFailed {
+                Color.black
+                    .overlay {
+                        Image(systemName: "photo")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width:28, height: 28)
+                            .foregroundStyle(.white)
+                    }
+                    .opacity(0.5)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .shadow(radius: 0.2)
     }
 
     private func singleImageView<T>(_ item: T, content: @escaping (T) -> AnyView) -> some View {
         content(item)
-            .scaledToFit()
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .scaledToFill()
     }
     
     private func multipleImageView<T: Hashable>(_ files: [T], content: @escaping (T) -> AnyView) -> some View {
@@ -404,7 +420,7 @@ extension ChatRoomView {
         let firstRowWidth = maxWidth / CGFloat(firstRowCount) - 2
         let secondRowWidth = secondRowCount > 0 ? maxWidth / CGFloat(secondRowCount) - 2 : 0
 
-        return Group {
+        return VStack(spacing: files.count > 3 ? 2 : 0) {
             HStack(spacing: 2) {
                 ForEach(Array(files.prefix(firstRowCount)), id: \.self) { item in
                     content(item)
@@ -413,6 +429,7 @@ extension ChatRoomView {
                         .clipShape(RoundedRectangle(cornerRadius: 2))
                 }
             }
+            
             HStack(spacing: 2) {
                 ForEach(Array(files.dropFirst(firstRowCount)), id: \.self) { item in
                     content(item)
