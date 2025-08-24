@@ -53,7 +53,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         
         let userInfo = notification.request.content.userInfo
         if let roomId = userInfo["room_id"] as? String {
-            let appState = AppState.shared
+            let appState = AppCoordinator.shared
             
             // 현재 해당 채팅방에 있는 경우
             if !appState.shouldShowNotification(for: roomId) {
@@ -81,7 +81,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
            let nick = alert["subtitle"] as? String,
            let roomId = userInfo["room_id"] as? String {
             
-            if AppState.shared.shouldShowNotification(for: roomId) {
+            if AppCoordinator.shared.shouldShowNotification(for: roomId) {
                 NotificationCenter.default.post(
                     name: .openChatRoom,
                     object: nil,

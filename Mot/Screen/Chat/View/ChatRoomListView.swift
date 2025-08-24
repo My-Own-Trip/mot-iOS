@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ChatRoomListView: View {
-    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var appState: AppCoordinator
     @StateObject private var store = ChatRoomListStore()
     
     var body: some View {

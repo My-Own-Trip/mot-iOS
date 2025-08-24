@@ -12,13 +12,13 @@ struct MotApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var tabBarState = TabBarState()
-    @StateObject private var appState = AppState.shared
+    @StateObject private var appCoordinator = AppCoordinator.shared
     
     var body: some Scene {
         WindowGroup {
             TabBarView()
                 .environmentObject(tabBarState)
-                .environmentObject(appState)
+                .environmentObject(appCoordinator)
         }
         .onChange(of: scenePhase) { newPhase in
             switch newPhase {

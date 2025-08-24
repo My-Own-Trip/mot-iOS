@@ -7,8 +7,8 @@
 
 import Foundation
 
-final class AppState: ObservableObject {
-    static let shared = AppState()
+final class AppCoordinator: ObservableObject {
+    static let shared = AppCoordinator()
     
     @Published var chatRoomPath: [ChatRoomPathItem] = []
     @Published var selectedTab: TabItem = .home

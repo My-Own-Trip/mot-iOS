@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct TabBarView: View {
-    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var appCoordinator: AppCoordinator
     @EnvironmentObject private var tabBarState: TabBarState
     @StateObject private var networkMonitor = NetworkMoniteringService.shared
     @State private var isShowingToastMessage = false
@@ -32,7 +32,7 @@ struct TabBarView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
-                switch appState.selectedTab {
+                switch appCoordinator.selectedTab {
                 case .home:
                     NavigationStack {
                         HomeView()
@@ -47,7 +47,7 @@ struct TabBarView: View {
                     .tint(.rosyPink)
                     
                 case .chat:
-                    NavigationStack(path: $appState.chatRoomPath) {
+                    NavigationStack(path: $appCoordinator.chatRoomPath) {
                         ChatRoomListView()
                             .navigationDestination(for: ChatRoomPathItem.self) { item in
                                 ChatRoomView(roomID: item.roomId, partnerNick: item.nick)
@@ -63,7 +63,7 @@ struct TabBarView: View {
                 }
             }
             
-            CustomTabBar(selectedTab: $appState.selectedTab)
+            CustomTabBar(selectedTab: $appCoordinator.selectedTab)
                 .opacity(tabBarState.isHidden ? 0.0 : 1.0)
             
             ToastMessageView(.networkDisconnect)
@@ -89,9 +89,7 @@ struct TabBarView: View {
                   let roomId = userInfo["roomId"] as? String,
                   let nick = userInfo["nick"] as? String else { return }
             
-//            let item = ChatRoomPathItem(roomId: roomId, nick: nick)
-            
-            appState.navigateToChatRoom(roomId: roomId, nick: nick)
+            appCoordinator.navigateToChatRoom(roomId: roomId, nick: nick)
         }
     }
 }
