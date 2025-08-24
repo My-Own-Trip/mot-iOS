@@ -53,10 +53,10 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         
         let userInfo = notification.request.content.userInfo
         if let roomId = userInfo["room_id"] as? String {
-            let appState = AppCoordinator.shared
+            let coord = AppCoordinator.shared
             
             // 현재 해당 채팅방에 있는 경우
-            if !appState.shouldShowNotification(for: roomId) {
+            if !coord.shouldShowNotification(for: roomId) {
                 // 배너 표시 x
                 completionHandler([.badge])
                 return
@@ -67,10 +67,10 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
                     object: nil,
                     userInfo: ["roomId" : roomId]
                 )
+                
+                completionHandler([.list, .banner, .badge])
             }
         }
-        
-        completionHandler([.list, .banner, .badge])
     }
     
     // Background 푸시 알림 탭

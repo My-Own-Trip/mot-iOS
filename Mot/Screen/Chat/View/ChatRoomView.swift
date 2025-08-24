@@ -10,7 +10,7 @@ import PhotosUI
 import Combine
 
 struct ChatRoomView: View {
-    @EnvironmentObject var tabBarState: TabBarState
+    @EnvironmentObject var tabBarStore: TabBarStore
     @ObservedObject private var store: ChatRoomStore
     @State private var selectedImages: [PhotosPickerItem] = []
     private let partnerNick: String
@@ -31,11 +31,11 @@ struct ChatRoomView: View {
             inputView
         }
         .onAppear {
-            tabBarState.isHidden = true
+            tabBarStore.state.isHidden = true
             store.send(.onAppear)
         }
         .onDisappear {
-            tabBarState.isHidden = false
+            tabBarStore.state.isHidden = false
             store.send(.onDisappear)
         }
         .navigationTitle(Text(partnerNick))

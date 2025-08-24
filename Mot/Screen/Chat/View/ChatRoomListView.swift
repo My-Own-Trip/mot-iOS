@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ChatRoomListView: View {
-    @EnvironmentObject private var appState: AppCoordinator
+    @EnvironmentObject private var tabBarStore: TabBarStore
     @StateObject private var store = ChatRoomListStore()
     
     var body: some View {
@@ -104,7 +104,7 @@ extension ChatRoomListView {
         LazyVStack {
             ForEach(store.state.chatRoomList, id: \.self) { item in
                 Button {
-                    appState.chatRoomPath = [ChatRoomPathItem(roomId: item.roomID, nick: item.partner.nick)]
+                    tabBarStore.state.chatTabPath = [ChatTabPathItem(roomId: item.roomID, nick: item.partner.nick)]
                 } label: {
                     chatRoolCellView(item)
                 }

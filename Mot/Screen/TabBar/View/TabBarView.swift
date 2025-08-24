@@ -8,10 +8,8 @@
 import SwiftUI
 
 struct TabBarView: View {
-    @EnvironmentObject private var appCoordinator: AppCoordinator
-    @EnvironmentObject private var tabBarState: TabBarState
+    @StateObject private var store: TabBarStore = TabBarStore()
     @StateObject private var networkMonitor = NetworkMoniteringService.shared
-    @State private var isShowingToastMessage = false
     
     init() {
         let appearance = UINavigationBarAppearance()
@@ -32,7 +30,7 @@ struct TabBarView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
-                switch appCoordinator.selectedTab {
+                switch store.state.selectedTab {
                 case .home:
                     NavigationStack {
                         HomeView()
@@ -47,9 +45,9 @@ struct TabBarView: View {
                     .tint(.rosyPink)
                     
                 case .chat:
-                    NavigationStack(path: $appCoordinator.chatRoomPath) {
+                    NavigationStack(path: $store.state.chatTabPath) {
                         ChatRoomListView()
-                            .navigationDestination(for: ChatRoomPathItem.self) { item in
+                            .navigationDestination(for: ChatTabPathItem.self) { item in
                                 ChatRoomView(roomID: item.roomId, partnerNick: item.nick)
                             }
                     }
@@ -62,42 +60,23 @@ struct TabBarView: View {
                     .tint(.rosyPink)
                 }
             }
+            .environmentObject(store)
             
-            CustomTabBar(selectedTab: $appCoordinator.selectedTab)
-                .opacity(tabBarState.isHidden ? 0.0 : 1.0)
+            CustomTabBar(selectedTab: $store.state.selectedTab)
+                .opacity(store.state.isHidden ? 0.0 : 1.0)
             
             ToastMessageView(.networkDisconnect)
-                .opacity(isShowingToastMessage ? 1.0 : 0.0)
-                .offset(y: isShowingToastMessage ?
-                        (tabBarState.isHidden ? -20 : -100) :
-                        (tabBarState.isHidden ? 20 : -50)
+                .opacity(store.state.isShowingToastMessage ? 1.0 : 0.0)
+                .offset(y: store.state.isShowingToastMessage ?
+                        (store.state.isHidden ? -20 : -100) :
+                            (store.state.isHidden ? 20 : -50)
                     )
-                .animation(.spring(duration: 0.5), value: isShowingToastMessage)
+                .animation(.spring(duration: 0.5), value: store.state.isShowingToastMessage)
                 .onChange(of: networkMonitor.isConnected) { isConnected in
                     if !isConnected {
-                        isShowingToastMessage = true
-                        
-                        Task {
-                            try? await Task.sleep(nanoseconds: 2_000_000_000)
-                            isShowingToastMessage = false
-                        }
+                        store.send(.becomeVisibleToastMessage)
                     }
                 }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .openChatRoom)) { notification in
-            guard let userInfo = notification.userInfo,
-                  let roomId = userInfo["roomId"] as? String,
-                  let nick = userInfo["nick"] as? String else { return }
-            
-            appCoordinator.navigateToChatRoom(roomId: roomId, nick: nick)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .updateChatRoom)) { notification in
-            guard let userInfo = notification.userInfo,
-                  let roomId = userInfo["roomId"] as? String else { return }
-            
-            Task {
-                try await appCoordinator.updateChatRoom(roomId)
-            }
         }
     }
 }
