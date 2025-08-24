@@ -91,5 +91,13 @@ struct TabBarView: View {
             
             appCoordinator.navigateToChatRoom(roomId: roomId, nick: nick)
         }
+        .onReceive(NotificationCenter.default.publisher(for: .updateChatRoom)) { notification in
+            guard let userInfo = notification.userInfo,
+                  let roomId = userInfo["roomId"] as? String else { return }
+            
+            Task {
+                try await appCoordinator.updateChatRoom(roomId)
+            }
+        }
     }
 }

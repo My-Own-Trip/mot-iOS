@@ -60,11 +60,12 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
                 // 배너 표시 x
                 completionHandler([.badge])
                 return
-            } else if appState.selectedTab == .chat {
+            } else {
                 UIApplication.shared.applicationIconBadgeNumber += 1
                 NotificationCenter.default.post(
                     name: .updateChatRoom,
-                    object: nil
+                    object: nil,
+                    userInfo: ["roomId" : roomId]
                 )
             }
         }

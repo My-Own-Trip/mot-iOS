@@ -15,36 +15,49 @@ final class ChatRepository {
     
     private init() { }
     
-    func fetchChatList() -> [ChatRoomModel]{
+    func fetchChatList() -> [ChatRoomModel] {
         guard let realm else { return [] }
-        
-        let allLog = realm.objects(ChatRoomDB.self)
+
+        // 채팅 로그를 생성일 기준으로 내림차순 정렬
+        let allLogs = realm.objects(ChatRoomDB.self)
             .sorted(byKeyPath: "createdAt", ascending: false)
         
-        var lastMessages: [ChatRoomModel] = []
-        var roomIds: [String] = []
-        var participant: ParticipantModel?
-        var lastMessage: LastChatModel?
-        
-        for log in allLog {
-            if !roomIds.contains(log.roomId) {
-                roomIds.append(log.roomId)
-                lastMessage = LastChatModel(chatID: log.chatId, roomID: log.roomId, content: log.content, updatedAt: (log.createdAt.toDate(.original) ?? Date()).relativeString(), files: Array(log.files))
-                participant = log.senderId == UserDefaultsManager.userID ? nil : fetchParticipant(log.senderId)
-            } else if participant == nil {
-                participant = log.senderId == UserDefaultsManager.userID ? nil : fetchParticipant(log.senderId)
-            }
+        // roomId 기준 마지막 메시지와 unread 개수 계산
+        var roomDict: [String: (message: ChatRoomDB, unread: Int, partner: ParticipantModel?)] = [:]
+
+        for log in allLogs {
+            let isMine = log.senderId == UserDefaultsManager.userID
+            let partner = isMine ? nil : fetchParticipant(log.senderId)
             
-            if let partner = participant,
-               let last = lastMessage {
-                lastMessages.append(ChatRoomModel(roomID: log.roomId, createdAt: log.createdAt, partner: partner, lastChat: last))
-                
-                participant = nil
-                lastMessage = nil
+            if let last = roomDict[log.roomId] {
+                // 이미 확인 한 룸이면 unread += 1
+                roomDict[log.roomId] = (last.message, log.isRead ? last.unread : last.unread + 1, last.partner ?? partner)
+            } else {
+                // 첨 보는 룸이면 마지막 메시지랑 unread = 1
+                roomDict[log.roomId] = (log, log.isRead ? 0 : 1, partner)
             }
         }
-        
-        return lastMessages.sorted { $0.createdAt > $1.createdAt }
+
+        // ChatRoomModel로 변환
+        let rooms = roomDict.values.map { item -> ChatRoomModel in
+            let last = LastChatModel(
+                chatID: item.message.chatId,
+                roomID: item.message.roomId,
+                content: item.message.content,
+                createdAt: item.message.createdAt,
+                updatedAt: (item.message.createdAt.toDate(.original) ?? Date()).relativeString(),
+                files: Array(item.message.files)
+            )
+            return ChatRoomModel(
+                roomID: item.message.roomId,
+                createdAt: item.message.createdAt,
+                partner: item.partner!,
+                lastChat: last,
+                unread: item.unread
+            )
+        }
+
+        return rooms.sorted { $0.createdAt > $1.createdAt }
     }
     
     func fetchChatLogs(roomId: String, next target: String? = nil) -> [ChatLogModel] {
@@ -54,21 +67,42 @@ final class ChatRepository {
             .where { $0.roomId == roomId && $0.chatId != "" }
             .sorted(byKeyPath: "createdAt", ascending: true)
         
-        // nextId가 없으면 최신 50개
-        guard let nextId = target,
-              let nextCreatedAt = chatlogs.first(where: { $0.chatId == nextId })?.createdAt else {
-            return chatlogs.suffix(50).map { log in
-                let sender = fetchSender(log.senderId)
-                return log.toModel(sender)
-            }
+        let recentLogs: [ChatRoomDB]
+        
+        // nextId 있으면 nextCreatedAt보다 이전 날짜 중 50개
+        if let nextId = target,
+           let nextCreatedAt = chatlogs.first(where: { $0.chatId == nextId })?.createdAt {
+            let nextLogs = chatlogs.filter { $0.createdAt < nextCreatedAt }
+            recentLogs = Array(nextLogs.suffix(50))
+        } else {  // nextId가 없으면 최신 50개
+            recentLogs = Array(chatlogs.suffix(50))
         }
-
-        // nextCreatedAt보다 이전 날짜 중 50개
-        let nextLogs = chatlogs.filter { $0.createdAt < nextCreatedAt }
-        return Array(nextLogs.suffix(50)).map { log in
+        
+        // 로드 된 log는 읽음 처리
+        do {
+            try realm.write {
+                for log in recentLogs where !log.isRead {
+                    log.isRead = true
+                }
+            }
+        } catch {
+            print("Realm write error: \(error)")
+        }
+        
+        return recentLogs.map { log in
             let sender = fetchSender(log.senderId)
             return log.toModel(sender)
         }
+    }
+    
+    func fetchUnreadCount(roomId: String) -> Int {
+        guard let realm else { return 0 }
+        
+        let allLogs = realm.objects(ChatRoomDB.self)
+            .where { $0.roomId == roomId }
+            .sorted(byKeyPath: "createdAt", ascending: false)
+        
+        return allLogs.prefix { !$0.isRead }.count
     }
     
     func fetchPendingChatLogs(roomId: String) -> [PendingChatModel] {

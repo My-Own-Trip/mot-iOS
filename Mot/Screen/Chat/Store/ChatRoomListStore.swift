@@ -22,7 +22,7 @@ final class ChatRoomListStore: MVIProtocol {
     enum Intent {
         case onAppear
         case bannerTapped
-        case updateChatRoomList
+        case updateChatRoomList(roomId: String)
     }
     
     func send(_ intent: Intent) {
@@ -36,7 +36,9 @@ final class ChatRoomListStore: MVIProtocol {
             }
             
         case .updateChatRoomList:
-            fetchChatList()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self.fetchChatList()
+            }
             
         case .bannerTapped:
             state.isOpenedWebView.toggle()
@@ -64,7 +66,11 @@ extension ChatRoomListStore {
                 let response = try await NetworkService.shared.fetchChatRoomList()
                 let activeChatRooms = response.data.filter { $0.lastChat != nil }
                 
-                state.chatRoomList = activeChatRooms.map { $0.toModel() }
+                state.chatRoomList = activeChatRooms.map { $0.toModel() }.map { model in
+                    var model = model
+                    model.unread = ChatRepository.shared.fetchUnreadCount(roomId: model.roomID)
+                    return model
+                }
                 
                 let participants = activeChatRooms.map { $0.participants.map { $0.toDB() } }.flatMap { $0 }
                 addUserToRealm(participants)

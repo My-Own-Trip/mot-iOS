@@ -37,6 +37,18 @@ extension ChatLog {
             files: files
         )
     }
+    
+    /// 안읽은 메세지
+    func toDB() -> ChatRoomDB {
+        return .init(
+            chatId: chatID,
+            roomId: roomID,
+            content: content,
+            senderId: sender.userID,
+            createdAt: createdAt,
+            isRead: false
+        )
+    }
 }
 
 extension Sender {

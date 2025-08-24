@@ -11,6 +11,7 @@ struct ChatRoomModel: Hashable {
     let roomID, createdAt: String
     let partner: ParticipantModel
     let lastChat: LastChatModel
+    var unread: Int
 }
 
 struct ParticipantModel: Hashable {
@@ -20,6 +21,7 @@ struct ParticipantModel: Hashable {
 
 struct LastChatModel: Hashable {
     let chatID, roomID, content: String
+    let createdAt: String
     let updatedAt: String
     let files: [String]
 }
@@ -36,7 +38,8 @@ extension ChatRoom {
             roomID: roomID,
             createdAt: createdAt,
             partner: partner.toModel(),
-            lastChat: lastChat?.toModel() ?? LastChatModel(chatID: "", roomID: "", content: "", updatedAt: "", files: [])
+            lastChat: lastChat?.toModel() ?? LastChatModel(chatID: "", roomID: "", content: "", createdAt: "", updatedAt: "", files: []),
+            unread: 0
         )
     }
 }
@@ -64,6 +67,7 @@ extension LastChat {
             chatID: chatID,
             roomID: roomID,
             content: content,
+            createdAt: createdAt,
             updatedAt: (updatedAt.toDate(.original) ?? Date()).relativeString(),
             files: files
         )

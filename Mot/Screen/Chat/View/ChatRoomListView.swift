@@ -13,7 +13,7 @@ struct ChatRoomListView: View {
     
     var body: some View {
         ScrollView {
-            VStack {
+            VStack(spacing: 0) {
                 if !store.state.bannerList.isEmpty {
                     bannerView()
                 }
@@ -23,8 +23,10 @@ struct ChatRoomListView: View {
         .onAppear {
             store.send(.onAppear)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .updateChatRoom)) { _ in
-            store.send(.updateChatRoomList)
+        .onReceive(NotificationCenter.default.publisher(for: .updateChatRoom)) { notification in
+            guard let userInfo = notification.userInfo,
+                  let roomId = userInfo["roomId"] as? String else { return }
+            store.send(.updateChatRoomList(roomId: roomId))
         }
         .navigationTitle("")
         .navigationBarItems(leading: titleView)
@@ -106,10 +108,13 @@ extension ChatRoomListView {
                 } label: {
                     chatRoolCellView(item)
                 }
-                .padding(.bottom, 12)
+                
+                Divider()
+                    .opacity(0.2)
+                    .padding(.horizontal)
             }
         }
-        .padding(.top, 12)
+        .padding(.top, 8)
     }
     
     private func chatRoolCellView(_ item: ChatRoomModel) -> some View {
@@ -132,10 +137,18 @@ extension ChatRoomListView {
                 Text(item.lastChat.updatedAt)
                     .foregroundStyle(.gray60)
                 
-                // TODO: 안읽은 메세지 개수
-                Text("")
+                Spacer()
+                
+                if item.unread > 0 {
+                    Text("\(item.unread)")
+                        .foregroundStyle(.deepRosy)
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, 4)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(.lightRosy))
+                }
             }
             .font(.mediumCaption2)
+            .padding(.vertical)
         }
         .padding(.horizontal)
     }

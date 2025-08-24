@@ -36,6 +36,19 @@ final class AppCoordinator: ObservableObject {
     func shouldShowNotification(for roomId: String) -> Bool {
         return chatRoomPath.first?.roomId != roomId
     }
+    
+    func updateChatRoom(_ roomId: String) async throws {
+        do {
+            let room = await ChatRepository.shared.fetchChatList().first(where: { $0.roomID == roomId })
+            let next = room?.lastChat.createdAt
+            let response = try await NetworkService.shared.fetchChatLog(roomId: roomId, next: next)
+            let data = response.data.map { $0.toDB() }
+            
+            await ChatRepository.shared.addChatLogs(data)
+        } catch {
+            print(error)
+        }
+    }
 }
 
 struct ChatRoomPathItem: Hashable {

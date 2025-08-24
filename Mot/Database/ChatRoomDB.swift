@@ -15,8 +15,9 @@ final class ChatRoomDB: Object {
     @Persisted var senderId: String
     @Persisted var files: List<String>
     @Persisted var createdAt: String // 서버에서 받아온 시간만 저장
+    @Persisted var isRead: Bool
     
-    convenience init(chatId: String, roomId: String, content: String, senderId: String, files: List<String> = List<String>(), createdAt: String) {
+    convenience init(chatId: String, roomId: String, content: String, senderId: String, files: List<String> = List<String>(), createdAt: String, isRead: Bool = true) {
         self.init()
         self.chatId = chatId
         self.roomId = roomId
@@ -24,6 +25,7 @@ final class ChatRoomDB: Object {
         self.senderId = senderId
         self.files = files
         self.createdAt = createdAt
+        self.isRead = isRead
     }
 }
 
