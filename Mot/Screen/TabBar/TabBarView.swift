@@ -89,17 +89,9 @@ struct TabBarView: View {
                   let roomId = userInfo["roomId"] as? String,
                   let nick = userInfo["nick"] as? String else { return }
             
-            let item = ChatRoomPathItem(roomId: roomId, nick: nick)
+//            let item = ChatRoomPathItem(roomId: roomId, nick: nick)
             
-            if appState.selectedTab != .chat {
-                DispatchQueue.main.async {
-                    appState.selectedTab = .chat // 다른 탭에 있다면 먼저 탭 전환
-                }
-            }
-            // 약간의 딜레이 후 path 추가
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                appState.chatRoomPath = [item]
-            }
+            appState.navigateToChatRoom(roomId: roomId, nick: nick)
         }
     }
 }

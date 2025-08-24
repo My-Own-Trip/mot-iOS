@@ -50,34 +50,44 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 extension AppDelegate: UNUserNotificationCenterDelegate {
     // Foreground에서 푸시 알림 왔을 때
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        
+        let userInfo = notification.request.content.userInfo
+        if let roomId = userInfo["room_id"] as? String {
+            let appState = AppState.shared
+            
+            // 현재 해당 채팅방에 있는 경우
+            if !appState.shouldShowNotification(for: roomId) {
+                // 배너 표시 x
+                UIApplication.shared.applicationIconBadgeNumber += 1
+                completionHandler([.badge])
+                return
+            }
+        }
+        
         UIApplication.shared.applicationIconBadgeNumber += 1
         completionHandler([.list, .banner, .badge])
-        print("🍉", notification.request.content)
     }
     
     // Background 푸시 알림 탭
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         
         let userInfo = response.notification.request.content.userInfo as NSDictionary
-//        UIApplication.shared.applicationIconBadgeNumber = 0
+        
         print(#function)
         print(userInfo)
         
         if let aps = userInfo["aps"] as? [String: Any],
-               let alert = aps["alert"] as? [String: Any],
-           let subtitle = alert["subtitle"] as? String {
-            print("subtitle:", subtitle)
-        }
-        if let aps = userInfo["aps"] as? [String: Any],
            let alert = aps["alert"] as? [String: Any],
            let nick = alert["subtitle"] as? String,
            let roomId = userInfo["room_id"] as? String {
-            // NotificationCenter를 이용해 앱 전체로 전달
-            NotificationCenter.default.post(
-                name: .openChatRoom,
-                object: nil,
-                userInfo: ["roomId": roomId, "nick": nick]
-            )
+            
+            if AppState.shared.shouldShowNotification(for: roomId) {
+                NotificationCenter.default.post(
+                    name: .openChatRoom,
+                    object: nil,
+                    userInfo: ["roomId": roomId, "nick": nick]
+                )
+            }
         }
     }
 }
