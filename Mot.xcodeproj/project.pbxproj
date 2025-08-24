@@ -18,6 +18,16 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		C0D3BA4F2E5AD8640069A11F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E06B5B762E38BAB50097BD1E /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -101,6 +111,7 @@
 				C0A2F7662E37980300B7F3B3 /* Frameworks */,
 				C0A2F7672E37980300B7F3B3 /* Resources */,
 				E06B5B762E38BAB50097BD1E /* Embed Frameworks */,
+				C0D3BA4F2E5AD8640069A11F /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);

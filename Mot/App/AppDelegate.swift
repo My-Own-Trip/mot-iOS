@@ -50,15 +50,35 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 extension AppDelegate: UNUserNotificationCenterDelegate {
     // Foreground에서 푸시 알림 왔을 때
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        UIApplication.shared.applicationIconBadgeNumber += 1
         completionHandler([.list, .banner, .badge])
+        print("🍉", notification.request.content)
     }
     
     // Background 푸시 알림 탭
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         
         let userInfo = response.notification.request.content.userInfo as NSDictionary
+//        UIApplication.shared.applicationIconBadgeNumber = 0
         print(#function)
         print(userInfo)
+        
+        if let aps = userInfo["aps"] as? [String: Any],
+               let alert = aps["alert"] as? [String: Any],
+           let subtitle = alert["subtitle"] as? String {
+            print("subtitle:", subtitle)
+        }
+        if let aps = userInfo["aps"] as? [String: Any],
+           let alert = aps["alert"] as? [String: Any],
+           let nick = alert["subtitle"] as? String,
+           let roomId = userInfo["room_id"] as? String {
+            // NotificationCenter를 이용해 앱 전체로 전달
+            NotificationCenter.default.post(
+                name: .openChatRoom,
+                object: nil,
+                userInfo: ["roomId": roomId, "nick": nick]
+            )
+        }
     }
 }
 

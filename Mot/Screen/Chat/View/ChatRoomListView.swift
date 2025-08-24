@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ChatRoomListView: View {
+    @EnvironmentObject private var appState: AppState
     @StateObject private var store = ChatRoomListStore()
     
     var body: some View {
@@ -97,8 +98,8 @@ extension ChatRoomListView {
     private var listView: some View {
         LazyVStack {
             ForEach(store.state.chatRoomList, id: \.self) { item in
-                NavigationLink {
-                    ChatRoomView(roomID: item.roomID, partnerNick: item.partner.nick)
+                Button {
+                    appState.chatRoomPath = [ChatRoomPathItem(roomId: item.roomID, nick: item.partner.nick)]
                 } label: {
                     chatRoolCellView(item)
                 }

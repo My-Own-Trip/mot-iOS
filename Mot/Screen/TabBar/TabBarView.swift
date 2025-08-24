@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct TabBarView: View {
+    @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var tabBarState: TabBarState
     @StateObject private var networkMonitor = NetworkMoniteringService.shared
     @State private var isShowingToastMessage = false
@@ -28,12 +29,10 @@ struct TabBarView: View {
         UIRefreshControl.appearance().tintColor = .rosyPink
     }
     
-    @State var selectedTab: TabItem = .home
-    
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
-                switch selectedTab {
+                switch appState.selectedTab {
                 case .home:
                     NavigationStack {
                         HomeView()
@@ -48,8 +47,11 @@ struct TabBarView: View {
                     .tint(.rosyPink)
                     
                 case .chat:
-                    NavigationStack {
+                    NavigationStack(path: $appState.chatRoomPath) {
                         ChatRoomListView()
+                            .navigationDestination(for: ChatRoomPathItem.self) { item in
+                                ChatRoomView(roomID: item.roomId, partnerNick: item.nick)
+                            }
                     }
                     .tint(.rosyPink)
                     
@@ -59,10 +61,9 @@ struct TabBarView: View {
                     }
                     .tint(.rosyPink)
                 }
-                
             }
             
-            CustomTabBar(selectedTab: $selectedTab)
+            CustomTabBar(selectedTab: $appState.selectedTab)
                 .opacity(tabBarState.isHidden ? 0.0 : 1.0)
             
             ToastMessageView(.networkDisconnect)
@@ -82,6 +83,23 @@ struct TabBarView: View {
                         }
                     }
                 }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .openChatRoom)) { notification in
+            guard let userInfo = notification.userInfo,
+                  let roomId = userInfo["roomId"] as? String,
+                  let nick = userInfo["nick"] as? String else { return }
+            
+            let item = ChatRoomPathItem(roomId: roomId, nick: nick)
+            
+            if appState.selectedTab != .chat {
+                DispatchQueue.main.async {
+                    appState.selectedTab = .chat // 다른 탭에 있다면 먼저 탭 전환
+                }
+            }
+            // 약간의 딜레이 후 path 추가
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                appState.chatRoomPath = [item]
+            }
         }
     }
 }
