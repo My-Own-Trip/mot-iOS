@@ -58,13 +58,17 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
             // 현재 해당 채팅방에 있는 경우
             if !appState.shouldShowNotification(for: roomId) {
                 // 배너 표시 x
-                UIApplication.shared.applicationIconBadgeNumber += 1
                 completionHandler([.badge])
                 return
+            } else if appState.selectedTab == .chat {
+                UIApplication.shared.applicationIconBadgeNumber += 1
+                NotificationCenter.default.post(
+                    name: .updateChatRoom,
+                    object: nil
+                )
             }
         }
         
-        UIApplication.shared.applicationIconBadgeNumber += 1
         completionHandler([.list, .banner, .badge])
     }
     
@@ -72,6 +76,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         
         let userInfo = response.notification.request.content.userInfo as NSDictionary
+        UIApplication.shared.applicationIconBadgeNumber += 1
         
         print(#function)
         print(userInfo)

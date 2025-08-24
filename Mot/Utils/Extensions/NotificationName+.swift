@@ -9,4 +9,5 @@ import Foundation
 
 extension Notification.Name {
     static let openChatRoom = Notification.Name("openChatRoom")
+    static let updateChatRoom = Notification.Name("updateChatRoom")
 }

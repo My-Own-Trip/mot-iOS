@@ -22,6 +22,7 @@ final class ChatRoomListStore: MVIProtocol {
     enum Intent {
         case onAppear
         case bannerTapped
+        case updateChatRoomList
     }
     
     func send(_ intent: Intent) {
@@ -33,6 +34,9 @@ final class ChatRoomListStore: MVIProtocol {
             } else {
                 state.chatRoomList = repository.fetchChatList()
             }
+            
+        case .updateChatRoomList:
+            fetchChatList()
             
         case .bannerTapped:
             state.isOpenedWebView.toggle()

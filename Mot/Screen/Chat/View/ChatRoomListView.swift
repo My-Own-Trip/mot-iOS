@@ -23,6 +23,9 @@ struct ChatRoomListView: View {
         .onAppear {
             store.send(.onAppear)
         }
+        .onReceive(NotificationCenter.default.publisher(for: .updateChatRoom)) { _ in
+            store.send(.updateChatRoomList)
+        }
         .navigationTitle("")
         .navigationBarItems(leading: titleView)
         .sheet(isPresented: Binding<Bool>(
