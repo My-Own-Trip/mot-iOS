@@ -13,6 +13,7 @@ enum Header {
     case content
     case accept
     case multipart
+    case refreshToken
     
     @BundleWrapper(BundleData.auth) private static var accessToken
     @BundleWrapper(BundleData.apiKey) private static var apiKeyValue
@@ -25,6 +26,7 @@ enum Header {
         case .content: ["Content-Type" : "application/json"]
         case .accept: ["accept" : "application/json"]
         case .multipart: ["Content-Type" : "multipart/form-data"]
+        case .refreshToken: ["RefreshToken": AppStorageManager.shared.refreshToken]
         }
     }
     
