@@ -9,7 +9,5 @@ import Foundation
 
 enum AppStorageKey: String {
     case isUser
-    case accessToken
-    case refreshToken
     case deviceToken
 }
