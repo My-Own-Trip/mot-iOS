@@ -20,10 +20,16 @@ extension Date {
         let diff = now.timeIntervalSince(self)
         
         if abs(diff) < 60 * 60 * 24 { // 하루
+            // 같은 분이면 지금
+            if abs(diff) < 60 {
+                return "지금"
+            }
+            
             let formatter = RelativeDateTimeFormatter()
             formatter.locale = Locale(identifier: "ko_KR")
             formatter.calendar.timeZone = TimeZone.current
             formatter.unitsStyle = .full
+            
             return formatter.localizedString(for: self, relativeTo: now)
         } else if abs(diff) < 60 * 60 * 24 * 365 {
             return self.toString(.dateWithoutYear)

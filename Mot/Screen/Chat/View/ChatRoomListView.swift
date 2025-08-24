@@ -126,10 +126,14 @@ extension ChatRoomListView {
                     .font(.boldBody2)
                     .foregroundStyle(.gray90)
                 
+                Spacer()
+                
                 Text(item.lastChat.content)
                     .font(.mediumBody3)
                     .foregroundStyle(.gray60)
+                    .lineLimit(1)
             }
+            .padding(.vertical)
             
             Spacer()
             
