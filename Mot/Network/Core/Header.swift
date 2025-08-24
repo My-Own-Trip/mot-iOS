@@ -21,12 +21,12 @@ enum Header {
     
     private var dictionary: [String : String] {
         switch self {
-        case .auth: [Key.auth.rawValue : AppStorageManager.shared.accessToken]
+        case .auth: [Key.auth.rawValue : KeychainManager.shared.load(key: .accessToken)]
         case .apiKey: [Key.apiKey.rawValue : Header.apiKeyValue]
         case .content: ["Content-Type" : "application/json"]
         case .accept: ["accept" : "application/json"]
         case .multipart: ["Content-Type" : "multipart/form-data"]
-        case .refreshToken: ["RefreshToken": AppStorageManager.shared.refreshToken]
+        case .refreshToken: ["RefreshToken": KeychainManager.shared.load(key: .refreshToken)]
         }
     }
     
