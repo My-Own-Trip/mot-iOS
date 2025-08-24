@@ -11,13 +11,10 @@ final class LoginStore: MVIProtocol {
     @Published var state = State()
     
     struct State {
-        var email = "sesac_re_jack@gmail.com"
-        var password = "sesac1234@@"
+        var email = ""
+        var password = ""
         var isValidEmail = false
         var login = false
-        var accessToken = ""
-        var refreshToken = ""
-        var deviceToken = ""
         var isEnable: Bool {
             isValidEmail
             && !password.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -36,8 +33,8 @@ final class LoginStore: MVIProtocol {
                 do {
                     let query = EmailLoginQuery(email: state.email, password: state.password)
                     let result = try await NetworkService.shared.emailLogin(query: query)
-                    state.accessToken = result.accessToken
-                    state.refreshToken = result.refreshToken
+                    KeychainManager.shared.save(key: .accessToken, token: result.accessToken)
+                    KeychainManager.shared.save(key: .refreshToken, token: result.refreshToken)
                     state.login = true
                     print(result)
                 } catch {

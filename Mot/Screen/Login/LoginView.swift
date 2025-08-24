@@ -35,8 +35,6 @@ struct LoginView: View {
         .background(.gray15)
         .onChange(of: store.state.login) { newValue in
             guard newValue else { return }
-            appStorage.accessToken = store.state.accessToken
-            appStorage.refreshToken = store.state.refreshToken
             appStorage.isUser = true
         }
     }

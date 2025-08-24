@@ -25,10 +25,10 @@ actor TokenStore {
             // 토큰 갱신
             let result = try await NetworkService.shared.refreshToken()
             
-            // refreshToken결과 AppStorage에 저장
+            // refreshToken결과 KeyChain에 저장
             await MainActor.run {
-                AppStorageManager.shared.accessToken = result.accessToken
-                AppStorageManager.shared.refreshToken = result.refreshToken
+                KeychainManager.shared.save(key: .accessToken, token: result.accessToken)
+                KeychainManager.shared.save(key: .refreshToken, token: result.refreshToken)
             }
             
             // 갱신된 결과 반환
