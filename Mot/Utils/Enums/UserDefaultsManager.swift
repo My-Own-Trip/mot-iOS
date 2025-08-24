@@ -16,6 +16,6 @@ enum UserDefaultsManager {
     @UserDefaultsWrapper(key: Key.userID.rawValue, defaultValue: Key.userID.rawValue)
     static var userID
     
-    @UserDefaultsWrapper(key: Key.unreadCount.rawValue, defaultValue: Key.unreadCount.rawValue)
+    @UserDefaultsWrapper(key: Key.unreadCount.rawValue, defaultValue: [String: Int]())
     static var unreadCount
 }

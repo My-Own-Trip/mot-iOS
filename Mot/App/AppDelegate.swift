@@ -77,7 +77,6 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         
         let userInfo = response.notification.request.content.userInfo as NSDictionary
-        UIApplication.shared.applicationIconBadgeNumber += 1
         
         print(#function)
         print(userInfo)
@@ -86,6 +85,8 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
            let alert = aps["alert"] as? [String: Any],
            let nick = alert["subtitle"] as? String,
            let roomId = userInfo["room_id"] as? String {
+            
+            UIApplication.shared.applicationIconBadgeNumber -= UserDefaultsManager.unreadCount[roomId] ?? 0
             
             if AppCoordinator.shared.shouldShowNotification(for: roomId) {
                 NotificationCenter.default.post(

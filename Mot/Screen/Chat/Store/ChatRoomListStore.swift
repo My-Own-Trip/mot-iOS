@@ -23,6 +23,7 @@ final class ChatRoomListStore: MVIProtocol {
         case onAppear
         case bannerTapped
         case updateChatRoomList(roomId: String)
+        case updateChatUnread(ChatRoomModel)
     }
     
     func send(_ intent: Intent) {
@@ -39,6 +40,9 @@ final class ChatRoomListStore: MVIProtocol {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                 self.fetchChatList()
             }
+            
+        case .updateChatUnread(let item):
+            UserDefaultsManager.unreadCount = [item.roomID: item.unread]
             
         case .bannerTapped:
             state.isOpenedWebView.toggle()
