@@ -30,3 +30,22 @@ struct ActivitySearch: Decodable {
         case keepCount = "keep_count"
     }
 }
+
+extension ActivitySearch {
+    func toActivityModel() -> ActivityModel {
+        return ActivityModel(activityID: self.activityID,
+                             title: self.title,
+                             country: self.country,
+                             category: self.category,
+                             thumbnails: self.thumbnails,
+                             longitude: self.geolocation.longitude,
+                             latitude: self.geolocation.latitude,
+                             originalPrice: self.price.original,
+                             priceFinal: self.price.priceFinal,
+                             tags: self.tags,
+                             pointReward: self.pointReward,
+                             isAdvertisement: self.isAdvertisement,
+                             isKeep: self.isKeep,
+                             keepCount: self.keepCount)
+    }
+}

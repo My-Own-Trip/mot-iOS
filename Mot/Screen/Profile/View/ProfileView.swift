@@ -39,11 +39,16 @@ struct ProfileView: View {
         }
         .sheet(isPresented: $store.state.isPresentingReviewView) {
             reviewView()
-            .presentationDetents([.medium])
-            .padding(.horizontal, 20)
-            .onDisappear {
-                store.send(.viewOnAppear)
-            }
+                .presentationDetents([.medium])
+                .padding(.horizontal, 20)
+                .onAppear {
+                    store.send(.reviewViewAppear)
+                }
+                .onDisappear {
+                    store.send(.reviewViewDisappear)
+                    pickerItem = nil
+                    selectedImage = nil
+                }
         }
     }
 }
@@ -95,12 +100,7 @@ extension ProfileView {
                 CustomKFImage(url: profileImageURL)
                     .asProfileImageView()
             } else {
-                Image(ImgName.TabBar.profileFill.rawValue)
-                    .renderingMode(.template)
-                    .resizable()
-                    .frame(width: 60, height: 60)
-                    .foregroundStyle(.white)
-                    .asProfileImageView()
+                ProfileDefaultImageView()
             }
         }
         .padding(.top, 8)
@@ -130,21 +130,22 @@ extension ProfileView {
             .padding(.horizontal, 12)
             .padding(.vertical, 20)
             
-            Text("수정")
-                .font(.regularCaption1)
-                .foregroundStyle(.gray60)
-                .padding(.vertical, 4)
-                .padding(.horizontal, 8)
-                .overlay {
-                    Capsule()
-                        .stroke(.rosyPink, lineWidth: 1)
-                }
-                .clipShape(Capsule())
-                .padding(.top)
-                .padding(.trailing)
-                .debounce {
-                    print("수정 버튼 누름!")
-                }
+            NavigationLink {
+                ProfileEditView(profile: store.state.profile)
+            } label: {
+                Text("수정")
+                    .font(.regularCaption1)
+                    .foregroundStyle(.gray60)
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .overlay {
+                        Capsule()
+                            .stroke(.rosyPink, lineWidth: 1)
+                    }
+                    .clipShape(Capsule())
+                    .padding(.top)
+                    .padding(.trailing)
+            }
         }
         .overlay {
             RoundedRectangle(cornerRadius: 12)
@@ -225,7 +226,7 @@ extension ProfileView {
             
             ForEach(Array(store.state.orderList.enumerated()), id: \.element.orderID) { idx, item in
                 NavigationLink {
-                    ActivityDetailView(activityId: item.activity.activityID)
+                    LazyView(ActivityDetailView(activityId: item.activity.activityID))
                 } label: {
                     myActivityCellView(item)
                         .padding(.bottom, idx == store.state.orderList.count - 1 ? 80 : 0)
@@ -247,46 +248,12 @@ extension ProfileView {
                       button: TitleButton.sortOrder(store.state.orderSortType)) {
                 store.send(.sortOrder)
             }
-            searchBarView()
-        }
-    }
-    
-    // MARK: SearchBarView
-    private func searchBarView() -> some View {
-        ZStack {
-            Capsule()
-                .fill(.white)
-                .frame(height: 44)
-                .overlay {
-                    Capsule()
-                        .stroke(lineWidth: 1)
-                        .foregroundStyle(.rosyPink)
+
+            SearchBar(searchType: .profile, text: $store.state.searchKeyword)
+                .onChange(of: store.state.searchKeyword) { newValue in
+                    store.send(.search(newValue))
                 }
-                .clipShape(Capsule())
-            
-            HStack {
-                Image(ImgName.NavigationBar.search.rawValue)
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(.deepRosy)
-                    .frame(width: 20, height: 20)
-                
-                TextField(text: Binding(get: { store.state.searchKeyword },
-                                        set: { store.send(.typing($0)) })) {
-                    Text("내 액티빅티를 검색해보세요")
-                        .font(.mediumBody2)
-                        .foregroundStyle(.gray75)
-                }
-                                        .font(.mediumBody2)
-                                        .onChange(of: store.state.searchKeyword) { newValue in
-                                            store.send(.search(newValue))
-                                        }
-            }
-            .padding(.horizontal)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
-        .background(.white)
     }
     
     // MARK: MyActivityCellView
@@ -362,12 +329,15 @@ extension ProfileView {
                 }
             }
             .debounce {
-                if let _ = item.review {
+                if let review = item.review {
                     print("이미 리뷰 있음")
+                    store.send(.selectedReview(acitivity: item.activity,
+                                               reviewId: review.id))
                 } else {
                     if item.isCompletedReservation {
                         print("리뷰 작성 가능")
-                        store.send(.selectActivityForReview(item.activity, item.orderCode))
+                        store.send(.selectActivityForReview(activity: item.activity,
+                                                            orderCode: item.orderCode))
                     } else {
                         print("아직 리뷰 못행")
                     }
@@ -379,32 +349,31 @@ extension ProfileView {
     private func reviewView() -> some View {
         VStack(spacing: 20){
             reviewNavigationBarView()
-
+            
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .center, spacing: 12) {
                     Text(store.state.selectedActivityForReview.title)
                         .font(.boldTitle1)
                         .foregroundStyle(.gray90)
-                    StarRatingView { rate in
+                    
+                    StarRatingView(rate: $store.state.reviewRate,
+                                   isEditMode: store.state.isEditReviewMode) { rate in
                         store.send(.reviewRate(rate))
                     }
                 }
+                
                 reviewImagePickerView()
             }
             
-            TextEditor(text: $store.state.reviewContent)
-                .padding()
-                .foregroundColor(Color.black)
-                .font(.regularBody1)
-                .lineSpacing(5)
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: 200)
-                .overlay(content: {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(.rosyPink, lineWidth: 1)
-                })
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .scrollDismissesKeyboard(.immediately)
+            StrokedTextEditor(text: $store.state.reviewContent)
+                .disabled(!store.state.isEditReviewMode)
         }
+    }
+    
+    private func reviewAcitivityTitleView(_ text: String) -> some View {
+        Text(text)
+            .font(.boldTitle1)
+            .foregroundStyle(.gray90)
     }
     
     // MARK: ReviewNavigationBarView
@@ -420,24 +389,72 @@ extension ProfileView {
             
             Spacer()
             
-            Text("저장")
-                .font(.mediumBody2)
-                .foregroundStyle(.gray75)
-                .debounce {
-                    store.send(.postReview)
-                }
+            if !store.state.isEditReviewMode {
+                readReviewModeNavigationBarView()
+            } else {
+                Text("저장")
+                    .font(.mediumBody2)
+                    .foregroundStyle(.gray75)
+                    .debounce {
+                        if let _ = store.state.reviewDetail {
+                            store.send(.updateReview)
+                        } else {
+                            store.send(.postReview)
+                        }
+                    }
+            }
         }
     }
     
-    // MARK: ReviewImagePickerVIew
+    // MARK: ReadReviewModeNavigationBarView
+    private func readReviewModeNavigationBarView() -> some View {
+        HStack {
+            Button {
+                store.send(.reviewEditModeOn)
+            } label: {
+                Text("편집")
+                    .font(.mediumBody2)
+                    .foregroundStyle(.gray75)
+            }
+
+            Button {
+                store.send(.deleteReviewTapped)
+            } label: {
+                Text("삭제")
+                    .font(.mediumBody2)
+                    .foregroundStyle(.red)
+            }
+            .alert("리뷰 삭제", isPresented: $store.state.isPresentingdeleteReviewAlertView) {
+                Button(role: .cancel, action: {}) {
+                    Text("취소")
+                }
+                
+                Button(role: .destructive) {
+                    store.send(.realDeleteReview)
+                } label: {
+                    Text("삭제")
+                }
+            }
+        }
+    }
+    
     private func reviewImagePickerView() -> some View {
-        PhotosPicker(selection: $pickerItem, matching: .images) {
+        let imageURL = store.state.reviewDetail?.reviewImageURL
+        
+        return PhotosPicker(selection: $pickerItem, matching: .images) {
             if let selectedImage {
+                // 새로 선택한 이미지가 있다면
                 Image(uiImage: selectedImage)
                     .resizable()
                     .asRoundedThumbnailView(size: 120)
                     .aspectRatio(contentMode: .fit)
+            } else if let imageURL {
+                // 서버에 저장된 기존 이미지
+                CustomKFImage(url: imageURL)
+                    .asRoundedThumbnailView(size: 120)
+                    .aspectRatio(contentMode: .fit)
             } else {
+                // 아무것도 없을 때 placeholder
                 Image(systemName: "photo")
                     .foregroundStyle(.white)
                     .asRoundedThumbnailView(size: 120)
@@ -448,7 +465,7 @@ extension ProfileView {
             newPhoto.loadTransferable(type: Data.self) { result in
                 switch result {
                 case .success(let data):
-                    if let data, data.isEnableImage { // 데이터가 존재하고 그 데이터의 이미지가 png나 jpeg라면
+                    if let data, data.isEnableImage {
                         guard let newImage = UIImage(data: data) else { return }
                         DispatchQueue.main.async {
                             selectedImage = newImage
@@ -460,6 +477,7 @@ extension ProfileView {
                 }
             }
         }
+        .disabled(!store.state.isEditReviewMode)
     }
 }
 

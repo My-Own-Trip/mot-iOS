@@ -43,5 +43,18 @@ extension String {
 
         return _DateFormatter.standard.string(from: date)
     }
+    
+    var convertedCreatedAt: String {
+        let currentDate = Date()
+        var createdAt = self
+        
+        if let createdDate = createdAt.toDate(.original) {
+            let formatter = RelativeDateTimeFormatter()
+            formatter.unitsStyle = .full
+            createdAt = formatter.localizedString(for: createdDate, relativeTo: currentDate)
+        }
+        
+        return createdAt
+    }
 
 }

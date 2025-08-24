@@ -9,14 +9,17 @@ import SwiftUI
 
 struct StarRatingView: View {
     private let maxRating = 5
-    @State private var rating = 0
+    @Binding private var rating: Int
     private let size: CGFloat = 28
     private let space: CGFloat = 4
     private let width: CGFloat = 32 * 5 // size + space * 별 개수 5
     private var getRate: (Int) -> Void
+    private var isEditMode: Bool
     
-    init(_ getRate: @escaping (Int) -> Void) {
+    init(rate: Binding<Int>, isEditMode: Bool, _ getRate: @escaping (Int) -> Void) {
         self.getRate = getRate
+        self._rating = rate // 편집 모드라면 초기 별점 가져와 세팅
+        self.isEditMode = isEditMode // 편집 모드인지 확인
     }
     
     var body: some View {
@@ -34,6 +37,7 @@ struct StarRatingView: View {
                     }
                 }
                 .gesture(
+                    isEditMode ? // 편집모드라면 드래그 제스쳐 O
                     DragGesture(minimumDistance: 0) // 탭했을 때도 인식하게 하기 위해 minimumDistance = 0
                         .onChanged { value in
                             // 별 하나의 너비 = 전체 별 프레임 너비 / 별 개수
@@ -51,6 +55,7 @@ struct StarRatingView: View {
                             rating = max(0, min(maxRating, newRating))
                             getRate(rating)
                         }
+                    : nil // 편집모드가 아니라면 드래그 제스쳐 X
                 )
             }
         }

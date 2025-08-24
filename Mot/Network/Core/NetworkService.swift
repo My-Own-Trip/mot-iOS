@@ -12,6 +12,7 @@ final class NetworkService {
     private init() { }
     static let shared = NetworkService()
     
+    /// decodable 객체 처리
     func handleResponse<T: Decodable>(_ response: DataResponse<T, AFError>,
                                       domain: DomainError) throws -> T {
         switch response.result {
@@ -38,4 +39,29 @@ final class NetworkService {
             }
         }
     }
+    
+    /// delete처럼 decodable 객체가 오지 않는 경우 
+    func handleDataResponse(_ response: DataResponse<Data, AFError>,
+                            domain: DomainError) throws {
+        guard let statusCode = response.response?.statusCode else { throw CommonError.unknownError }
+        
+        if (200..<300).contains(statusCode) {
+            return // 성공
+        }
+        
+        // 에러 처리
+        if let commonError = CommonError(rawValue: statusCode) {
+            throw commonError
+        }
+        
+        switch domain {
+        case .activity:
+            throw ActivityError(rawValue: statusCode) ?? CommonError.unknownError
+        case .community:
+            throw communityError(rawValue: statusCode) ?? CommonError.unknownError
+        default:
+            throw CommonError.unknownError
+        }
+    }
+
 }

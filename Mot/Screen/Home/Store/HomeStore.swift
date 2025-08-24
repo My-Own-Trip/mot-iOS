@@ -37,7 +37,6 @@ final class HomeStore: MVIProtocol {
         case countryToggleBtnTapped
         case selectedCountry(Country)
         case selectedCategory(Category)
-        case searchBtnTapped
         case dragActivity(CGFloat)
         case updateActivityIndex(Int)
         case keep(_ item: ActivityModel, idx: Int)
@@ -47,24 +46,24 @@ final class HomeStore: MVIProtocol {
     func send(_ intent: Intent) {
         switch intent {
         case .onAppear:
-            fetchAllActivityItems()
+            fetchAllActivityItems(.initialView)
             
         case .countryToggleBtnTapped:
             state.isOpenCountryList.toggle()
             
         case .selectedCountry(let country):
             state.activityList.removeAll()
-            state.currentCountry = country
-            fetchAllActivityItems()
+            if country == state.currentCountry {
+                state.currentCountry = .none
+            } else {
+                state.currentCountry = country
+            }
+            fetchAllActivityItems(.filter)
             
         case .selectedCategory(let category):
             state.activityList.removeAll()
             state.currentCategory = state.currentCategory == category ? .none : category
-            fetchAllActivityItems()
-            
-        case .searchBtnTapped:
-            // TODO: 서치 화면 따로 만들지? 고민
-            break
+            fetchAllActivityItems(.filter)
             
         case .dragActivity(let value):
             state.dragOffset = value
@@ -83,12 +82,17 @@ final class HomeStore: MVIProtocol {
 
 extension HomeStore {
     // MARK: FetchAllActivityItems
-    private func fetchAllActivityItems() {
+    private func fetchAllActivityItems(_ fetchCase: FetchCase) {
         Task {
-            state.isLoading = true // 로딩 시작
-            await fetchNewActvitiyList()
-            await fetchActivityList()
-            state.isLoading = false  // 로딩 끝
+            if fetchCase == .initialView { // 첫뷰 로드시 로딩뷰 보이게
+                state.isLoading = true // 로딩 시작
+                await fetchNewActvitiyList()
+                await fetchActivityList()
+                state.isLoading = false  // 로딩 끝
+            } else { // 필터링했을 때 로딩뷰 안 보이게
+                await fetchNewActvitiyList()
+                await fetchActivityList()
+            }
         }
     }
     
