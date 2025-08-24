@@ -32,14 +32,6 @@ final class TabBarStore: MVIProtocol {
     }
     
     struct State {
-        var selectedTab: TabItem {
-            get { AppCoordinator.shared.selectedTab }
-            set { AppCoordinator.shared.selectedTab = newValue }
-        }
-        var chatTabPath: [ChatTabPathItem] {
-            get { AppCoordinator.shared.chatTabPath }
-            set { AppCoordinator.shared.chatTabPath = newValue }
-        }
         var isHidden: Bool = false
         var isShowingToastMessage: Bool = false
     }

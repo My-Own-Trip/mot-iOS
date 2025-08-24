@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct TabBarView: View {
+    @StateObject private var coord = AppCoordinator.shared
     @StateObject private var store: TabBarStore = TabBarStore()
     @StateObject private var networkMonitor = NetworkMoniteringService.shared
     
@@ -30,7 +31,7 @@ struct TabBarView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
-                switch store.state.selectedTab {
+                switch coord.selectedTab {
                 case .home:
                     NavigationStack {
                         HomeView()
@@ -45,7 +46,7 @@ struct TabBarView: View {
                     .tint(.rosyPink)
                     
                 case .chat:
-                    NavigationStack(path: $store.state.chatTabPath) {
+                    NavigationStack(path: $coord.chatTabPath) {
                         ChatRoomListView()
                             .navigationDestination(for: ChatTabPathItem.self) { item in
                                 ChatRoomView(roomID: item.roomId, partnerNick: item.nick)
@@ -60,9 +61,10 @@ struct TabBarView: View {
                     .tint(.rosyPink)
                 }
             }
+            .environmentObject(coord)
             .environmentObject(store)
             
-            CustomTabBar(selectedTab: $store.state.selectedTab)
+            CustomTabBar(selectedTab: $coord.selectedTab)
                 .opacity(store.state.isHidden ? 0.0 : 1.0)
             
             ToastMessageView(.networkDisconnect)
