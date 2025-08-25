@@ -21,6 +21,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         
         registerForPushNotifications(application)
         
+        NetworkMoniteringService.shared.startMonitoring()
+        
         return true
     }
     
