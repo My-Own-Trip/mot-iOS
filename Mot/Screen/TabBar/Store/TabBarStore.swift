@@ -25,6 +25,13 @@ final class TabBarStore: MVIProtocol {
             name: .updateChatRoom,
             object: nil
         )
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleErrorNotification(_:)),
+            name: .catchError,
+            object: nil
+        )
     }
     
     deinit {
@@ -32,6 +39,7 @@ final class TabBarStore: MVIProtocol {
     }
     
     struct State {
+        var toastMessage: ToastMessage = .networkDisconnect
         var isHidden: Bool = false
         var isShowingToastMessage: Bool = false
     }
@@ -43,6 +51,7 @@ final class TabBarStore: MVIProtocol {
     func send(_ intent: Intent) {
         switch intent {
         case .becomeVisibleToastMessage:
+            state.toastMessage = .networkDisconnect
             state.isShowingToastMessage = true
             
             Task {
@@ -77,6 +86,17 @@ extension TabBarStore {
             } catch {
                 print(error)
             }
+        }
+    }
+    
+    @objc private func handleErrorNotification(_ notification: Notification) {
+        guard let status = notification.object as? Int else { return }
+        state.toastMessage = .catchError(status)
+        state.isShowingToastMessage = true
+        
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            state.isShowingToastMessage = false
         }
     }
 }

@@ -67,7 +67,7 @@ struct TabBarView: View {
             CustomTabBar(selectedTab: $coord.selectedTab)
                 .opacity(store.state.isHidden ? 0.0 : 1.0)
             
-            ToastMessageView(.networkDisconnect)
+            ToastMessageView(store.state.toastMessage)
                 .opacity(store.state.isShowingToastMessage ? 1.0 : 0.0)
                 .offset(y: store.state.isShowingToastMessage ?
                         (store.state.isHidden ? -20 : -100) :
