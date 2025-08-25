@@ -28,4 +28,13 @@ final class AppStorageManager: ObservableObject {
     @AppStorageDict(key: AppStorageKey.unreadCount.rawValue, defaultValue: [:]) var unreadCount: [String: Int] {
         willSet { objectWillChange.send() }
     }
+    
+    // AppStorage 내 데이터 전부 삭제 
+    func clearAllAppStorage() {
+        let defaults = UserDefaults.standard
+        for key in defaults.dictionaryRepresentation().keys {
+            defaults.removeObject(forKey: key)
+        }
+        defaults.synchronize()
+    }
 }

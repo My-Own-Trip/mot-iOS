@@ -38,7 +38,10 @@ final class AuthInterceptor: RequestInterceptor {
                 _ = try await tokenStore.refreshToken()
                 completion(.retry)  // 갱신 후 재시도
             } catch {
-                // 418에러(재로그인 필요) 처리는 여기서
+                // 418에러(재로그인 필요)
+                DispatchQueue.main.async {
+                    ReloginState.shared.showLoginAlert = true
+                }
                 completion(.doNotRetryWithError(error))
             }
         }
