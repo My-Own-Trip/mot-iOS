@@ -10,5 +10,5 @@ import Foundation
 struct EmailLoginQuery: Encodable {
     let email: String
     let password: String
-    let deviceToken: String = ""
+    let deviceToken: String
 }

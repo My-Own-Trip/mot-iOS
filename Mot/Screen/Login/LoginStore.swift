@@ -31,7 +31,7 @@ final class LoginStore: MVIProtocol {
         case .login:
             Task {
                 do {
-                    let query = EmailLoginQuery(email: state.email, password: state.password)
+                    let query = EmailLoginQuery(email: state.email, password: state.password, deviceToken: AppStorageManager.shared.deviceToken)
                     let result = try await NetworkService.shared.emailLogin(query: query)
                     AppStorageManager.shared.userID = result.userId
                     KeychainManager.shared.save(key: .accessToken, token: result.accessToken)
