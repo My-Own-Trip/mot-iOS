@@ -145,7 +145,7 @@ extension ChatRoomView {
                         .foregroundStyle(.gray75)
                 }
                 
-                logView(item, isMine: false, isLast: isLast)
+                logView(item, isLast: isLast)
             }
             
             Spacer()
@@ -156,25 +156,25 @@ extension ChatRoomView {
     private func myLogView(idx: Int, _ item: ChatLogModel) -> some View {
         HStack {
             Spacer()
-            logView(item, isMine: true, isLast: isLast(curIndex: idx, curItem: item))
+            logView(item, isLast: isLast(curIndex: idx, curItem: item))
         }
     }
     
-    private func logView(_ item: ChatLogModel, isMine: Bool, isLast: Bool) -> some  View {
-        VStack(alignment: isMine ? .trailing : .leading, spacing: 2) {
+    private func logView(_ item: ChatLogModel, isLast: Bool) -> some  View {
+        VStack(alignment: item.bySelf ? .trailing : .leading, spacing: 2) {
             imageView(item.files) { urlString in
                 AnyView(CustomKFImage(url: urlString.thumbURL))
             }
             .padding(.vertical, item.files.isEmpty ? 0 : 2)
             
             HStack(alignment: .bottom, spacing: 4) {
-                if isMine && isLast {
+                if item.bySelf && isLast {
                     sendTimeView(item.createdTimeText)
                 }
                 
-                bubbleView(item.content, isMine: isMine)
+                bubbleView(item.content, isMine: item.bySelf)
                 
-                if !isMine && isLast {
+                if !item.bySelf && isLast {
                     sendTimeView(item.createdTimeText)
                 }
             }
