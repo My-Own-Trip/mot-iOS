@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct LoginView: View {
-    @AppStorage(AppStorageKey.isUser.rawValue) var isUser: Bool = false
     @StateObject private var store = LoginStore()
     @StateObject private var appStorage = AppStorageManager.shared
     
