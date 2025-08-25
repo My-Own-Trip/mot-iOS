@@ -33,10 +33,10 @@ final class LoginStore: MVIProtocol {
                 do {
                     let query = EmailLoginQuery(email: state.email, password: state.password)
                     let result = try await NetworkService.shared.emailLogin(query: query)
+                    AppStorageManager.shared.userID = result.userId
                     KeychainManager.shared.save(key: .accessToken, token: result.accessToken)
                     KeychainManager.shared.save(key: .refreshToken, token: result.refreshToken)
                     state.login = true
-                    print(result)
                 } catch {
                     print(error)
                 }

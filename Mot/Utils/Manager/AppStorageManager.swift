@@ -20,4 +20,12 @@ final class AppStorageManager: ObservableObject {
     @AppStorage(AppStorageKey.deviceToken.rawValue) var deviceToken: String = "" {
         willSet { objectWillChange.send() }
     }
+    
+    @AppStorage(AppStorageKey.userID.rawValue) var userID: String = "" {
+        willSet { objectWillChange.send() }
+    }
+    
+    @AppStorageDict(key: AppStorageKey.unreadCount.rawValue, defaultValue: [:]) var unreadCount: [String: Int] {
+        willSet { objectWillChange.send() }
+    }
 }

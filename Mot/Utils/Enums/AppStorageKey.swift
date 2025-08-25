@@ -10,4 +10,6 @@ import Foundation
 enum AppStorageKey: String {
     case isUser
     case deviceToken
+    case userID
+    case unreadCount
 }

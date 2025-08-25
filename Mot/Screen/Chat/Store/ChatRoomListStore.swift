@@ -42,7 +42,7 @@ final class ChatRoomListStore: MVIProtocol {
             }
             
         case .updateChatUnread(let item):
-            UserDefaultsManager.unreadCount = [item.roomID: item.unread]
+            AppStorageManager.shared.unreadCount = [item.roomID: item.unread]
             
         case .bannerTapped:
             state.isOpenedWebView.toggle()

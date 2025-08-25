@@ -15,7 +15,7 @@ struct ChatLogModel: Hashable {
     let sender: SenderModel
     let files: [String]
     var bySelf: Bool {
-        return sender.userID == UserDefaultsManager.userID
+        return sender.userID == AppStorageManager.shared.userID
     }
 }
 

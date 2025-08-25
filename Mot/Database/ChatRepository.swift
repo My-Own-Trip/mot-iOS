@@ -26,7 +26,7 @@ final class ChatRepository {
         var roomDict: [String: (message: ChatRoomDB, unread: Int, partner: ParticipantModel?)] = [:]
 
         for log in allLogs {
-            let isMine = log.senderId == UserDefaultsManager.userID
+            let isMine = log.senderId == AppStorageManager.shared.userID
             let partner = isMine ? nil : fetchParticipant(log.senderId)
             
             if let last = roomDict[log.roomId] {

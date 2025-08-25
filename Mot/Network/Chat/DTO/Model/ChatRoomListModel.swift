@@ -30,7 +30,7 @@ extension ChatRoom {
     func toModel() -> ChatRoomModel {
         var partner: Participant = Participant(userID: "", nick: "", introduction: "", profileImage: "")
         
-        if let other = participants.filter({ $0.userID != UserDefaultsManager.userID }).first {
+        if let other = participants.filter({ $0.userID != AppStorageManager.shared.userID }).first {
             partner = other
         }
         

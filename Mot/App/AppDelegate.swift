@@ -86,7 +86,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
            let nick = alert["subtitle"] as? String,
            let roomId = userInfo["room_id"] as? String {
             
-            UIApplication.shared.applicationIconBadgeNumber -= UserDefaultsManager.unreadCount[roomId] ?? 0
+            UIApplication.shared.applicationIconBadgeNumber -= AppStorageManager.shared.unreadCount[roomId] ?? 0
             
             if AppCoordinator.shared.shouldShowNotification(for: roomId) {
                 NotificationCenter.default.post(
@@ -103,8 +103,10 @@ extension AppDelegate: MessagingDelegate {
     // FCM 토큰 업데이트
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         print("Firebase registration token: \(String(describing: fcmToken))")
-        
-        let dataDict: [String: String] = ["token": fcmToken ?? ""]
+        guard let fcmToken else { return }
+        // UserDefaults에 fcmToken 저장
+        AppStorageManager.shared.deviceToken = fcmToken
+        let dataDict: [String: String] = ["token": fcmToken]
         NotificationCenter.default.post(
             name: Notification.Name("FCMToken"),
             object: nil,
