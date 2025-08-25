@@ -37,6 +37,8 @@ final class NetworkService {
                 throw LoginError(rawValue: statusCode) ?? CommonError.unknownError
             case .token:
                 throw TokenError(rawValue: statusCode) ?? CommonError.unknownError
+            case .chat:
+                throw ChatError(rawValue: statusCode) ?? CommonError.unknownError
             default:
                 throw CommonError.unknownError
             }

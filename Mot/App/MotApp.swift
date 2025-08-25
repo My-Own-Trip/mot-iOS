@@ -9,7 +9,8 @@ import SwiftUI
 
 @main
 struct MotApp: App {
-    @StateObject private var tabBarState = TabBarState()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var appStorage = AppStorageManager.shared
     
     var body: some Scene {
@@ -17,8 +18,19 @@ struct MotApp: App {
             Group {
                 if appStorage.isUser {
                     TabBarView()
-                        .environmentObject(tabBarState)
                         .transition(.opacity)
+                        .onChange(of: scenePhase) { newPhase in
+                            switch newPhase {
+                            case .active:
+                                NetworkMoniteringService.shared.startMonitoring()
+                            case .background:
+                                NetworkMoniteringService.shared.stopMonitoring()
+                            case .inactive:
+                                break
+                            @unknown default:
+                                break
+                          }
+                      }
                 } else {
                     LoginView()
                         .transition(.opacity)

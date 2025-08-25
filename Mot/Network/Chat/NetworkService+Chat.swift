@@ -49,6 +49,6 @@ extension NetworkService {
         )
         .serializingDecodable(ChatImageUploadResponse.self).response
         
-        return try handleResponse(response, domain: .chat)
+        return try handleResponse(response, domain: .upload)
     }
 }

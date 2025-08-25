@@ -30,6 +30,7 @@ final class SocketService: NSObject {
     }
     
     func disconnect() {
+        socket.off("chat")
         socket.disconnect()
         socket = nil
     }

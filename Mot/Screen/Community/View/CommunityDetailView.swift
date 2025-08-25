@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CommunityDetailView: View {
-    @EnvironmentObject var tabBarState: TabBarState
+    @EnvironmentObject var tabBarStore: TabBarStore
     @FocusState private var isFocused: Bool
     @StateObject private var store: CommunityDetailStore
     
@@ -36,11 +36,11 @@ struct CommunityDetailView: View {
                 }
         })
         .onAppear {
-            tabBarState.isHidden = true
+            tabBarStore.state.isHidden = true
             store.send(.viewOnAppear)
         }
         .onDisappear {
-            tabBarState.isHidden = false
+            tabBarStore.state.isHidden = false
         }
     }
 }
