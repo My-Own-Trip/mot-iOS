@@ -35,6 +35,4 @@ extension LoginRouter: TargetType {
             return encoding(query)
         }
     }
-    
-    
 }

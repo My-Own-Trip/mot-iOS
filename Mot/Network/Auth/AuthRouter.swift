@@ -32,6 +32,4 @@ extension AuthRouter: TargetType {
     var body: Data? {
         return nil
     }
-    
-    
 }
