@@ -9,12 +9,24 @@ import SwiftUI
 
 @main
 struct MotApp: App {
-    @StateObject private var tabBarState = TabBarState()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @Environment(\.scenePhase) private var scenePhase
     
     var body: some Scene {
         WindowGroup {
             TabBarView()
-                .environmentObject(tabBarState)
+        }
+        .onChange(of: scenePhase) { newPhase in
+            switch newPhase {
+            case .active:
+                NetworkMoniteringService.shared.startMonitoring()
+            case .background:
+                NetworkMoniteringService.shared.stopMonitoring()
+            case .inactive:
+                break
+            @unknown default:
+                break
+            }
         }
     }
 }

@@ -57,13 +57,7 @@ extension ChatRouter: TargetType {
                 return nil
             }
         case .sendMessage(_, let request):
-            do {
-                let encoder = JSONEncoder()
-                let bodyData = try encoder.encode(request)
-                return bodyData
-            } catch {
-                return nil
-            }
+            return encoding(request)
         case .chatRoomList, .chatLog, .uploadChatImage:
             return nil
         }
@@ -74,7 +68,7 @@ extension ChatRouter: TargetType {
         case .uploadChatImage:
             return Header.merge(.apiKey, .auth, .multipart)
         default:
-            return Header.merge(.apiKey, .auth, .accept)
+            return Header.merge(.apiKey, .auth, .content)
         }
     }
     
@@ -85,7 +79,7 @@ extension ChatRouter: TargetType {
             
             files.forEach {
                 multiPartData.append($0, withName: "files",
-                                     fileName: "mot_chat_\(id)_\(Date())",
+                                     fileName: "mot_chat_\(id)_\($0)_\(Date().toString(.imageUploadDate))",
                                      mimeType: "image/jpeg")
             }
             

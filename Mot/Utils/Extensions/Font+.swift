@@ -61,6 +61,8 @@ extension Font {
     static let mediumCaption1 = Font.pretendard(type: .medium, size: 12)
     /// pretendard caption1 semibold
     static let semiboldCaption1 = Font.pretendard(type: .semibold, size: 12)
+    /// pretendard cation2 regular
+    static let regularCaption2 = Font.pretendard(type: .regular, size: 10)
     /// pretendard caption2 medium
     static let mediumCaption2 = Font.pretendard(type: .medium, size: 10)
     /// pretendard caption2 semibold

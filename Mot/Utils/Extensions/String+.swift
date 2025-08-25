@@ -10,7 +10,16 @@ import Foundation
 extension String {
     func toDate(_ format: _DateFormatter) -> Date? {
         _DateFormatter.standard.dateFormat = format.rawValue
+        _DateFormatter.standard.timeZone = TimeZone(identifier: "UTC")
         return _DateFormatter.standard.date(from: self)
+    }
+    
+    func trimTrailingWhitespaces() -> String {
+        var result = self
+        while let last = result.last, last.isWhitespace {
+            result.removeLast()
+        }
+        return result
     }
     
     var isVideo: Bool {

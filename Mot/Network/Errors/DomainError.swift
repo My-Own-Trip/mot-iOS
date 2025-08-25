@@ -13,6 +13,7 @@ enum DomainError {
     case community
     case chat
     case profile
+    case upload
 }
 
 // MARK: 액티비티 내 에러
@@ -40,4 +41,11 @@ enum ChatError: Int, Error {
 enum ProfileError: Int, Error {
     case wrongRequest = 400
     case notFound = 404
+}
+
+// MARK: 이미지 업로드
+enum UploadError: Int, Error {
+    case invalidValue = 400
+    case notFound = 404
+    case permissionDenied = 445
 }

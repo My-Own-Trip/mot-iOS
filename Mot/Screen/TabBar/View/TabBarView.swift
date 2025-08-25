@@ -8,7 +8,9 @@
 import SwiftUI
 
 struct TabBarView: View {
-    @EnvironmentObject private var tabBarState: TabBarState
+    @StateObject private var coord = AppCoordinator.shared
+    @StateObject private var store: TabBarStore = TabBarStore()
+    @StateObject private var networkMonitor = NetworkMoniteringService.shared
     
     init() {
         let appearance = UINavigationBarAppearance()
@@ -26,12 +28,10 @@ struct TabBarView: View {
         UIRefreshControl.appearance().tintColor = .rosyPink
     }
     
-    @State var selectedTab: TabItem = .home
-    
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
-                switch selectedTab {
+                switch coord.selectedTab {
                 case .home:
                     NavigationStack {
                         HomeView()
@@ -46,8 +46,11 @@ struct TabBarView: View {
                     .tint(.rosyPink)
                     
                 case .chat:
-                    NavigationStack {
-                        ChatView()
+                    NavigationStack(path: $coord.chatTabPath) {
+                        ChatRoomListView()
+                            .navigationDestination(for: ChatTabPathItem.self) { item in
+                                ChatRoomView(roomID: item.roomId, partnerNick: item.nick)
+                            }
                     }
                     .tint(.rosyPink)
                     
@@ -57,12 +60,25 @@ struct TabBarView: View {
                     }
                     .tint(.rosyPink)
                 }
-                
             }
+            .environmentObject(coord)
+            .environmentObject(store)
             
-            if !tabBarState.isHidden {
-                CustomTabBar(selectedTab: $selectedTab)
-            }
+            CustomTabBar(selectedTab: $coord.selectedTab)
+                .opacity(store.state.isHidden ? 0.0 : 1.0)
+            
+            ToastMessageView(.networkDisconnect)
+                .opacity(store.state.isShowingToastMessage ? 1.0 : 0.0)
+                .offset(y: store.state.isShowingToastMessage ?
+                        (store.state.isHidden ? -20 : -100) :
+                            (store.state.isHidden ? 20 : -50)
+                    )
+                .animation(.spring(duration: 0.5), value: store.state.isShowingToastMessage)
+                .onChange(of: networkMonitor.isConnected) { isConnected in
+                    if !isConnected {
+                        store.send(.becomeVisibleToastMessage)
+                    }
+                }
         }
     }
 }
