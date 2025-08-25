@@ -13,17 +13,20 @@ enum Header {
     case content
     case accept
     case multipart
+    case refreshToken
     
     @BundleWrapper(BundleData.auth) private static var accessToken
     @BundleWrapper(BundleData.apiKey) private static var apiKeyValue
+   
     
     private var dictionary: [String : String] {
         switch self {
-        case .auth: [Key.auth.rawValue : Header.accessToken]
+        case .auth: [Key.auth.rawValue : KeychainManager.shared.load(key: .accessToken)]
         case .apiKey: [Key.apiKey.rawValue : Header.apiKeyValue]
         case .content: ["Content-Type" : "application/json"]
         case .accept: ["accept" : "application/json"]
         case .multipart: ["Content-Type" : "multipart/form-data"]
+        case .refreshToken: ["RefreshToken": KeychainManager.shared.load(key: .refreshToken)]
         }
     }
     

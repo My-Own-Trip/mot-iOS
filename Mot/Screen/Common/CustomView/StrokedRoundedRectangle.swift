@@ -22,7 +22,7 @@ struct StrokedRoundedRectangle: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(lineWidth: 1)
-                    .foregroundStyle(.gray30)
+                    .foregroundStyle(strokeColor)
             }
             .clipShape(RoundedRectangle(cornerRadius: 12))
     }

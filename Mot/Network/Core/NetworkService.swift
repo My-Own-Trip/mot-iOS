@@ -11,6 +11,7 @@ import Alamofire
 final class NetworkService {
     private init() { }
     static let shared = NetworkService()
+    let session = Session(interceptor: AuthInterceptor.shared)
     
     /// decodable 객체 처리
     func handleResponse<T: Decodable>(_ response: DataResponse<T, AFError>,
@@ -32,6 +33,10 @@ final class NetworkService {
                 throw ActivityError(rawValue: statusCode) ?? CommonError.unknownError
             case .community:
                 throw communityError(rawValue: statusCode) ?? CommonError.unknownError
+            case .login:
+                throw LoginError(rawValue: statusCode) ?? CommonError.unknownError
+            case .token:
+                throw TokenError(rawValue: statusCode) ?? CommonError.unknownError
             case .chat:
                 throw ChatError(rawValue: statusCode) ?? CommonError.unknownError
             default:
