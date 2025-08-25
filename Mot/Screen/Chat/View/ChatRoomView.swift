@@ -206,68 +206,8 @@ extension ChatRoomView {
     }
 }
 
-extension ChatRoomView {
-    /// 같은 발신자 + 같은 시각대 메시지 묶음
-    private func groupLogsBySenderAndTime(_ logs: [ChatLogModel]) -> [[ChatLogModel]] {
-        var result: [[ChatLogModel]] = []
-        var current: [ChatLogModel] = []
-
-        for log in logs {
-            if let last = current.last {
-                let lastKey = last.sender.userID + last.createdTimeText
-                let currentKey = log.sender.userID + log.createdTimeText
-                if lastKey == currentKey {
-                    current.append(log)
-                } else {
-                    result.append(current)
-                    current = [log]
-                }
-            } else {
-                current = [log]
-            }
-        }
-        if !current.isEmpty {
-            result.append(current)
-        }
-        return result
-    }
-}
-
 // MARK: Input View
 extension ChatRoomView {
-    private var selectedImageListView: some View {
-        HStack {
-            ForEach(store.state.selectedImageList, id: \.self) { data in
-                if let image = Image(data) {
-                    image
-                        .resizable()
-                        .frame(width: 44, height: 44)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .overlay(alignment: .topTrailing) {
-                            Button {
-                                store.send(.deleteImage(data))
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .resizable()
-                                    .frame(width: 12, height: 12)
-                                    .foregroundStyle(.gray15)
-                            }
-                            .padding(.leading, 8)
-                            .padding(.bottom, 8)
-                        }
-                }
-            }
-            
-            Spacer()
-        }
-        .padding()
-        .opacity(store.state.selectedImageList.isEmpty ? 0 : 1)
-        .background(
-            RoundedCorner(radius: 12, corners: [.topLeft, .topRight])
-                .fill(.gray75.opacity(store.state.selectedImageList.isEmpty ? 0 : 0.5))
-        )
-    }
-    
     private var inputView: some View {
         HStack {
             photoPickerView
@@ -366,6 +306,39 @@ extension ChatRoomView {
 
 // MARK: Image View
 extension ChatRoomView {
+    private var selectedImageListView: some View {
+        HStack {
+            ForEach(store.state.selectedImageList, id: \.self) { data in
+                if let image = Image(data) {
+                    image
+                        .resizable()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(alignment: .topTrailing) {
+                            Button {
+                                store.send(.deleteImage(data))
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .resizable()
+                                    .frame(width: 12, height: 12)
+                                    .foregroundStyle(.gray15)
+                            }
+                            .padding(.leading, 8)
+                            .padding(.bottom, 8)
+                        }
+                }
+            }
+            
+            Spacer()
+        }
+        .padding()
+        .opacity(store.state.selectedImageList.isEmpty ? 0 : 1)
+        .background(
+            RoundedCorner(radius: 12, corners: [.topLeft, .topRight])
+                .fill(.gray75.opacity(store.state.selectedImageList.isEmpty ? 0 : 0.5))
+        )
+    }
+    
     private func profileImgView(_ imgUrlString: String?) -> some View {
         Group {
             if let imgUrlString {
