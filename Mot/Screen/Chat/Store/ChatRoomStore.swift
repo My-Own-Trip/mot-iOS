@@ -179,11 +179,9 @@ extension ChatRoomStore {
                 }
                 
                 repository.deletePendingChat(data)
-                print("🍎", repository.fetchPendingChatLogs(roomId: roomId))
                 state.pendingMessage = repository.fetchPendingChatLogs(roomId: roomId)
-                print("🍏", repository.fetchPendingChatLogs(roomId: roomId))
+                
             } catch {
-                print("🧤", error)
                 repository.deletePendingChat(data)
                 repository.addPendingChatLog(data.toDB())
                 state.pendingMessage = repository.fetchPendingChatLogs(roomId: roomId)
