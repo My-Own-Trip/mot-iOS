@@ -10,6 +10,7 @@ import Firebase
 import FirebaseCore
 import FirebaseMessaging
 import UserNotifications
+import Kingfisher
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
@@ -22,6 +23,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         registerForPushNotifications(application)
         
         NetworkMoniteringService.shared.startMonitoring()
+        
+        let cache = ImageCache.default
+        cache.memoryStorage.config.totalCostLimit = 25 * 1024 * 1024 // 캐시메모리 최대 25MB
+        cache.diskStorage.config.sizeLimit = 100 * 1024 * 1024 // 디스크캐시 최대 100MB
+        cache.diskStorage.config.expiration = .days(7) // 7일 후 캐시 삭제
         
         return true
     }

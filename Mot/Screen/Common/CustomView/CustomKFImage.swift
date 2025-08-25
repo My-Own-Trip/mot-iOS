@@ -17,9 +17,12 @@ struct CustomKFImage: View {
             .placeholder({ // 이미지 받아오는동안 로딩 보여주기
                 ProgressView()
             })
-            .cancelOnDisappear(true) // 셀이 화면 밖에 있으면 다운로드 취소 
+            .retry(maxCount: 3)
+            .cancelOnDisappear(true) // 셀이 화면 밖에 있으면 다운로드 취소
             .resizable()
-            // 캐시 정책 나중에 같이 생각해보기
+            .onSuccess { result in
+                print(result.cacheType)
+            }
     }
     
     // 서버에서 이미지 받아오기 위해 헤더 넣어주기 
