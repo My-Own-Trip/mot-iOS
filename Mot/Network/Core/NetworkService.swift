@@ -22,6 +22,13 @@ final class NetworkService {
         case .failure(_):
             guard let statusCode = response.response?.statusCode else { throw CommonError.unknownError }
             
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(
+                    name: .catchError,
+                    object: statusCode
+                )
+            }
+            
             // 기본 에러 처리
             if let commonError = CommonError(rawValue: statusCode) {
                 throw commonError
@@ -68,5 +75,4 @@ final class NetworkService {
             throw CommonError.unknownError
         }
     }
-
 }

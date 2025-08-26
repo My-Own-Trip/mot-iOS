@@ -10,6 +10,15 @@ import Foundation
 final class LoginStore: MVIProtocol {
     @Published var state = State()
     
+    init() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(logErrorNotification(_:)),
+            name: .catchError,
+            object: nil
+        )
+    }
+    
     struct State {
         var email = ""
         var password = ""
@@ -19,6 +28,8 @@ final class LoginStore: MVIProtocol {
             isValidEmail
             && !password.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
+        var toastMessage: ToastMessage = .networkDisconnect
+        var isShowingToastMessage = false
     }
     
     enum Intent {
@@ -31,7 +42,7 @@ final class LoginStore: MVIProtocol {
         case .login:
             Task {
                 do {
-                    let query = EmailLoginQuery(email: state.email, password: state.password)
+                    let query = EmailLoginQuery(email: state.email, password: state.password, deviceToken: AppStorageManager.shared.deviceToken)
                     let result = try await NetworkService.shared.emailLogin(query: query)
                     AppStorageManager.shared.userID = result.userId
                     KeychainManager.shared.save(key: .accessToken, token: result.accessToken)
@@ -47,6 +58,19 @@ final class LoginStore: MVIProtocol {
             let emailPredicate = NSPredicate(format:"SELF MATCHES %@", emailRegex)
             let isValid = emailPredicate.evaluate(with: state.email)
             state.isValidEmail = isValid
+        }
+    }
+}
+
+extension LoginStore {
+    @objc private func logErrorNotification(_ notification: Notification) {
+        guard let status = notification.object as? Int else { return }
+        state.toastMessage = .catchError(status)
+        state.isShowingToastMessage = true
+        
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            state.isShowingToastMessage = false
         }
     }
 }

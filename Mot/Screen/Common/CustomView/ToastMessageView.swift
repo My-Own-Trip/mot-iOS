@@ -19,7 +19,7 @@ struct ToastMessageView: View {
             Image(systemName: type.imageName)
                 .foregroundStyle(.white)
             
-            Text(type.rawValue)
+            Text(type.title)
                 .font(.boldBody3)
                 .foregroundStyle(.gray15)
         }

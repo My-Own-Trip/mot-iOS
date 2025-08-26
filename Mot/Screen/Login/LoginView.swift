@@ -29,6 +29,11 @@ struct LoginView: View {
                 loginButtonView()
             }
             .padding(.horizontal, 20)
+            
+            ToastMessageView(store.state.toastMessage)
+                .opacity(store.state.isShowingToastMessage ? 1.0 : 0.0)
+                .offset(y: store.state.isShowingToastMessage ? -20 : 20)
+                .animation(.spring(duration: 0.5), value: store.state.isShowingToastMessage)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.gray15)

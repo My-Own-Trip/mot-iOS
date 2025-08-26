@@ -51,7 +51,7 @@ final class ChatRepository {
             return ChatRoomModel(
                 roomID: item.message.roomId,
                 createdAt: item.message.createdAt,
-                partner: item.partner!,
+                partner: item.partner ?? ParticipantModel(userID: "", nick: "알수없음", profileImage: nil),
                 lastChat: last,
                 unread: item.unread
             )
