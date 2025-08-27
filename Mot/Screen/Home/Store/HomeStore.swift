@@ -30,6 +30,8 @@ final class HomeStore: MVIProtocol {
        
         var currentActivityIndex: Int = 1
         var dragOffset: CGFloat = 0
+        var isDragging = false
+        var itemForDetail: NewActivityModel? = nil
     }
     
     enum Intent {
@@ -41,12 +43,16 @@ final class HomeStore: MVIProtocol {
         case updateActivityIndex(Int)
         case keep(_ item: ActivityModel, idx: Int)
         case loadMoreActivites
+        case startDrag
+        case stopDrag
+        case tappedNewActivityView(NewActivityModel)
     }
     
     func send(_ intent: Intent) {
         switch intent {
         case .onAppear:
             fetchAllActivityItems(.initialView)
+            state.itemForDetail = nil
             
         case .countryToggleBtnTapped:
             state.isOpenCountryList.toggle()
@@ -76,6 +82,15 @@ final class HomeStore: MVIProtocol {
             
         case .loadMoreActivites:
             fetchMoreActivityList()
+            
+        case .startDrag:
+            state.isDragging = true
+            
+        case .stopDrag:
+            state.isDragging = false
+            
+        case .tappedNewActivityView(let item):
+            state.itemForDetail = item
         }
     }
 }

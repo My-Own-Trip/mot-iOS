@@ -136,10 +136,18 @@ extension HomeView {
                 
                 HStack(spacing: spacing) {
                     ForEach(Array(zip(store.state.newActivityList.indices, store.state.newActivityList)), id: \.0) { index, item in
-                        NavigationLink {
-                            LazyView(ActivityDetailView(activityId: item.activityID))
-                        } label: {
+                        ZStack {
+                            NavigationLink(destination: LazyView(ActivityDetailView(activityId: item.activityID)),
+                                           tag: item, // selection과 item이 같아지면 Destination으로 이동 
+                                           selection: $store.state.itemForDetail) {
+                                EmptyView()
+                            }
                             newActivityCardView(item, isCurrent: index == store.state.currentActivityIndex)
+                                .onTapGesture {
+                                    if !store.state.isDragging {
+                                        store.send(.tappedNewActivityView(item))
+                                    }
+                                }
                         }
                     }
                 }
@@ -160,7 +168,14 @@ extension HomeView {
         ZStack {
             Group {
                 if item.thumbnail.isVideo {
-                    CustomVideoView(videoURL: item.thumbnail.thumbURL, isPlaying: .constant(false))
+                    ZStack {
+                        CustomVideoView(videoURL: item.thumbnail.thumbURL, isPlaying: .constant(false))
+                            .disabled(true)
+                        // 영상 재생 부분(가운데)까지 터치 인식되게 하기 위해 아주 옅은 fakeview
+                        Rectangle()
+                            .fill(.white.opacity(0.01))
+                    }
+                        
                 } else {
                     CustomKFImage(url: item.thumbnail.thumbURL)
                 }
@@ -236,6 +251,7 @@ extension HomeView {
         DragGesture()
             .onChanged { value in
                 store.send(.dragActivity(value.translation.width)) // 움직인 양 (좌: 음수, 우: 양수)
+                store.send(.startDrag)
             }
             .onEnded { value in
                 let currentDrageDistance = value.translation.width
@@ -260,6 +276,8 @@ extension HomeView {
                 } else if newIndex == listCount - 1 { // 다음 아이템이 첫번째 요소라면
                     store.send(.updateActivityIndex(1))
                 }
+                
+                store.send(.stopDrag)
             }
     }
 }
