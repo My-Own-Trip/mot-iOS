@@ -27,9 +27,17 @@ struct ActivityDetailModel {
     let schedule: [Schedule]
     let reservationList: [ReservationDate]
     var reviewRate: String = ""
+    let creator: ActivityCreatorModel
 }
 
-extension ActivityDetailModel {    
+struct ActivityCreatorModel {
+    let userId: String
+    let nick: String
+    let introduction: String
+    let profileImage: String?
+}
+
+extension ActivityDetailModel {
     // 가격
     var previousPrice: String { // 할인 전 가격
         return originalPrice.formatted() + "원"
