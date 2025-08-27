@@ -78,11 +78,13 @@ struct ActivityDetailCreator: Decodable {
     let userId: String
     let nick: String
     let introduction: String
+    let profileImage: String?
 
     enum CodingKeys: String, CodingKey {
         case userId = "user_id"
         case nick
         case introduction
+        case profileImage
     }
 }
 
@@ -105,8 +107,18 @@ extension ActivityDetailResponse {
                      keepCount: self.keepCount,
                      isKeep: self.isKeep,
                      schedule: self.schedule,
-                     reservationList: self.reservationList)
+                     reservationList: self.reservationList,
+                     creator: creator.toModel())
     }
 }
 
-
+extension ActivityDetailCreator {
+    func toModel() -> ActivityCreatorModel {
+        return .init(
+            userId: userId,
+            nick: nick,
+            introduction: introduction,
+            profileImage: profileImage
+        )
+    }
+}

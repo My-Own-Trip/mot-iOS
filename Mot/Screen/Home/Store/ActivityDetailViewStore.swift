@@ -15,7 +15,7 @@ final class ActivityDetailViewStore: MVIProtocol {
     }
     
     struct State {
-        var item: ActivityDetailModel = .init(id: "", title: "", desc: "", country: "", thumbnails: [], longitude: 0, latitude: 0, originalPrice: 0, priceFinal: 0, pointReward: 0, totalOrderCnt: 0, minHeight: 0, minAge: 0, maxParticipants: 0, keepCount: 0, isKeep: false, schedule: [], reservationList: [])
+        var item: ActivityDetailModel = .init(id: "", title: "", desc: "", country: "", thumbnails: [], longitude: 0, latitude: 0, originalPrice: 0, priceFinal: 0, pointReward: 0, totalOrderCnt: 0, minHeight: 0, minAge: 0, maxParticipants: 0, keepCount: 0, isKeep: false, schedule: [], reservationList: [], creator: ActivityCreatorModel(userId: "", nick: "알수없음", introduction: "", profileImage: nil))
         var dateList: [(original: String, formatted: String)] = [] // 예약 가능한 날짜 모음
         var amList: [[ReservationTime]] = [] // 오전 시간대 예약 리스트
         var pmList: [[ReservationTime]] = [] // 오후 시간대 예약 리스트
@@ -42,6 +42,7 @@ final class ActivityDetailViewStore: MVIProtocol {
         case playVideo
         case tapThumb(_ idx: Int)
         case pay
+        case chat
         case validateOrder(impUID: String?, errorMessage: String?)
     }
     
@@ -95,6 +96,12 @@ final class ActivityDetailViewStore: MVIProtocol {
         case .tapThumb(let idx):
             state.selectedThumbIdx = idx
             
+        case .chat:
+            Task {
+                let response = try await NetworkService.shared.fetchChatRoom(state.item.creator.userId)
+                
+                AppCoordinator.shared.navigateToChatRoom(roomId: response.roomID, nick: state.item.creator.nick)
+            }
         case .pay:
             let id = state.item.id
             let selectedDate = state.dateList[state.selectedDateIdx].original

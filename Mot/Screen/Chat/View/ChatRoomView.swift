@@ -10,6 +10,8 @@ import PhotosUI
 import Combine
 
 struct ChatRoomView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject var coord: AppCoordinator
     @EnvironmentObject var tabBarStore: TabBarStore
     @ObservedObject private var store: ChatRoomStore
     @State private var selectedImages: [PhotosPickerItem] = []
@@ -37,6 +39,17 @@ struct ChatRoomView: View {
         .onDisappear {
             tabBarStore.state.isHidden = false
             store.send(.onDisappear)
+        }
+        .onChange(of: scenePhase) { newScene in
+            guard let roomId = coord.chatTabPath.first,
+                  coord.selectedTab == .chat else { return }
+            switch newScene {
+            case .active:
+                store.send(.onAppear)
+            case .background:
+                store.send(.onDisappear)
+            default: break
+            }
         }
         .navigationTitle(Text(partnerNick))
         .toolbarBackground(.white, for: .navigationBar)

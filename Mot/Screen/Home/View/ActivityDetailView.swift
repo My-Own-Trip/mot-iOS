@@ -76,8 +76,12 @@ extension ActivityDetailView {
     private func tabBarView() -> some View {
         HStack {
             Spacer()
-            tabBarButtonView("채팅")
-            tabBarButtonView("결제", isEnabled: store.state.isEnabledPayment)
+            tabBarButtonView("채팅") {
+                store.send(.chat)
+            }
+            tabBarButtonView("결제", isEnabled: store.state.isEnabledPayment) {
+                store.send(.pay)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.vertical)
@@ -87,9 +91,9 @@ extension ActivityDetailView {
     }
     
     // MARK: TabBarButtonView
-    private func tabBarButtonView(_ text: String, isEnabled: Bool = true) -> some View {
+    private func tabBarButtonView(_ text: String, isEnabled: Bool = true, completion: @escaping () -> Void) -> some View {
         Button {
-            store.send(.pay)
+            completion()
         } label: {
             Text(text)
                 .font(.boldBody1)
