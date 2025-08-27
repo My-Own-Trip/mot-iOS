@@ -3,7 +3,7 @@
 
 .DS_Store
 
-GoogleService-Info.plist
+./Mot/Resources/GoogleService-Info.plist
 
 ### Swift ###
 # Xcode
