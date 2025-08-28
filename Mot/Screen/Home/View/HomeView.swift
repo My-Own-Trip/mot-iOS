@@ -331,6 +331,7 @@ struct ActivityCellView: View {
     let item: ActivityModel
     let idx: Int
     let keepButtonAction: () -> Void
+    @State private var isAppear: Bool = false
 
     init(_ item: ActivityModel, idx: Int, keepButtonAction: @escaping () -> Void) {
         self.item = item
@@ -346,6 +347,12 @@ struct ActivityCellView: View {
             tapView(item)
         }
         .frame(maxWidth: .infinity)
+        .onAppear {
+            isAppear = true
+        }
+        .onDisappear {
+            isAppear = false
+        }
     }
 
     // MARK: TapView
@@ -365,12 +372,18 @@ struct ActivityCellView: View {
         ZStack(alignment: .topLeading) {
             ZStack {
                 if let url = item.thumbnails.first?.thumbURL, item.thumbnails.first?.isVideo ?? false {
-                    CustomVideoView(videoURL: url,  isPlaying: $isPlaying)
-                        .overlay {
-                            if !isPlaying {
-                                playButtonView()
+                    if isAppear {
+                        CustomVideoView(videoURL: url,  isPlaying: $isPlaying)
+                            .overlay {
+                                if !isPlaying {
+                                    playButtonView()
+                                }
                             }
-                        }
+                            .onDisappear {
+                                isPlaying = false
+                                isAppear = false
+                            }
+                    }
                 } else {
                     CustomKFImage(url: item.thumbnails.first?.thumbURL)
                 }

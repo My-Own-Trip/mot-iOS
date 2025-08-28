@@ -55,6 +55,15 @@ struct CustomVideoView: UIViewControllerRepresentable {
             }
         }
     }
+    
+    // 뷰가 사라질 때 호출돼 메모리 정리
+     static func dismantleUIViewController(_ uiViewController: AVPlayerViewController, coordinator: Coordinator) {
+         if let player = uiViewController.player {
+             player.pause() // 영상 멈추고
+             player.replaceCurrentItem(with: nil) // 현재 재생 아이템 메모리에서 내리기
+         }
+         uiViewController.player = nil // 플레이어 자체를 메모리에서 내리기
+     }
 
     // MARK: Coordinator
     class Coordinator: NSObject {
@@ -86,6 +95,7 @@ struct CustomVideoView: UIViewControllerRepresentable {
         }
 
         deinit {
+            print("🔥 deinit!")
             observation?.invalidate()
         }
     }
