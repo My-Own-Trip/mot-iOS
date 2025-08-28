@@ -81,6 +81,7 @@ final class HomeStore: MVIProtocol {
             fetchKeep(item: item, idx: idx)
             
         case .loadMoreActivites:
+            guard state.next != "0" else { return }
             fetchMoreActivityList()
             
         case .startDrag:
