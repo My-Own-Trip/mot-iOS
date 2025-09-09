@@ -8,13 +8,18 @@
 import Foundation
 
 final class ActivitySearchStore: MVIProtocol {
-    @Published var state = State()
+    @Published var state = State(
+        keyword: "",
+        searchList: [],
+        isLoading: false,
+        isSubmit: false
+    )
     
     struct State {
-        var keyword = "" // 검색 키워드
-        var searchList: [ActivityModel] = [] // 검색결과
-        var isLoading = false // 로딩 상태
-        var isSubmit = false // 엔터 눌렀는지
+        var keyword: String // 검색 키워드
+        let searchList: [ActivityModel] // 검색결과
+        let isLoading: Bool // 로딩 상태
+        let isSubmit: Bool // 엔터 눌렀는지
     }
     
     enum Intent {
@@ -27,13 +32,31 @@ final class ActivitySearchStore: MVIProtocol {
         case .search:
             Task {
                 do {
-                    // 상세정보에서 keep 등록 및 해제한 경우, 검색화면으로 돌아왔을 때 실시간으로 반영해주기 위해 
                     guard !state.keyword.isEmpty else { return }
-                    state.isLoading = true
-                    let result = try await NetworkService.shared.searchActivityFromTitle(state.keyword).data.map { $0.toActivityModel() }
-                    state.searchList = result
-                    state.isSubmit = true
-                    state.isLoading = false
+                    
+                    // 로딩 시작
+                    state = State(
+                        keyword: state.keyword,
+                        searchList: state.searchList,
+                        isLoading: true,
+                        isSubmit: state.isSubmit
+                    )
+                    
+                    // 상세정보에서 keep 등록 및 해제한 경우,
+                    // 검색화면으로 돌아왔을 때 실시간으로 반영해주기 위해
+                    let result = try await NetworkService.shared
+                        .searchActivityFromTitle(state.keyword)
+                        .data
+                        .map { $0.toActivityModel() }
+                    
+                    // 검색 완료
+                    state = State(
+                        keyword: state.keyword,
+                        searchList: result,
+                        isLoading: false,
+                        isSubmit: true
+                    )
+                    
                 } catch {
                     print(error)
                 }
@@ -43,8 +66,21 @@ final class ActivitySearchStore: MVIProtocol {
             Task {
                 do {
                     let query = KeepQuery(keepStatus: !item.isKeep)
-                    let result = try await NetworkService.shared.fetchKeep(query: query, activityId: item.activityID)
-                    state.searchList[idx].isKeep = result.keepStatus
+                    let result = try await NetworkService.shared.fetchKeep(
+                        query: query,
+                        activityId: item.activityID
+                    )
+                    
+                    var updatedList = state.searchList
+                    updatedList[idx].isKeep = result.keepStatus
+                    
+                    state = State(
+                        keyword: state.keyword,
+                        searchList: updatedList,
+                        isLoading: state.isLoading,
+                        isSubmit: state.isSubmit
+                    )
+                    
                 } catch {
                     print(error.localizedDescription)
                 }
