@@ -33,7 +33,7 @@ struct ChatRoomListView: View {
         .navigationBarItems(leading: titleView)
         .sheet(isPresented: Binding<Bool>(
             get: { store.state.isOpenedWebView },
-            set: { store.state.isOpenedWebView = $0 }
+            set: { store.send(.updateOpenBannerState($0)) }
         )) {
             CustomWebView()
         }
@@ -52,7 +52,10 @@ extension ChatRoomListView {
 // MARK: BannerView
 extension ChatRoomListView {
     private func bannerView() -> some View {
-        TabView(selection: $store.state.currentBannerPage) {
+        TabView(selection:  Binding<Int>(
+            get: { store.state.currentBannerPage },
+            set: { store.send(.updateCurrentBannerPage($0)) }
+        )) {
             ForEach(Array(store.state.bannerList.enumerated()), id: \.offset) { idx, item in
                 bannerButtonView(idx: idx, item: item)
             }
