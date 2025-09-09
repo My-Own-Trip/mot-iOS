@@ -8,7 +8,7 @@
 import Foundation
 
 final class CommunityStore: MVIProtocol {
-    @Published var state = State()
+    @Published var state: State
     
     private var nextPostId: String = ""
     private var isFetchNext: Bool = false
@@ -16,17 +16,32 @@ final class CommunityStore: MVIProtocol {
     private let maxValue: CGFloat = 5000
     private let step: CGFloat = 100
     
+    init() {
+        self.state = State(
+            locationPostList: [],
+            currentLongitude: nil,
+            currentLatitude: nil,
+            currentSortType: .createdAt,
+            currentDistance: nil,
+            currentDistanceText: "Max",
+            isShowingSortMenu: false,
+            isShowingPostDetail: (false, ""),
+            dragOffset: 0,
+            progressRatio: 1.0
+        )
+    }
+    
     struct State {
-        var locationPostList: [LocationPostModel] = []
-        var currentLongitude: Double?
-        var currentLatitude: Double?
-        var currentSortType: PostSortType = .createdAt
-        var currentDistance: Int?
-        var currentDistanceText = "Max"
-        var isShowingSortMenu = false
-        var isShowingPostDetail: (isShowing: Bool, id: String) = (false, "")
-        var dragOffset: CGFloat = 0
-        var progressRatio: CGFloat = 1.0
+        let locationPostList: [LocationPostModel]
+        let currentLongitude: Double?
+        let currentLatitude: Double?
+        let currentSortType: PostSortType
+        let currentDistance: Int?
+        let currentDistanceText: String
+        let isShowingSortMenu: Bool
+        let isShowingPostDetail: (isShowing: Bool, id: String)
+        let dragOffset: CGFloat
+        let progressRatio: CGFloat
     }
     
     enum Intent {
@@ -46,71 +61,184 @@ final class CommunityStore: MVIProtocol {
     func send(_ intent: Intent) {
         switch intent {
         case .onAppear:
-            fetchLocationPostList()
+            Task {
+                let newList = await fetchLocationPostList()
+                state = State(
+                    locationPostList: newList,
+                    currentLongitude: state.currentLongitude,
+                    currentLatitude: state.currentLatitude,
+                    currentSortType: state.currentSortType,
+                    currentDistance: state.currentDistance,
+                    currentDistanceText: state.currentDistanceText,
+                    isShowingSortMenu: state.isShowingSortMenu,
+                    isShowingPostDetail: state.isShowingPostDetail,
+                    dragOffset: state.dragOffset,
+                    progressRatio: state.progressRatio
+                )
+            }
+            
         case .sortMenuBtnTapped:
-            state.isShowingSortMenu.toggle()
+            state = State(
+                locationPostList: state.locationPostList,
+                currentLongitude: state.currentLongitude,
+                currentLatitude: state.currentLatitude,
+                currentSortType: state.currentSortType,
+                currentDistance: state.currentDistance,
+                currentDistanceText: state.currentDistanceText,
+                isShowingSortMenu: !state.isShowingSortMenu,
+                isShowingPostDetail: state.isShowingPostDetail,
+                dragOffset: state.dragOffset,
+                progressRatio: state.progressRatio
+            )
+            
         case .selectSortType(let type):
-            state.locationPostList = []
-            state.currentSortType = type
-            state.isShowingSortMenu = false
-            fetchLocationPostList()
+            Task {
+                let newList = await fetchLocationPostList()
+                state = State(
+                    locationPostList: newList,
+                    currentLongitude: state.currentLongitude,
+                    currentLatitude: state.currentLatitude,
+                    currentSortType: type,
+                    currentDistance: state.currentDistance,
+                    currentDistanceText: state.currentDistanceText,
+                    isShowingSortMenu: false,
+                    isShowingPostDetail: state.isShowingPostDetail,
+                    dragOffset: state.dragOffset,
+                    progressRatio: state.progressRatio
+                )
+            }
+            
         case .changeDistance(let distance):
-            state.currentDistance = distance
+            state = State(
+                locationPostList: state.locationPostList,
+                currentLongitude: state.currentLongitude,
+                currentLatitude: state.currentLatitude,
+                currentSortType: state.currentSortType,
+                currentDistance: distance,
+                currentDistanceText: state.currentDistanceText,
+                isShowingSortMenu: state.isShowingSortMenu,
+                isShowingPostDetail: state.isShowingPostDetail,
+                dragOffset: state.dragOffset,
+                progressRatio: state.progressRatio
+            )
+            
         case .postScrapBtnTapped(let item):
             updatePostLike(item)
+            
         case .postItemTapped(let locationPost):
-            state.isShowingPostDetail = (true, locationPost.postId)
+            state = State(
+                locationPostList: state.locationPostList,
+                currentLongitude: state.currentLongitude,
+                currentLatitude: state.currentLatitude,
+                currentSortType: state.currentSortType,
+                currentDistance: state.currentDistance,
+                currentDistanceText: state.currentDistanceText,
+                isShowingSortMenu: state.isShowingSortMenu,
+                isShowingPostDetail: (true, locationPost.postId),
+                dragOffset: state.dragOffset,
+                progressRatio: state.progressRatio
+            )
+            
         case .updatePostList:
             if nextPostId != "0" {
-                isFetchNext = true
-                fetchLocationPostList()
+                Task {
+                    isFetchNext = true
+                    let newList = await fetchLocationPostList()
+                    state = State(
+                        locationPostList: state.locationPostList + newList,
+                        currentLongitude: state.currentLongitude,
+                        currentLatitude: state.currentLatitude,
+                        currentSortType: state.currentSortType,
+                        currentDistance: state.currentDistance,
+                        currentDistanceText: state.currentDistanceText,
+                        isShowingSortMenu: state.isShowingSortMenu,
+                        isShowingPostDetail: state.isShowingPostDetail,
+                        dragOffset: state.dragOffset,
+                        progressRatio: state.progressRatio
+                    )
+                }
             }
         case .searchBtnTapped:
             // TODO: 서치 화면 따로 만들지? 고민
             break
         case .dragActivity(let value):
-            state.dragOffset = value
-        case .updateProgressValue(let progress):
-            state.locationPostList.removeAll()
+            state = State(
+                locationPostList: state.locationPostList,
+                currentLongitude: state.currentLongitude,
+                currentLatitude: state.currentLatitude,
+                currentSortType: state.currentSortType,
+                currentDistance: state.currentDistance,
+                currentDistanceText: state.currentDistanceText,
+                isShowingSortMenu: state.isShowingSortMenu,
+                isShowingPostDetail: state.isShowingPostDetail,
+                dragOffset: value,
+                progressRatio: state.progressRatio
+            )
             
-            state.progressRatio = progress
-            updateDistance(progress)
-            updateDistanceText(progress)
-            fetchLocationPostList()
+        case .updateProgressValue(let progress):
+            Task {
+                let newDistance = updateDistance(progress)
+                let newDistanceText = updateDistanceText(progress)
+                let newList = await fetchLocationPostList()
+                
+                state = State(
+                    locationPostList: newList,
+                    currentLongitude: state.currentLongitude,
+                    currentLatitude: state.currentLatitude,
+                    currentSortType: state.currentSortType,
+                    currentDistance: newDistance,
+                    currentDistanceText: newDistanceText,
+                    isShowingSortMenu: state.isShowingSortMenu,
+                    isShowingPostDetail: state.isShowingPostDetail,
+                    dragOffset: state.dragOffset,
+                    progressRatio: progress
+                )
+            }
         case .dragProgress(let rawProgress):
             let rawValue = minValue + rawProgress * (maxValue - minValue)
             let steppedValue = (rawValue / step).rounded() * step
             let progress = (steppedValue - minValue) / (maxValue - minValue)
             
-            state.progressRatio = progress
-            updateDistance(progress)
-            updateDistanceText(progress)
+            let newDistance = updateDistance(progress)
+            let newDistanceText = updateDistanceText(progress)
+            
+            state = State(
+                locationPostList: state.locationPostList,
+                currentLongitude: state.currentLongitude,
+                currentLatitude: state.currentLatitude,
+                currentSortType: state.currentSortType,
+                currentDistance: newDistance,
+                currentDistanceText: newDistanceText,
+                isShowingSortMenu: state.isShowingSortMenu,
+                isShowingPostDetail: state.isShowingPostDetail,
+                dragOffset: state.dragOffset,
+                progressRatio: progress
+            )
         }
     }
 }
 
 extension CommunityStore {
-    private func fetchLocationPostList() {
-        Task {
-            do {
-                let response = try await NetworkService.shared.fetchLocationPosts(
-                    query: LocationPostQuery(
-                        country: nil,
-                        category: nil,
-                        longitude: state.currentLongitude,
-                        latitude: state.currentLatitude,
-                        maxDistance: state.currentDistance,
-                        next: isFetchNext ? nextPostId : nil,
-                        orderBy: state.currentSortType
-                    )
+    private func fetchLocationPostList() async -> [LocationPostModel] {
+        do {
+            let response = try await NetworkService.shared.fetchLocationPosts(
+                query: LocationPostQuery(
+                    country: nil,
+                    category: nil,
+                    longitude: state.currentLongitude,
+                    latitude: state.currentLatitude,
+                    maxDistance: state.currentDistance,
+                    next: isFetchNext ? nextPostId : nil,
+                    orderBy: state.currentSortType
                 )
-                state.locationPostList.append(contentsOf: response.data.map { $0.toModel() })
-                isFetchNext = false
-                nextPostId = response.nextCursor
-                print(state.locationPostList)
-            } catch {
-                print(error)
-            }
+            )
+            isFetchNext = false
+            nextPostId = response.nextCursor
+            print(state.locationPostList)
+            return response.data.map { $0.toModel() }
+        } catch {
+            print(error)
+            return []
         }
     }
     
@@ -131,23 +259,37 @@ extension CommunityStore {
                     return
                 }
                 
-                state.locationPostList[index].isLike = response.likeStatus
+                var list = state.locationPostList
+                list[index].isLike = response.likeStatus
+                
+                state = State(
+                    locationPostList: list,
+                    currentLongitude: state.currentLongitude,
+                    currentLatitude: state.currentLatitude,
+                    currentSortType: state.currentSortType,
+                    currentDistance: state.currentDistance,
+                    currentDistanceText: state.currentDistanceText,
+                    isShowingSortMenu: state.isShowingSortMenu,
+                    isShowingPostDetail: state.isShowingPostDetail,
+                    dragOffset: state.dragOffset,
+                    progressRatio: state.progressRatio
+                )
+                
             } catch {
                 print(error)
             }
         }
     }
     
-    private func updateDistance(_ progress: CGFloat) {
+    private func updateDistance(_ progress: CGFloat) -> Int? {
         let value = minValue + progress * (maxValue - minValue)
         let currentDistance = Int((value / step).rounded() * step)
-        state.currentDistance = currentDistance == 5000 ? nil : currentDistance
+        return currentDistance == 5000 ? nil : currentDistance
     }
     
-    private func updateDistanceText(_ progress: CGFloat) {
+    private func updateDistanceText(_ progress: CGFloat) -> String {
         guard let distance = state.currentDistance else {
-            state.currentDistanceText = "Max"
-            return
+            return "Max"
         }
         
         let unit = distance > 1000 ? "KM" : "M"
@@ -158,6 +300,6 @@ extension CommunityStore {
             distanceText = String(format: "%.1f", kmValue)
         }
         
-        state.currentDistanceText = distanceText + unit
+        return distanceText + unit
     }
 }
