@@ -17,8 +17,7 @@ final class HomeStore: MVIProtocol {
                                  currentCountry: .none,
                                  currentActivityIndex: 1,
                                  dragOffset: 0,
-                                 isDragging: false,
-                                 itemForDetail: nil)
+                                 isDragging: false)
     
     private var nextPostId: String = ""
     private var isFetchNext: Bool = false
@@ -84,7 +83,7 @@ final class HomeStore: MVIProtocol {
                           currentActivityIndex: state.currentActivityIndex,
                           dragOffset: state.dragOffset,
                           isDragging: state.isDragging,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
             
         case .selectedCountry(let country):
             if country == state.currentCountry {
@@ -97,7 +96,7 @@ final class HomeStore: MVIProtocol {
                               currentActivityIndex: state.currentActivityIndex,
                               dragOffset: state.dragOffset,
                               isDragging: state.isDragging,
-                              itemForDetail: state.itemForDetail)
+                              itemForDetail: nil)
             } else {
                 state = State(isLoading: state.isLoading,
                               newActivityList: state.newActivityList,
@@ -108,7 +107,7 @@ final class HomeStore: MVIProtocol {
                               currentActivityIndex: state.currentActivityIndex,
                               dragOffset: state.dragOffset,
                               isDragging: state.isDragging,
-                              itemForDetail: state.itemForDetail)
+                              itemForDetail: nil)
             }
             fetchAllActivityItems(.filter)
             
@@ -123,7 +122,7 @@ final class HomeStore: MVIProtocol {
                           currentActivityIndex: state.currentActivityIndex,
                           dragOffset: state.dragOffset,
                           isDragging: state.isDragging,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
             fetchAllActivityItems(.filter)
             
         case .dragActivity(let value):
@@ -136,7 +135,7 @@ final class HomeStore: MVIProtocol {
                           currentActivityIndex: state.currentActivityIndex,
                           dragOffset: value,
                           isDragging: state.isDragging,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
             
         case .updateActivityIndex(let index):
             state = State(isLoading: state.isLoading,
@@ -148,7 +147,7 @@ final class HomeStore: MVIProtocol {
                           currentActivityIndex: index,
                           dragOffset: state.dragOffset,
                           isDragging: state.isDragging,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
             
         case .keep(let item, let idx):
             fetchKeep(item: item, idx: idx)
@@ -167,7 +166,7 @@ final class HomeStore: MVIProtocol {
                           currentActivityIndex: state.currentActivityIndex,
                           dragOffset: state.dragOffset,
                           isDragging: true,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
             
         case .stopDrag:
             state = State(isLoading: state.isLoading,
@@ -179,7 +178,7 @@ final class HomeStore: MVIProtocol {
                           currentActivityIndex: state.currentActivityIndex,
                           dragOffset: state.dragOffset,
                           isDragging: false,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
             
         case .tappedNewActivityView(let item):
             state = State(isLoading: state.isLoading,
@@ -211,7 +210,7 @@ extension HomeStore {
                               currentActivityIndex: state.currentActivityIndex,
                               dragOffset: state.dragOffset,
                               isDragging: state.isDragging,
-                              itemForDetail: state.itemForDetail)
+                              itemForDetail: nil)
                 await fetchNewActvitiyList()
                 await fetchActivityList()
                 // 로딩 끝
@@ -224,7 +223,7 @@ extension HomeStore {
                               currentActivityIndex: state.currentActivityIndex,
                               dragOffset: state.dragOffset,
                               isDragging: state.isDragging,
-                              itemForDetail: state.itemForDetail)
+                              itemForDetail: nil)
             } else { // 필터링했을 때 로딩뷰 안 보이게
                 await fetchNewActvitiyList()
                 await fetchActivityList()
@@ -255,7 +254,7 @@ extension HomeStore {
                           currentActivityIndex: state.currentActivityIndex,
                           dragOffset: state.dragOffset,
                           isDragging: state.isDragging,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
         } catch {
             print(error)
         }
@@ -280,7 +279,7 @@ extension HomeStore {
                           currentActivityIndex: state.currentActivityIndex,
                           dragOffset: state.dragOffset,
                           isDragging: state.isDragging,
-                          itemForDetail: state.itemForDetail)
+                          itemForDetail: nil)
             nextPostId = result.nextCursor
         } catch {
             print(error)
@@ -308,7 +307,7 @@ extension HomeStore {
                               currentActivityIndex: state.currentActivityIndex,
                               dragOffset: state.dragOffset,
                               isDragging: state.isDragging,
-                              itemForDetail: state.itemForDetail)
+                              itemForDetail: nil)
             } catch {
                 print(error.localizedDescription)
             }
@@ -334,7 +333,7 @@ extension HomeStore {
                               currentActivityIndex: state.currentActivityIndex,
                               dragOffset: state.dragOffset,
                               isDragging: state.isDragging,
-                              itemForDetail: state.itemForDetail)
+                              itemForDetail: nil)
             } catch {
                 print(error.localizedDescription)
             }
