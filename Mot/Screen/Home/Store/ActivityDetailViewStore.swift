@@ -8,70 +8,52 @@
 import Foundation
 
 final class ActivityDetailViewStore: MVIProtocol {
-    @Published var state = State(
-        item: .init(
-            id: "",
-            title: "",
-            desc: "",
-            country: "",
-            thumbnails: [],
-            longitude: 0,
-            latitude: 0,
-            originalPrice: 0,
-            priceFinal: 0,
-            pointReward: 0,
-            totalOrderCnt: 0,
-            minHeight: 0,
-            minAge: 0,
-            maxParticipants: 0,
-            keepCount: 0,
-            isKeep: false,
-            schedule: [],
-            reservationList: [],
-            creator: ActivityCreatorModel(
-                userId: "",
-                nick: "알수없음",
-                introduction: "",
-                profileImage: nil
-            )
-        ),
-        dateList: [], // 예약 가능한 날짜 모음
-        amList: [], // 오전 시간대 예약 리스트
-        pmList: [], // 오후 시간대 예약 리스트
-        selectedTime: "", // 선택한 시간 = 선택한 날짜 idx + 선택한 시간
-        selectedDateIdx: 0, // 선택한 날짜
-        isEnabledPayment: false, // 현재 결제가능한 상태
-        isKeep: false, // 킾 상태
-        thumbList: [], // 썸네일 링크 리스트
-        thumbExtList: [], // 비디오라면 true, 아니라면 false
-        isPlaying: false, // 영상 재생상태
-        activityId: "", // 액티빅티 아이디
-        selectedThumbIdx: 0, // 선택한 썸네일 인덱스
-        paymentItem: PaymentItem(merchantId: "", ProductName: "", amount: 0), // 결제할 때 사용하는 데이터
-        paymentViewAppear: false, // 결제뷰 보이게 안 보이게
-        impUID: "", // 결제 후 받아오는 코드
-        rating: "" // 별점
-    )
+    @Published var state: State
     
     init(activityId: String) {
         state = State(
-            item: state.item,
-            dateList: state.dateList,
-            amList: state.amList,
-            pmList: state.pmList,
-            selectedTime: state.selectedTime,
-            selectedDateIdx: state.selectedDateIdx,
-            isEnabledPayment: state.isEnabledPayment,
-            isKeep: state.isKeep,
-            thumbList: state.thumbList,
-            thumbExtList: state.thumbExtList,
-            isPlaying: state.isPlaying,
-            activityId: activityId, // 액티빅티 아이디 주입
-            selectedThumbIdx: state.selectedThumbIdx,
-            paymentItem: state.paymentItem,
-            paymentViewAppear: state.paymentViewAppear,
-            impUID: state.impUID,
-            rating: state.rating
+            item: .init(
+                id: "",
+                title: "",
+                desc: "",
+                country: "",
+                thumbnails: [],
+                longitude: 0,
+                latitude: 0,
+                originalPrice: 0,
+                priceFinal: 0,
+                pointReward: 0,
+                totalOrderCnt: 0,
+                minHeight: 0,
+                minAge: 0,
+                maxParticipants: 0,
+                keepCount: 0,
+                isKeep: false,
+                schedule: [],
+                reservationList: [],
+                creator: ActivityCreatorModel(
+                    userId: "",
+                    nick: "알수없음",
+                    introduction: "",
+                    profileImage: nil
+                )
+            ),
+            dateList: [], // 예약 가능한 날짜 모음
+            amList: [], // 오전 시간대 예약 리스트
+            pmList: [], // 오후 시간대 예약 리스트
+            selectedTime: "", // 선택한 시간 = 선택한 날짜 idx + 선택한 시간
+            selectedDateIdx: 0, // 선택한 날짜
+            isEnabledPayment: false, // 현재 결제가능한 상태
+            isKeep: false, // 킾 상태
+            thumbList: [], // 썸네일 링크 리스트
+            thumbExtList: [], // 비디오라면 true, 아니라면 false
+            isPlaying: false, // 영상 재생상태
+            activityId: activityId, // 액티빅티 아이디
+            selectedThumbIdx: 0, // 선택한 썸네일 인덱스
+            paymentItem: PaymentItem(merchantId: "", ProductName: "", amount: 0), // 결제할 때 사용하는 데이터
+            paymentViewAppear: false, // 결제뷰 보이게 안 보이게
+            impUID: "", // 결제 후 받아오는 코드
+            rating: "" // 별점
         )
     }
     
@@ -118,9 +100,14 @@ final class ActivityDetailViewStore: MVIProtocol {
                         .fetchActivityDetail(activityId: state.activityId)
                         .toActivityDetailViewModel()
                     
-                    // 상태 업데이트
+                    // 별점 정보 가져오기
+                    let rate = try await NetworkService.shared.fetchReviewRate(activityId: state.activityId)
+                    
+                    var item = state.item
+                    item.reviewRate = rate.rateString
+                    
                     state = State(
-                        item: result,
+                        item: item,
                         dateList: result.reservationList.map { ($0.itemName, $0.formattedDateString) },
                         amList: result.reservationList.map { $0.times.filter { $0.isAM } },
                         pmList: result.reservationList.map { $0.times.filter { !$0.isAM } },
@@ -130,33 +117,6 @@ final class ActivityDetailViewStore: MVIProtocol {
                         isKeep: result.isKeep,
                         thumbList: result.thumbnails.map { $0.thumbURL },
                         thumbExtList: result.thumbnails.map { $0.isVideo },
-                        isPlaying: state.isPlaying,
-                        activityId: state.activityId,
-                        selectedThumbIdx: state.selectedThumbIdx,
-                        paymentItem: state.paymentItem,
-                        paymentViewAppear: state.paymentViewAppear,
-                        impUID: state.impUID,
-                        rating: state.rating
-                    )
-                    
-                    // 별점 정보 가져오기
-                    let rateResult = try await NetworkService.shared
-                        .fetchReviewRate(activityId: state.activityId)
-                    
-                    var updatedItem = state.item
-                    updatedItem.reviewRate = rateResult.rateString
-                    
-                    state = State(
-                        item: updatedItem,
-                        dateList: state.dateList,
-                        amList: state.amList,
-                        pmList: state.pmList,
-                        selectedTime: state.selectedTime,
-                        selectedDateIdx: state.selectedDateIdx,
-                        isEnabledPayment: state.isEnabledPayment,
-                        isKeep: state.isKeep,
-                        thumbList: state.thumbList,
-                        thumbExtList: state.thumbExtList,
                         isPlaying: state.isPlaying,
                         activityId: state.activityId,
                         selectedThumbIdx: state.selectedThumbIdx,

@@ -16,7 +16,7 @@ final class ActivitySearchStore: MVIProtocol {
     )
     
     struct State {
-        var keyword: String // 검색 키워드
+        let keyword: String // 검색 키워드
         let searchList: [ActivityModel] // 검색결과
         let isLoading: Bool // 로딩 상태
         let isSubmit: Bool // 엔터 눌렀는지
@@ -25,6 +25,7 @@ final class ActivitySearchStore: MVIProtocol {
     enum Intent {
         case search
         case keep(ActivityModel, idx: Int)
+        case changedKeyword(String)
     }
     
     func send(_ intent: Intent) {
@@ -85,6 +86,12 @@ final class ActivitySearchStore: MVIProtocol {
                     print(error.localizedDescription)
                 }
             }
+            
+        case .changedKeyword(let keyword):
+            state = State(keyword: keyword,
+                          searchList: state.searchList,
+                          isLoading: state.isLoading,
+                          isSubmit: state.isSubmit)
         }
     }
 }
