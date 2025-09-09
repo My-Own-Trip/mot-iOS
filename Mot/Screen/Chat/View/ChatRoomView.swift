@@ -33,11 +33,11 @@ struct ChatRoomView: View {
             inputView
         }
         .onAppear {
-            tabBarStore.state.isHidden = true
+            tabBarStore.send(.tabBarHiddenState(true))
             store.send(.onAppear)
         }
         .onDisappear {
-            tabBarStore.state.isHidden = false
+            tabBarStore.send(.tabBarHiddenState(false))
             store.send(.onDisappear)
         }
         .onChange(of: scenePhase) { newScene in

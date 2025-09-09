@@ -45,11 +45,11 @@ struct ActivityDetailView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .background(.gray15)
         .onAppear {
-            tabBarStore.state.isHidden = true
+            tabBarStore.send(.tabBarHiddenState(true))
             store.send(.viewOnAppear)
         }
         .onDisappear {
-            tabBarStore.state.isHidden = false
+            tabBarStore.send(.tabBarHiddenState(false))
         }
         .fullScreenCover(isPresented: $store.state.paymentViewAppear, content: {
             PayView(from: store.state.paymentItem) { (impUID, errorMessage) in

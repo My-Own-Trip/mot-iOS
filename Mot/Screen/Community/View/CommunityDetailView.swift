@@ -36,11 +36,11 @@ struct CommunityDetailView: View {
                 }
         })
         .onAppear {
-            tabBarStore.state.isHidden = true
+            tabBarStore.send(.tabBarHiddenState(true))
             store.send(.viewOnAppear)
         }
         .onDisappear {
-            tabBarStore.state.isHidden = false
+            tabBarStore.send(.tabBarHiddenState(false))
         }
     }
 }
@@ -73,7 +73,10 @@ extension CommunityDetailView {
     
     // MARK: PostImageView
     private func postImageView() -> some View {
-        TabView(selection: $store.state.selectedTabIdx) {
+        TabView(selection: Binding<Int>(
+            get: { store.state.selectedTabIdx },
+            set: { store.send(.selectedImageIdx($0)) }
+        )) {
             ForEach(Array(store.state.postDetail.files.enumerated()), id: \.offset) { idx, item in
                 if store.state.thumbExtList[idx].isVideo {
                     CustomVideoView(videoURL: item,
@@ -139,7 +142,9 @@ extension CommunityDetailView {
             replyView()
             
             TextInputView(placeholder: "댓글을 입력해보세요 :D",
-                          text: $store.state.comment,
+                          text: Binding<String>(
+                            get: { store.state.comment },
+                            set: { store.send(.updateComment($0)) }),
                           isFocused: $isFocused,
                           isEnable: store.state.isEnable) {
                 store.send(.sendComment)

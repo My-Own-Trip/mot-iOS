@@ -48,6 +48,8 @@ final class CommunityDetailStore: MVIProtocol {
         case cancelReply
         case blockDeleteReplyTargetNick(String)
         case sendComment
+        case selectedImageIdx(Int)
+        case updateComment(String)
     }
     
     func send(_ intent: Intent) {
@@ -206,6 +208,35 @@ final class CommunityDetailStore: MVIProtocol {
                     print(error)
                 }
             }
+            
+        case .selectedImageIdx(let idx):
+            state = State(
+                postId: state.postId,
+                postDetail: state.postDetail,
+                thumbExtList: state.thumbExtList,
+                selectedTabIdx: idx,
+                comment: state.comment,
+                commentCntString: state.commentCntString,
+                isPlaying: state.isPlaying,
+                selectedCommentForReply: state.selectedCommentForReply,
+                replyTargetNick: state.replyTargetNick,
+                isEnable: state.isEnable
+                )
+            
+        case .updateComment(let newComment):
+            state = State(
+                postId: state.postId,
+                postDetail: state.postDetail,
+                thumbExtList: state.thumbExtList,
+                selectedTabIdx: state.selectedTabIdx,
+                comment: newComment,
+                commentCntString: state.commentCntString,
+                isPlaying: state.isPlaying,
+                selectedCommentForReply: state.selectedCommentForReply,
+                replyTargetNick: state.replyTargetNick,
+                isEnable: !newComment.replacingOccurrences(of: state.replyTargetNick, with: "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                )
+            
         }
     }
 }

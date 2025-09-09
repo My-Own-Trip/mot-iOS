@@ -46,6 +46,7 @@ final class TabBarStore: MVIProtocol {
     
     enum Intent {
         case becomeVisibleToastMessage
+        case tabBarHiddenState(Bool)
     }
     
     func send(_ intent: Intent) {
@@ -56,6 +57,13 @@ final class TabBarStore: MVIProtocol {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 state = State(toastMessage: .networkDisconnect, isHidden: state.isHidden, isShowingToastMessage: true)
             }
+            
+        case .tabBarHiddenState(let isHidden):
+            state = State(
+                toastMessage: state.toastMessage,
+                isHidden: isHidden,
+                isShowingToastMessage: state.isShowingToastMessage
+            )
         }
     }
 }
