@@ -9,7 +9,16 @@ import Foundation
 import Combine
 
 final class HomeStore: MVIProtocol {
-    @Published var state = State()
+    @Published var state = State(isLoading: false,
+                                 newActivityList: [],
+                                 activityList: [],
+                                 isOpenCountryList: false,
+                                 currentCategory: .none,
+                                 currentCountry: .none,
+                                 currentActivityIndex: 1,
+                                 dragOffset: 0,
+                                 isDragging: false,
+                                 itemForDetail: nil)
     
     private var nextPostId: String = ""
     private var isFetchNext: Bool = false
@@ -17,21 +26,21 @@ final class HomeStore: MVIProtocol {
     private let maxValue: CGFloat = 5000
     private let step: CGFloat = 100
     private let limit = 5
+    private var next = ""
     
     struct State {
-        var isLoading = false
-        var newActivityList: [NewActivityModel] = []
-        var activityList: [ActivityModel] = []
-        var isOpenCountryList = false
+        let isLoading: Bool
+        let newActivityList: [NewActivityModel]
+        let activityList: [ActivityModel]
+        let isOpenCountryList: Bool
         
-        var currentCategory: Category = .none
-        var currentCountry: Country = .none
-        var next = ""
-       
-        var currentActivityIndex: Int = 1
-        var dragOffset: CGFloat = 0
-        var isDragging = false
-        var itemForDetail: NewActivityModel? = nil
+        let currentCategory: Category
+        let currentCountry: Country
+        
+        let currentActivityIndex: Int
+        let dragOffset: CGFloat
+        let isDragging: Bool
+        var itemForDetail: NewActivityModel? // view에서 상세뷰를 가져올 때 사용하므로 예외적 var
     }
     
     enum Intent {
@@ -52,46 +61,137 @@ final class HomeStore: MVIProtocol {
         switch intent {
         case .onAppear:
             fetchAllActivityItems(.initialView)
-            state.itemForDetail = nil
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: state.activityList,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: state.isDragging,
+                          itemForDetail: nil)
+            
             
         case .countryToggleBtnTapped:
-            state.isOpenCountryList.toggle()
+            var isOpened = state.isOpenCountryList
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: state.activityList,
+                          isOpenCountryList: !isOpened,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: state.isDragging,
+                          itemForDetail: state.itemForDetail)
             
         case .selectedCountry(let country):
-            state.activityList.removeAll()
             if country == state.currentCountry {
-                state.currentCountry = .none
+                state = State(isLoading: state.isLoading,
+                              newActivityList: state.newActivityList,
+                              activityList: [],
+                              isOpenCountryList: state.isOpenCountryList,
+                              currentCategory: state.currentCategory,
+                              currentCountry: .none,
+                              currentActivityIndex: state.currentActivityIndex,
+                              dragOffset: state.dragOffset,
+                              isDragging: state.isDragging,
+                              itemForDetail: state.itemForDetail)
             } else {
-                state.currentCountry = country
+                state = State(isLoading: state.isLoading,
+                              newActivityList: state.newActivityList,
+                              activityList: [],
+                              isOpenCountryList: state.isOpenCountryList,
+                              currentCategory: state.currentCategory,
+                              currentCountry: country,
+                              currentActivityIndex: state.currentActivityIndex,
+                              dragOffset: state.dragOffset,
+                              isDragging: state.isDragging,
+                              itemForDetail: state.itemForDetail)
             }
             fetchAllActivityItems(.filter)
             
         case .selectedCategory(let category):
-            state.activityList.removeAll()
-            state.currentCategory = state.currentCategory == category ? .none : category
+            let new = state.currentCategory == category ? .none : category
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: [],
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: new,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: state.isDragging,
+                          itemForDetail: state.itemForDetail)
             fetchAllActivityItems(.filter)
             
         case .dragActivity(let value):
-            state.dragOffset = value
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: state.activityList,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: value,
+                          isDragging: state.isDragging,
+                          itemForDetail: state.itemForDetail)
             
         case .updateActivityIndex(let index):
-            state.currentActivityIndex = index
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: state.activityList,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: index,
+                          dragOffset: state.dragOffset,
+                          isDragging: state.isDragging,
+                          itemForDetail: state.itemForDetail)
             
         case .keep(let item, let idx):
             fetchKeep(item: item, idx: idx)
             
         case .loadMoreActivites:
-            guard state.next != "0" else { return }
+            guard next != "0" else { return }
             fetchMoreActivityList()
             
         case .startDrag:
-            state.isDragging = true
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: state.activityList,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: true,
+                          itemForDetail: state.itemForDetail)
             
         case .stopDrag:
-            state.isDragging = false
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: state.activityList,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: false,
+                          itemForDetail: state.itemForDetail)
             
         case .tappedNewActivityView(let item):
-            state.itemForDetail = item
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: state.activityList,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: state.isDragging,
+                          itemForDetail: item)
         }
     }
 }
@@ -101,10 +201,30 @@ extension HomeStore {
     private func fetchAllActivityItems(_ fetchCase: FetchCase) {
         Task {
             if fetchCase == .initialView { // 첫뷰 로드시 로딩뷰 보이게
-                state.isLoading = true // 로딩 시작
+                // 로딩 시작
+                state = State(isLoading: true,
+                              newActivityList: state.newActivityList,
+                              activityList: state.activityList,
+                              isOpenCountryList: state.isOpenCountryList,
+                              currentCategory: state.currentCategory,
+                              currentCountry: state.currentCountry,
+                              currentActivityIndex: state.currentActivityIndex,
+                              dragOffset: state.dragOffset,
+                              isDragging: state.isDragging,
+                              itemForDetail: state.itemForDetail)
                 await fetchNewActvitiyList()
                 await fetchActivityList()
-                state.isLoading = false  // 로딩 끝
+                // 로딩 끝
+                state = State(isLoading: false,
+                              newActivityList: state.newActivityList,
+                              activityList: state.activityList,
+                              isOpenCountryList: state.isOpenCountryList,
+                              currentCategory: state.currentCategory,
+                              currentCountry: state.currentCountry,
+                              currentActivityIndex: state.currentActivityIndex,
+                              dragOffset: state.dragOffset,
+                              isDragging: state.isDragging,
+                              itemForDetail: state.itemForDetail)
             } else { // 필터링했을 때 로딩뷰 안 보이게
                 await fetchNewActvitiyList()
                 await fetchActivityList()
@@ -116,14 +236,26 @@ extension HomeStore {
     private func fetchNewActvitiyList() async {
         do {
             // New Activity List 받아오기
+            print("3", state.currentCategory)
             let response = try await NetworkService.shared.fetchNewActivityList(query: NewActivityQuery(country: state.currentCountry.rawValue, category: state.currentCategory.rawValue))
             
             guard let first = response.data.first,
                   let last = response.data.last else { return }
             
-            state.newActivityList = [last.toModel()]
-            state.newActivityList.append(contentsOf: response.data.map { $0.toModel() })
-            state.newActivityList.append(first.toModel())
+            var list = [last.toModel()]
+            list.append(contentsOf: response.data.map { $0.toModel() })
+            list.append(first.toModel())
+
+            state = State(isLoading: state.isLoading,
+                          newActivityList: list,
+                          activityList: state.activityList,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: state.isDragging,
+                          itemForDetail: state.itemForDetail)
         } catch {
             print(error)
         }
@@ -136,9 +268,19 @@ extension HomeStore {
             let query = ActivityQuery(country: state.currentCountry.rawValue,
                                       category: state.currentCategory.rawValue,
                                       limit: limit,
-                                      next: state.next)
+                                      next: next)
             let result = try await NetworkService.shared.fetchActivityList(query: query)
-            state.activityList = result.data.map { $0.toActivityModel() }
+            let list = result.data.map { $0.toActivityModel() }
+            state = State(isLoading: state.isLoading,
+                          newActivityList: state.newActivityList,
+                          activityList: list,
+                          isOpenCountryList: state.isOpenCountryList,
+                          currentCategory: state.currentCategory,
+                          currentCountry: state.currentCountry,
+                          currentActivityIndex: state.currentActivityIndex,
+                          dragOffset: state.dragOffset,
+                          isDragging: state.isDragging,
+                          itemForDetail: state.itemForDetail)
             nextPostId = result.nextCursor
         } catch {
             print(error)
@@ -152,10 +294,21 @@ extension HomeStore {
                 let query = ActivityQuery(country: state.currentCountry.rawValue,
                                           category: state.currentCategory.rawValue,
                                           limit: limit,
-                                          next: state.next)
+                                          next: next)
                 let activityList = try await NetworkService.shared.fetchActivityList(query: query)
-                state.next = activityList.nextCursor
-                state.activityList.append(contentsOf: activityList.data.map { $0.toActivityModel() })
+                next = activityList.nextCursor
+                var list = state.activityList
+                list.append(contentsOf: activityList.data.map { $0.toActivityModel() })
+                state = State(isLoading: state.isLoading,
+                              newActivityList: state.newActivityList,
+                              activityList: list,
+                              isOpenCountryList: state.isOpenCountryList,
+                              currentCategory: state.currentCategory,
+                              currentCountry: state.currentCountry,
+                              currentActivityIndex: state.currentActivityIndex,
+                              dragOffset: state.dragOffset,
+                              isDragging: state.isDragging,
+                              itemForDetail: state.itemForDetail)
             } catch {
                 print(error.localizedDescription)
             }
@@ -168,7 +321,20 @@ extension HomeStore {
             do {
                 let query = KeepQuery(keepStatus: !item.isKeep)
                 let result = try await NetworkService.shared.fetchKeep(query: query, activityId: item.activityID)
-                state.activityList[idx].isKeep = result.keepStatus
+                
+                var list = state.activityList
+                list[idx].isKeep = result.keepStatus
+                
+                state = State(isLoading: state.isLoading,
+                              newActivityList: state.newActivityList,
+                              activityList: list,
+                              isOpenCountryList: state.isOpenCountryList,
+                              currentCategory: state.currentCategory,
+                              currentCountry: state.currentCountry,
+                              currentActivityIndex: state.currentActivityIndex,
+                              dragOffset: state.dragOffset,
+                              isDragging: state.isDragging,
+                              itemForDetail: state.itemForDetail)
             } catch {
                 print(error.localizedDescription)
             }
