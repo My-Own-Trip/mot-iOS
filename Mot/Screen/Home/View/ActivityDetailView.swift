@@ -109,12 +109,12 @@ extension ActivityDetailView {
     // MARK: BgImageView
     private func bgImageView() -> some View {
         ZStack {
-            TabView(selection: Binding(get: { store.state.selectedThumbIdx } , set: { store.state.selectedThumbIdx = $0 })) {
+            TabView(selection: Binding(get: { store.state.selectedThumbIdx } , set: { store.send(.tapThumb($0)) })) {
                 ForEach(Array(store.state.thumbList.enumerated()), id: \.offset) { idx, url in
                     if store.state.thumbExtList[idx] {
                         CustomVideoView(videoURL: url,
                                         isPlaying: Binding(get: { store.state.isPlaying },
-                                                           set: { store.state.isPlaying = $0 }))
+                                                           set: { _ in store.send(.playOrPause) }))
                         .overlay {
                             if !store.state.isPlaying {
                                 Button {

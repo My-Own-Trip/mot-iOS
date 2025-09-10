@@ -12,7 +12,7 @@ struct ActivitySearchView: View {
     
     var body: some View {
         VStack {
-            SearchBar(searchType: .activity, text: $store.state.keyword)
+            SearchBar(searchType: .activity, text: Binding(get: { store.state.keyword }, set: { store.send(.changedKeyword($0))}))
                 .onSubmit {
                     store.send(.search)
                 }

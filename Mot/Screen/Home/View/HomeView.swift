@@ -137,8 +137,8 @@ extension HomeView {
                 HStack(spacing: spacing) {
                     ForEach(Array(zip(store.state.newActivityList.indices, store.state.newActivityList)), id: \.0) { index, item in
                         ZStack {
-                            NavigationLink(destination: LazyView(ActivityDetailView(activityId: item.activityID)),
-                                           tag: item, // selection과 item이 같아지면 Destination으로 이동 
+                            NavigationLink(destination: ActivityDetailView(activityId: item.activityID),
+                                           tag: item, // selection과 item이 같아지면 Destination으로 이동
                                            selection: $store.state.itemForDetail) {
                                 EmptyView()
                             }
