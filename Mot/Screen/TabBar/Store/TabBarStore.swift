@@ -8,7 +8,7 @@
 import Foundation
 
 final class TabBarStore: MVIProtocol {
-    @Published var state = State()
+    @Published var state = State(toastMessage: .networkDisconnect, isHidden: false, isShowingToastMessage: false)
     private let repository = ChatRepository.shared
     
     init() {
@@ -39,25 +39,31 @@ final class TabBarStore: MVIProtocol {
     }
     
     struct State {
-        var toastMessage: ToastMessage = .networkDisconnect
-        var isHidden: Bool = false
-        var isShowingToastMessage: Bool = false
+        let toastMessage: ToastMessage
+        let isHidden: Bool
+        let isShowingToastMessage: Bool
     }
     
     enum Intent {
         case becomeVisibleToastMessage
+        case tabBarHiddenState(Bool)
     }
     
     func send(_ intent: Intent) {
         switch intent {
         case .becomeVisibleToastMessage:
-            state.toastMessage = .networkDisconnect
-            state.isShowingToastMessage = true
-            
+            state = State(toastMessage: .networkDisconnect, isHidden: state.isHidden, isShowingToastMessage: true)
             Task {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
-                state.isShowingToastMessage = false
+                state = State(toastMessage: .networkDisconnect, isHidden: state.isHidden, isShowingToastMessage: true)
             }
+            
+        case .tabBarHiddenState(let isHidden):
+            state = State(
+                toastMessage: state.toastMessage,
+                isHidden: isHidden,
+                isShowingToastMessage: state.isShowingToastMessage
+            )
         }
     }
 }
@@ -91,12 +97,10 @@ extension TabBarStore {
     
     @objc private func handleErrorNotification(_ notification: Notification) {
         guard let status = notification.object as? Int else { return }
-        state.toastMessage = .catchError(status)
-        state.isShowingToastMessage = true
-        
+        state = State(toastMessage: .catchError(status), isHidden: state.isHidden, isShowingToastMessage: true)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            state.isShowingToastMessage = false
+            state = State(toastMessage: .catchError(status), isHidden: state.isHidden, isShowingToastMessage: false)
         }
     }
 }

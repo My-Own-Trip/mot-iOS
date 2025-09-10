@@ -8,20 +8,32 @@
 import Foundation
 
 final class ChatRoomListStore: MVIProtocol {
-    @Published var state = State()
+    @Published var state: State
     private let repository = ChatRepository.shared
     
+    init() {
+        self.state = State(
+            isLoading: false,
+            currentBannerPage: 0,
+            bannerList: [],
+            chatRoomList: [],
+            isOpenedWebView: false
+        )
+    }
+    
     struct State {
-        var isLoading = false
-        var currentBannerPage = 0
-        var bannerList: [Banner] = []
-        var chatRoomList: [ChatRoomModel] = []
-        var isOpenedWebView = false
+        let isLoading: Bool
+        let currentBannerPage: Int
+        let bannerList: [Banner]
+        let chatRoomList: [ChatRoomModel]
+        let isOpenedWebView: Bool
     }
     
     enum Intent {
         case onAppear
         case bannerTapped
+        case updateOpenBannerState(Bool)
+        case updateCurrentBannerPage(Int)
         case updateChatRoomList(roomId: String)
         case updateChatUnread(ChatRoomModel)
     }
@@ -29,59 +41,102 @@ final class ChatRoomListStore: MVIProtocol {
     func send(_ intent: Intent) {
         switch intent {
         case .onAppear:
-            fetchBannerList()
-            if NetworkMoniteringService.shared.isConnected {
-                fetchChatList()
-            } else {
-                state.chatRoomList = repository.fetchChatList()
+            Task {
+                startLoading()
+                
+                let bannerList: [Banner]
+                let chatList: [ChatRoomModel]
+                
+                bannerList = await fetchBannerList()
+                if NetworkMoniteringService.shared.isConnected {
+                    chatList = await fetchChatList()
+                } else {
+                    chatList = repository.fetchChatList()
+                }
+                
+                state = State(
+                    isLoading: false,
+                    currentBannerPage: state.currentBannerPage,
+                    bannerList: bannerList,
+                    chatRoomList: chatList,
+                    isOpenedWebView: state.isOpenedWebView
+                )
             }
-            
         case .updateChatRoomList:
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                self.fetchChatList()
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                guard let self else { return }
+                
+                let updateList = await fetchChatList()
+                state = State(
+                    isLoading: state.isLoading,
+                    currentBannerPage: state.currentBannerPage,
+                    bannerList: state.bannerList,
+                    chatRoomList: updateList,
+                    isOpenedWebView: state.isOpenedWebView
+                )
             }
             
         case .updateChatUnread(let item):
             AppStorageManager.shared.unreadCount = [item.roomID: item.unread]
             
         case .bannerTapped:
-            state.isOpenedWebView.toggle()
+            state = State(
+                isLoading: state.isLoading,
+                currentBannerPage: state.currentBannerPage,
+                bannerList: state.bannerList,
+                chatRoomList: state.chatRoomList,
+                isOpenedWebView: !state.isOpenedWebView
+            )
+            
+        case .updateOpenBannerState(let isOpen):
+            state = State(
+                isLoading: state.isLoading,
+                currentBannerPage: state.currentBannerPage,
+                bannerList: state.bannerList,
+                chatRoomList: state.chatRoomList,
+                isOpenedWebView: isOpen
+            )
+            
+        case .updateCurrentBannerPage(let page):
+            state = State(
+                isLoading: state.isLoading,
+                currentBannerPage: page,
+                bannerList: state.bannerList,
+                chatRoomList: state.chatRoomList,
+                isOpenedWebView: state.isOpenedWebView
+            )
         }
     }
 }
 
 extension ChatRoomListStore {
-    func fetchBannerList() {
-        Task {
-            do {
-                state.isLoading = true
-                let response = try await NetworkService.shared.fetchBannerList()
-                state.bannerList = response.data
-                state.isLoading = false
-            } catch {
-                print(error)
-            }
+    func fetchBannerList() async -> [Banner] {
+        do {
+            let response = try await NetworkService.shared.fetchBannerList()
+            return response.data
+        } catch {
+            print(error)
+            return []
         }
     }
     
-    func fetchChatList() {
-        Task {
-            do {
-                let response = try await NetworkService.shared.fetchChatRoomList()
-                let activeChatRooms = response.data.filter { $0.lastChat != nil }
-                
-                state.chatRoomList = activeChatRooms.map { $0.toModel() }.map { model in
-                    var model = model
-                    model.unread = ChatRepository.shared.fetchUnreadCount(roomId: model.roomID)
-                    return model
-                }
-                
-                let participants = activeChatRooms.map { $0.participants.map { $0.toDB() } }.flatMap { $0 }
-                addUserToRealm(participants)
-            } catch {
-                print(error)
-                state.chatRoomList = repository.fetchChatList()
+    func fetchChatList() async -> [ChatRoomModel] {
+        do {
+            let response = try await NetworkService.shared.fetchChatRoomList()
+            let activeChatRooms = response.data.filter { $0.lastChat != nil }
+            
+            let participants = activeChatRooms.map { $0.participants.map { $0.toDB() } }.flatMap { $0 }
+            addUserToRealm(participants)
+            
+            return activeChatRooms.map { $0.toModel() }.map { model in
+                var model = model
+                model.unread = ChatRepository.shared.fetchUnreadCount(roomId: model.roomID)
+                return model
             }
+        } catch {
+            print(error)
+            return repository.fetchChatList()
         }
     }
     
@@ -90,5 +145,15 @@ extension ChatRoomListStore {
         for user in Set(participants) {
             repository.addUser(user)
         }
+    }
+    
+    func startLoading() {
+        state = State(
+            isLoading: true,
+            currentBannerPage: state.currentBannerPage,
+            bannerList: state.bannerList,
+            chatRoomList: state.chatRoomList,
+            isOpenedWebView: state.isOpenedWebView
+        )
     }
 }

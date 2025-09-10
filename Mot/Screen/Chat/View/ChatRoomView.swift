@@ -33,11 +33,11 @@ struct ChatRoomView: View {
             inputView
         }
         .onAppear {
-            tabBarStore.state.isHidden = true
+            tabBarStore.send(.tabBarHiddenState(true))
             store.send(.onAppear)
         }
         .onDisappear {
-            tabBarStore.state.isHidden = false
+            tabBarStore.send(.tabBarHiddenState(false))
             store.send(.onDisappear)
         }
         .onChange(of: scenePhase) { newScene in
@@ -225,7 +225,10 @@ extension ChatRoomView {
         HStack {
             photoPickerView
 
-            TextField("", text: $store.state.currentInput)
+            TextField("", text: Binding<String>(
+                get: { store.state.currentInput },
+                set: { store.send(.editingMessage($0)) }
+            ))
                 .padding(.vertical, 8)
                 .padding(.horizontal, 12)
                 .background {
@@ -233,9 +236,6 @@ extension ChatRoomView {
                         .fill(.gray15)
                 }
                 .scrollDismissesKeyboard(.immediately)
-                .onChange(of: store.state.currentInput) { newValue in
-                    store.send(.editingMessage(newValue))
-                }
             
             Button {
                 store.send(.sendMessage)
