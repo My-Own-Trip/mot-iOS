@@ -103,7 +103,7 @@ final class ActivityDetailViewStore: MVIProtocol {
                     // 별점 정보 가져오기
                     let rate = try await NetworkService.shared.fetchReviewRate(activityId: state.activityId)
                     
-                    var item = state.item
+                    var item = result
                     item.reviewRate = rate.rateString
                     
                     state = State(
