@@ -22,6 +22,7 @@ struct ActivityDetailView: View {
             ScrollView {
                 ZStack(alignment: .top) {
                     bgImageView()
+                    
                     VStack(alignment: .leading, spacing: 24) {
                         activityContentView()
                         bkView()
@@ -31,8 +32,10 @@ struct ActivityDetailView: View {
                         titleView("액티빅티 커리큘럼")
                         curriculumView()
                         
-                        titleView("액티빅티 예약설정")
-                        reservationContainerView()
+                        if !store.state.item.reservationList.isEmpty {
+                            titleView("액티빅티 예약설정")
+                            reservationContainerView()
+                        }
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 400)
