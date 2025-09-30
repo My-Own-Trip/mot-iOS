@@ -2,13 +2,18 @@
 
 
 ### ⭐️ 스크린샷
-
 <table>
 <tr line-height:0>
-  <td><img src="" width="150" height="280"></td>
-  <td><img src="" width="150" height="280"></td>
-  <td><img src="" width="150" height="280"></td>
-  <td><img src="" width="150" height="280"></td>
+  <td><img src="https://github.com/user-attachments/assets/8c4f5ef8-6193-49d7-8f6a-36f540b56ac3" width="180" height="320"></td>
+  <td><img src="https://github.com/user-attachments/assets/eb30b5f0-3c0a-4aaf-8255-610b9e61047b" width="180" height="320"></td>
+  <td><img src="https://github.com/user-attachments/assets/7ae6d4b7-89af-4fad-8eca-5464c967822b" width="180" height="320"></td>
+  <td><img src="https://github.com/user-attachments/assets/77f4b808-0154-4692-92e1-0dd2f6487d19" width="180" height="320"></td>
+</tr>
+<tr>
+  <td>메인</td>
+  <td>액티비티 상세</td>
+  <td>커뮤니티</td>
+  <td>프로필</td></td>
 </tr>
 </table>
 
@@ -17,8 +22,8 @@
 ### ✅ 개발환경
 
 - iOS16+
-- iOS 2인,  서버 1인, 디자인 1인 
-- 2024.07.28 ~ 08.27
+- iOS 2인,  서버 2인, 디자인 1인 
+- 2024.07.28 ~ 08.26
 
 ---
 
@@ -59,16 +64,4 @@
 - 키체인을 통한 토큰 관리
 - 상태코드 및 네트워크 모니터링을 통해 환경에 따른 에러핸들링 
 - WKWebView 브릿지를 활용한 배너 구현
-
----
-
-### 🚨 트러블슈팅
-
-**✓**
-
-**- 문제점**
-
-**- 해결**
-
-
 
