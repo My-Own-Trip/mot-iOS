@@ -107,7 +107,7 @@ final class ActivityDetailViewStore: MVIProtocol {
                     item.reviewRate = rate.rateString
                     
                     state = State(
-                        item: item,
+                        item: result,
                         dateList: result.reservationList.map { ($0.itemName, $0.formattedDateString) },
                         amList: result.reservationList.map { $0.times.filter { $0.isAM } },
                         pmList: result.reservationList.map { $0.times.filter { !$0.isAM } },
