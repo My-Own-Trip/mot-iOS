@@ -8,7 +8,7 @@
 import Foundation
 
 struct ActivityResponse: Decodable {
-    let data: [Activity]
+    let data: [ActivityResponseDetail]
     let nextCursor: String
     
     enum CodingKeys: String, CodingKey {
@@ -17,7 +17,7 @@ struct ActivityResponse: Decodable {
     }
 }
 
-struct Activity: Decodable {
+struct ActivityResponseDetail: Decodable {
     let activityID, title, country, category: String
     let thumbnails: [String]
     let geolocation: Geolocation
@@ -37,7 +37,7 @@ struct Activity: Decodable {
     }
 }
 
-extension Activity {
+extension ActivityResponseDetail {
     func toActivityModel() -> ActivityModel {
         return .init(activityID: self.activityID,
                      title: self.title,
