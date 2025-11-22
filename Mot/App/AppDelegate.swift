@@ -29,6 +29,26 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         cache.diskStorage.config.sizeLimit = 100 * 1024 * 1024 // 디스크캐시 최대 100MB
         cache.diskStorage.config.expiration = .days(7) // 7일 후 캐시 삭제
         
+        // 앱 시작 시 예약되어있는 Orders 저장
+        Task {
+            do {
+                // 예약 리스트에서 시간지나지 않은 예약들만 DB에 저장 
+                let myOrderList = try await NetworkService.shared.fetchMyOrders().data.map { $0.toMyOrderModel() }.filter { !$0.isCompletedReservation }
+                var myOrderDBList: [MyOrderDB] = []
+                
+                for order in myOrderList {
+                    let orderDB = await order.toMyOrderDB()
+                    myOrderDBList.append(orderDB)
+                }
+                
+                DispatchQueue.main.async {
+                    MyOrderRepository.shared.saveAllOrders(myOrderDBList)
+                }
+            } catch {
+                print(error)
+            }
+        }
+        
         return true
     }
     

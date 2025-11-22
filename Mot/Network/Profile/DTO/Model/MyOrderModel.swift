@@ -23,6 +23,25 @@ struct MyOrderModel: Identifiable {
     let updatedAt: String
 }
 
+extension MyOrderModel {
+    func toMyOrderDB() async -> MyOrderDB {
+        var myOrderDB = MyOrderDB(orderIdD: orderID,
+                                  participantCount: participantCount,
+                                  acitivityTitle: activity.title,
+                                  activityThumb: nil,
+                                  reservationDateString: formattedReservationDate,
+                                  isVideoThumb: activity.isVideo)
+        
+        if activity.isVideo {
+            myOrderDB.activityThumb = await ThumbnailManager.shared.extractThumbnail(activity.thumbnail)
+        } else {
+            myOrderDB.activityThumb = await ThumbnailManager.shared.downloadImage(activity.thumbnail)
+        }
+
+        return myOrderDB
+    }
+}
+
 struct ReviewModel {
     let id: String
     let rating: Int

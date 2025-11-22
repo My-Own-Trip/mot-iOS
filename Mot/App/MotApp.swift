@@ -24,6 +24,12 @@ struct MotApp: App {
                             switch newPhase {
                             case .active:
                                 NetworkMoniteringService.shared.startMonitoring()
+                                
+                                if let firstOrder = MyOrderRepository.shared.loadAllOrders().first {
+                                    if firstOrder.canStartLiveActivity {
+                                        ActivityReservationManager.shared.startActivity(for: firstOrder)
+                                    }
+                                }
                             case .background:
                                 NetworkMoniteringService.shared.stopMonitoring()
                             case .inactive:

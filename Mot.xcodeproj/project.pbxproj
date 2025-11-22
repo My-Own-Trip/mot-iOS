@@ -15,7 +15,20 @@
 		C0EDCBA72E37C30600BBBA5F /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA62E37C30600BBBA5F /* Kingfisher */; };
 		C0EDCBAA2E37C40A00BBBA5F /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; };
 		E06B5B752E38BAB50097BD1E /* RealmSwift in Embed Frameworks */ = {isa = PBXBuildFile; productRef = C0EDCBA92E37C40A00BBBA5F /* RealmSwift */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		E0C6A1322ED032DA00FF36EA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E0C6A1122ED02D3500FF36EA /* WidgetKit.framework */; };
+		E0C6A1332ED032DA00FF36EA /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E0C6A1142ED02D3500FF36EA /* SwiftUI.framework */; };
+		E0C6A1402ED032DB00FF36EA /* ActivityReservationExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E0C6A1312ED032DA00FF36EA /* ActivityReservationExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E0C6A13E2ED032DB00FF36EA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0A2F7612E37980300B7F3B3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E0C6A1302ED032DA00FF36EA;
+			remoteInfo = ActivityReservationExtension;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		C0D3BA4F2E5AD8640069A11F /* Embed Foundation Extensions */ = {
@@ -24,6 +37,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				E0C6A1402ED032DB00FF36EA /* ActivityReservationExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -43,6 +57,10 @@
 
 /* Begin PBXFileReference section */
 		C0A2F7692E37980300B7F3B3 /* Mot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E0C6A1122ED02D3500FF36EA /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		E0C6A1142ED02D3500FF36EA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		E0C6A1312ED032DA00FF36EA /* ActivityReservationExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ActivityReservationExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E0C6A1512ED0432100FF36EA /* ActivityReservationExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ActivityReservationExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -53,6 +71,29 @@
 			);
 			target = C0A2F7682E37980300B7F3B3 /* Mot */;
 		};
+		E0C6A1442ED032DB00FF36EA /* Exceptions for "ActivityReservation" folder in "ActivityReservationExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = E0C6A1302ED032DA00FF36EA /* ActivityReservationExtension */;
+		};
+		E0C6A1482ED033CE00FF36EA /* Exceptions for "ActivityReservation" folder in "Mot" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				ActivityReservationLiveActivity.swift,
+			);
+			target = C0A2F7682E37980300B7F3B3 /* Mot */;
+		};
+		E0C6A1592ED1746100FF36EA /* Exceptions for "Mot" folder in "ActivityReservationExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/Assets.xcassets,
+				"Utils/Extensions/Font+.swift",
+				Utils/Manager/TimeFormatManager.swift,
+			);
+			target = E0C6A1302ED032DA00FF36EA /* ActivityReservationExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -60,8 +101,18 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				C0EDCBAE2E37C7F600BBBA5F /* Exceptions for "Mot" folder in "Mot" target */,
+				E0C6A1592ED1746100FF36EA /* Exceptions for "Mot" folder in "ActivityReservationExtension" target */,
 			);
 			path = Mot;
+			sourceTree = "<group>";
+		};
+		E0C6A1342ED032DA00FF36EA /* ActivityReservation */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E0C6A1482ED033CE00FF36EA /* Exceptions for "ActivityReservation" folder in "Mot" target */,
+				E0C6A1442ED032DB00FF36EA /* Exceptions for "ActivityReservation" folder in "ActivityReservationExtension" target */,
+			);
+			path = ActivityReservation;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -81,13 +132,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E0C6A12E2ED032DA00FF36EA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0C6A1332ED032DA00FF36EA /* SwiftUI.framework in Frameworks */,
+				E0C6A1322ED032DA00FF36EA /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		C0A2F7602E37980300B7F3B3 = {
 			isa = PBXGroup;
 			children = (
+				E0C6A1512ED0432100FF36EA /* ActivityReservationExtension.entitlements */,
 				C0A2F76B2E37980300B7F3B3 /* Mot */,
+				E0C6A1342ED032DA00FF36EA /* ActivityReservation */,
+				E0C6A1112ED02D3500FF36EA /* Frameworks */,
 				C0A2F76A2E37980300B7F3B3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -96,8 +159,18 @@
 			isa = PBXGroup;
 			children = (
 				C0A2F7692E37980300B7F3B3 /* Mot.app */,
+				E0C6A1312ED032DA00FF36EA /* ActivityReservationExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E0C6A1112ED02D3500FF36EA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E0C6A1122ED02D3500FF36EA /* WidgetKit.framework */,
+				E0C6A1142ED02D3500FF36EA /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -116,6 +189,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				E0C6A13F2ED032DB00FF36EA /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				C0A2F76B2E37980300B7F3B3 /* Mot */,
@@ -134,6 +208,28 @@
 			productReference = C0A2F7692E37980300B7F3B3 /* Mot.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E0C6A1302ED032DA00FF36EA /* ActivityReservationExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E0C6A1412ED032DB00FF36EA /* Build configuration list for PBXNativeTarget "ActivityReservationExtension" */;
+			buildPhases = (
+				E0C6A12D2ED032DA00FF36EA /* Sources */,
+				E0C6A12E2ED032DA00FF36EA /* Frameworks */,
+				E0C6A12F2ED032DA00FF36EA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E0C6A1342ED032DA00FF36EA /* ActivityReservation */,
+			);
+			name = ActivityReservationExtension;
+			packageProductDependencies = (
+			);
+			productName = ActivityReservationExtension;
+			productReference = E0C6A1312ED032DA00FF36EA /* ActivityReservationExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -141,11 +237,14 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1640;
+				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1640;
 				TargetAttributes = {
 					C0A2F7682E37980300B7F3B3 = {
 						CreatedOnToolsVersion = 16.4;
+					};
+					E0C6A1302ED032DA00FF36EA = {
+						CreatedOnToolsVersion = 16.0;
 					};
 				};
 			};
@@ -172,12 +271,20 @@
 			projectRoot = "";
 			targets = (
 				C0A2F7682E37980300B7F3B3 /* Mot */,
+				E0C6A1302ED032DA00FF36EA /* ActivityReservationExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		C0A2F7672E37980300B7F3B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0C6A12F2ED032DA00FF36EA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -194,7 +301,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E0C6A12D2ED032DA00FF36EA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E0C6A13F2ED032DB00FF36EA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E0C6A1302ED032DA00FF36EA /* ActivityReservationExtension */;
+			targetProxy = E0C6A13E2ED032DB00FF36EA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		C0A2F7722E37980500B7F3B3 /* Debug */ = {
@@ -329,24 +451,25 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = TP3YZL7Z8A;
+				DEVELOPMENT_TEAM = L348QC8MG7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Mot/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = mot.;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.orzr.Mot;
+				PRODUCT_BUNDLE_IDENTIFIER = jeongyun.mot;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -368,24 +491,25 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = TP3YZL7Z8A;
+				DEVELOPMENT_TEAM = L348QC8MG7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Mot/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = mot.;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.orzr.Mot;
+				PRODUCT_BUNDLE_IDENTIFIER = jeongyun.mot;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -395,6 +519,66 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E0C6A1422ED032DB00FF36EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = ActivityReservationExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L348QC8MG7;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ActivityReservation/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ActivityReservation;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jeongyun.mot.ActivityReservation;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E0C6A1432ED032DB00FF36EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = ActivityReservationExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = L348QC8MG7;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ActivityReservation/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ActivityReservation;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = jeongyun.mot.ActivityReservation;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -415,6 +599,15 @@
 			buildConfigurations = (
 				C0A2F7752E37980500B7F3B3 /* Debug */,
 				C0A2F7762E37980500B7F3B3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E0C6A1412ED032DB00FF36EA /* Build configuration list for PBXNativeTarget "ActivityReservationExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E0C6A1422ED032DB00FF36EA /* Debug */,
+				E0C6A1432ED032DB00FF36EA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
