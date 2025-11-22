@@ -90,6 +90,7 @@
 			membershipExceptions = (
 				Resources/Assets.xcassets,
 				"Utils/Extensions/Font+.swift",
+				Utils/Manager/TimeFormatManager.swift,
 			);
 			target = E0C6A1302ED032DA00FF36EA /* ActivityReservationExtension */;
 		};
