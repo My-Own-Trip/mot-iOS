@@ -339,7 +339,19 @@ final class ActivityDetailViewStore: MVIProtocol {
                 do {
                     let query = ValidatePaymentQuery(impUID: impUID)
                     _ = try await NetworkService.shared.validateOrder(query: query)
+                    let orders = try await NetworkService.shared.fetchMyOrders()
+                    let myOrderList = orders.data.map { $0.toMyOrderModel() }.filter { !$0.isCompletedReservation }
+                    var myOrderDBList: [MyOrderDB] = []
                     
+                    for order in myOrderList {
+                        let orderDB = await order.toMyOrderDB()
+                        myOrderDBList.append(orderDB)
+                    }
+                    
+                    DispatchQueue.main.async {
+                        MyOrderRepository.shared.saveAllOrders(myOrderDBList)
+                    }
+                   
                     state = State(
                         item: state.item,
                         dateList: state.dateList,
