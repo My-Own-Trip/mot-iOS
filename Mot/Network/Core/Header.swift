@@ -45,7 +45,7 @@ enum Header {
 
 
 extension Header {
-    private enum Key: String {
+    enum Key: String {
         case auth = "Authorization"
         case apiKey = "SeSACKey"
     }
