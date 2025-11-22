@@ -13,10 +13,10 @@ final class ThumbnailManager {
     private init() { }
     static let shared = ThumbnailManager()
     
-    // 비디오에서 썸네일 추출
+    // MARK: 영상 썸네일 다운
     func extractThumbnail(_ url: URL?) async -> Data? {
         guard let url else { return nil }
-        
+      
         // 헤더 보내기 위한 asset 정의
         let asset = AVURLAsset(url: url,
                                options: ["AVURLAssetHTTPHeaderFieldsKey": Header.merge(.auth, .apiKey)])
@@ -31,34 +31,28 @@ final class ThumbnailManager {
             let cgImage = try imageGenerator.copyCGImage(at: time, actualTime: nil)
             let uiImage = UIImage(cgImage: cgImage)
             
-            // 이미지 압축 (Live Activity는 메모리 제한이 있음)
-            if let resizedImage = resizeImage(uiImage, targetSize: CGSize(width: 200, height: 200)),
-               let jpegData = resizedImage.jpegData(compressionQuality: 0.5) {
-                return jpegData
-            }
+            print("✅ Extracted thumbnail: \(uiImage.size)")
             
-            return uiImage.jpegData(compressionQuality: 0.5)
+            // 4KB 이하로 압축
+            return compressImageForLiveActivity(uiImage)
         } catch {
-            print("Failed to extract thumbnail: \(error)")
+            print("❌ Failed to extract thumbnail: \(error)")
             return nil
         }
     }
     
+    // MARK: 이미지 다운로드 (4KB 이하로 압축)
     func downloadImage(_ url: URL?) async -> Data? {
-        guard let url else {
-            print("❌ URL is nil")
-            return nil
-        }
-        
-        print("📍 Downloading image from: \(url.absoluteString)")
-        
-        return await withCheckedContinuation { continuation in
+        guard let url else { return nil }
+    
+        return await withCheckedContinuation { [weak self] continuation in
+            guard let self else { return }
             NetworkService.shared.session
                 .request(url)
                 .responseData { response in
                     switch response.result {
                     case .success(let data):
-                        print("✅ Downloaded \(data.count) bytes")
+                        print("✅ Downloaded \(data.count) bytes (\(String(format: "%.1f", Double(data.count)/1024))KB)")
                         
                         // 이미지 검증
                         guard let uiImage = UIImage(data: data) else {
@@ -72,67 +66,66 @@ final class ThumbnailManager {
                         
                         print("✅ Valid image: \(uiImage.size)")
                         
-                        // 이미지 리사이즈 및 압축 (Live Activity 제한: 4KB)
-                        if let resizedImage = self.resizeImage(uiImage, targetSize: CGSize(width: 80, height: 80)),
-                           let compressedData = resizedImage.jpegData(compressionQuality: 0.5) {
-                            
-                            // 4KB 초과 시 추가 압축
-                            var finalData = compressedData
-                            var quality: CGFloat = 0.5
-                            
-                            while finalData.count > 3800 && quality > 0.1 { // 3.8KB로 안전하게
-                                quality -= 0.05
-                                if let recompressed = resizedImage.jpegData(compressionQuality: quality) {
-                                    finalData = recompressed
-                                } else {
-                                    break
-                                }
-                            }
-                            
-                            print("✅ Final size: \(finalData.count) bytes (quality: \(quality))")
-                            
-                            if finalData.count > 4000 {
-                                print("⚠️ Still too large, using smaller size")
-                                // 더 작은 사이즈로 재시도
-                                if let smallerImage = self.resizeImage(uiImage, targetSize: CGSize(width: 50, height: 50)),
-                                   let smallerData = smallerImage.jpegData(compressionQuality: 0.5) {
-                                    print("✅ Smaller size: \(smallerData.count) bytes")
-                                    continuation.resume(returning: smallerData)
-                                    return
-                                }
-                            }
-                            
-                            continuation.resume(returning: finalData)
-                        } else {
-                            continuation.resume(returning: data)
-                        }
+                        // 4KB 이하로 압축
+                        let compressedData = self.compressImageForLiveActivity(uiImage)
+                        continuation.resume(returning: compressedData)
                         
                     case .failure(let error):
                         print("❌ Failed to download image: \(error)")
-                        
-                        if let statusCode = response.response?.statusCode {
-                            print("   Status code: \(statusCode)")
-                            
-                            // 419: 토큰 만료 (AuthInterceptor가 자동 처리)
-                            // 418: 재로그인 필요 (AuthInterceptor가 알림 표시)
-                            if statusCode == 419 {
-                                print("   ⭐️ Token expired - AuthInterceptor will retry")
-                            } else if statusCode == 418 {
-                                print("   ⚠️ Re-login required")
-                            }
-                        }
-                        
-                        if let data = response.data,
-                           let errorMessage = String(data: data, encoding: .utf8) {
-                            print("   Error response: \(errorMessage)")
-                        }
-                        
                         continuation.resume(returning: nil)
                     }
                 }
         }
     }
+    
 
+    // MARK: Live Activity용 이미지 압축 (4KB 이하)
+    private func compressImageForLiveActivity(_ image: UIImage) -> Data? {
+        // Live Activity에서 56x56으로 표시
+        // Retina 디스플레이 대응으로 60x60 크기로 리사이즈
+        guard let resizedImage = resizeImage(image, targetSize: CGSize(width: 60, height: 60)) else {
+            print("❌ Failed to resize image")
+            return nil
+        }
+        
+        // 60x60은 일반적으로 품질 0.7에서도 4KB 이하
+        if let compressedData = resizedImage.jpegData(compressionQuality: 0.7) {
+            let sizeKB = Double(compressedData.count) / 1024
+            print("✅ Compressed to \(compressedData.count) bytes (\(String(format: "%.1f", sizeKB))KB) at quality 0.7")
+            
+            // 4KB 이하면 바로 반환
+            if compressedData.count <= 3800 {
+                return compressedData
+            }
+            
+            // 혹시 4KB 넘으면 품질만 낮춤
+            print("⚠️ Size exceeds 3.8KB, reducing quality")
+            var quality: CGFloat = 0.6
+            while quality > 0.3 {
+                if let recompressed = resizedImage.jpegData(compressionQuality: quality) {
+                    print("🔄 Trying quality \(quality): \(recompressed.count) bytes")
+                    if recompressed.count <= 3800 {
+                        print("✅ Final size: \(recompressed.count) bytes (\(String(format: "%.1f", Double(recompressed.count)/1024))KB)")
+                        return recompressed
+                    }
+                }
+                quality -= 0.1
+            }
+        }
+        
+        // 그래도 안되면 더 작은 크기
+        print("⚠️ Reducing size to 50x50")
+        if let tinyImage = resizeImage(image, targetSize: CGSize(width: 50, height: 50)),
+           let tinyData = tinyImage.jpegData(compressionQuality: 0.5) {
+            print("✅ Tiny size: \(tinyData.count) bytes (\(String(format: "%.1f", Double(tinyData.count)/1024))KB)")
+            return tinyData
+        }
+        
+        print("❌ Could not compress image to under 4KB")
+        return nil
+    }
+    
+    // MARK: 이미지 리사이즈
     private func resizeImage(_ image: UIImage, targetSize: CGSize) -> UIImage? {
         let size = image.size
         let widthRatio = targetSize.width / size.width
