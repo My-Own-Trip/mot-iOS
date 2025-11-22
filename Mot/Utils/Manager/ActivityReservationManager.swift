@@ -19,8 +19,7 @@ class ActivityReservationManager {
     private init() {}
 
     // MARK: 액티비티 시작
-    // 예약된 시간 기준으로 3시간 동안 라이브 액티비티 시작
-    func startTestActivity(for order: MyOrderDB) {
+    func startActivity(for order: MyOrderDB, testEndTime: Date? = nil) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             print("Live Activities are not enabled")
             return
@@ -32,59 +31,6 @@ class ActivityReservationManager {
             return
         }
         
-        startActivity(for: order)
-        print("✅ Live Activity started - will run until 3 hours after reservation time")
-    }
-    
-    /// 테스트용: 지금부터 30초만 실행 (빠른 테스트)
-    func startQuickTestActivity(for order: MyOrderDB) {
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-            print("Live Activities are not enabled")
-            return
-        }
-        
-        // 이미 실행 중인 Activity가 있으면 시작하지 않음
-        if currentActivity != nil {
-            print("Live Activity already running")
-            return
-        }
-        
-        let now = Date()
-        let endTime = now.addingTimeInterval(30) // 30초
-        startActivity(for: order, testEndTime: endTime)
-        print("✅ Quick Test Live Activity started - will run for 30 seconds")
-    }
-    
-    // MARK: Live Activity 수동 종료
-    func endActivity() async {
-        guard currentActivity != nil else {
-            print("No active Live Activity to end")
-            return
-        }
-        
-        let finalState = ActivityReservationAttributes.ContentState(
-            status: .completed,
-            remainingTime: 0,
-            currentTime: Date()
-        )
-        
-        let finalContent = ActivityContent(
-            state: finalState,
-            staleDate: nil
-        )
-        
-        await currentActivity?.end(
-            finalContent,
-            dismissalPolicy: .after(.now + 5)
-        )
-        
-        updateTask?.cancel()
-        currentActivity = nil
-        print("Live Activity ended")
-    }
-    
-    // MARK: startActivity
-    private func startActivity(for order: MyOrderDB, testEndTime: Date? = nil) {
         let attributes = ActivityReservationAttributes(
             activityTitle: order.acitivityTitle,
             reservationTime: order.reservationDateString,
@@ -153,6 +99,34 @@ class ActivityReservationManager {
         }
     }
     
+    // MARK: Live Activity 수동 종료
+    func endActivity() async {
+        guard currentActivity != nil else {
+            print("No active Live Activity to end")
+            return
+        }
+        
+        let finalState = ActivityReservationAttributes.ContentState(
+            status: .completed,
+            remainingTime: 0,
+            currentTime: Date()
+        )
+        
+        let finalContent = ActivityContent(
+            state: finalState,
+            staleDate: nil
+        )
+        
+        await currentActivity?.end(
+            finalContent,
+            dismissalPolicy: .after(.now + 5)
+        )
+        
+        updateTask?.cancel()
+        currentActivity = nil
+        print("Live Activity ended")
+    }
+
     // MARK: StartUpdating
     private func startUpdating(endTime: Date, reservedDate: Date) {
         updateTask?.cancel() // 기존에 하던 작업 취소
@@ -197,45 +171,3 @@ class ActivityReservationManager {
         }
     }
 }
-
-// MARK: - 사용 예시
-/*
-// 1. 실제 예약 시간 체크 (프로덕션)
-func checkReservations(orders: [MyOrderDB]) {
-    for order in orders {
-        ActivityReservationManager.shared.checkAndStartActivity(for: order)
-    }
-}
-
-// 2. 테스트용: 지금부터 3시간 실행
-func testFullDuration(order: MyOrderDB) {
-    ActivityReservationManager.shared.startTestActivity(for: order)
-}
-
-// 3. 테스트용: 30초만 실행 (빠른 테스트)
-func testQuick(order: MyOrderDB) {
-    ActivityReservationManager.shared.startQuickTestActivity(for: order)
-}
-
-// 4. 수동 종료
-func stopActivity() {
-    Task {
-        await ActivityReservationManager.shared.endActivity()
-    }
-}
-
-// 앱이 foreground로 올 때마다 체크
-NotificationCenter.default.addObserver(
-    forName: UIApplication.willEnterForegroundNotification,
-    object: nil,
-    queue: .main
-) { _ in
-    // Realm에서 주문 목록 가져오기
-    let realm = try! Realm()
-    let orders = realm.objects(MyOrderDB.self)
-    
-    for order in orders {
-        ActivityReservationManager.shared.checkAndStartActivity(for: order)
-    }
-}
-*/
